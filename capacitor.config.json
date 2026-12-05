@@ -1,0 +1,8 @@
+{
+  "appId": "app.ride.carro",
+  "appName": "Ride",
+  "webDir": "www",
+  "backgroundColor": "#0D1116",
+  "ios": { "contentInset": "never" },
+  "android": { "backgroundColor": "#0D1116" }
+}
