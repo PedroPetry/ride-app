@@ -1320,6 +1320,7 @@ button.li:hover::before, button.li:hover + .li::before { opacity: 0; }
 </head>
 <body>
 <div id="app"></div>
+<script src="vehicles-database-v2.js"></script>
 <script>
 /* ===== Ride — logo & icons ===== */
 const ICONS = {
@@ -1420,57 +1421,11 @@ const MAINT_TYPES = ['Troca de óleo e filtro', 'Revisão programada', 'Pneus', 
 const FUEL_TYPES = { gasolina: 'Gasolina', etanol: 'Etanol', diesel: 'Diesel', gnv: 'GNV', eletrico: 'Recarga elétrica' };
 const VEH_FUEL = { flex: 'Flex', gasolina: 'Gasolina', diesel: 'Diesel', eletrico: 'Elétrico', hibrido: 'Híbrido' };
 
-/* Library of models (only used to pre-fill brand, model, fuel and tank; the picture is the user's own photo). */
-const LIBRARY = [
-  ['fiat-mobi', 'Fiat', 'Mobi', 'hatch', .89, .99, 1.63, 'flex', 47, 14],
-  ['fiat-argo', 'Fiat', 'Argo', 'hatch', .98, 1, 1.72, 'flex', 48, 15],
-  ['fiat-cronos', 'Fiat', 'Cronos', 'sedan', .96, 1, 1.73, 'flex', 48, 15],
-  ['fiat-pulse', 'Fiat', 'Pulse', 'suv', .94, .97, 1.77, 'flex', 47, 16],
-  ['fiat-fastback', 'Fiat', 'Fastback', 'suv', 1.0, .95, 1.78, 'flex', 47, 17],
-  ['fiat-strada', 'Fiat', 'Strada', 'pickup', .85, .9, 1.73, 'flex', 55, 15],
-  ['fiat-toro', 'Fiat', 'Toro', 'pickup', .93, .96, 1.84, 'diesel', 60, 17],
-  ['vw-gol', 'Volkswagen', 'Gol', 'hatch', .96, 1, 1.66, 'flex', 55, 14],
-  ['vw-polo', 'Volkswagen', 'Polo', 'hatch', 1.0, 1, 1.75, 'flex', 52, 15],
-  ['vw-virtus', 'Volkswagen', 'Virtus', 'sedan', 1.0, 1, 1.75, 'flex', 52, 16],
-  ['vw-nivus', 'Volkswagen', 'Nivus', 'suv', .98, .95, 1.76, 'flex', 52, 17],
-  ['vw-tcross', 'Volkswagen', 'T-Cross', 'suv', .97, 1, 1.76, 'flex', 52, 17],
-  ['vw-taos', 'Volkswagen', 'Taos', 'suv', 1.03, 1, 1.84, 'flex', 51, 18],
-  ['vw-saveiro', 'Volkswagen', 'Saveiro', 'pickup', .86, .88, 1.70, 'flex', 55, 15],
-  ['vw-amarok', 'Volkswagen', 'Amarok', 'pickup', 1.0, 1.02, 1.94, 'diesel', 80, 18],
-  ['gm-onix', 'Chevrolet', 'Onix', 'hatch', 1.0, 1, 1.73, 'flex', 44, 15],
-  ['gm-onixplus', 'Chevrolet', 'Onix Plus', 'sedan', .99, 1, 1.73, 'flex', 44, 16],
-  ['gm-tracker', 'Chevrolet', 'Tracker', 'suv', .98, .99, 1.79, 'flex', 44, 17],
-  ['gm-montana', 'Chevrolet', 'Montana', 'pickup', .9, .95, 1.80, 'flex', 44, 17],
-  ['gm-s10', 'Chevrolet', 'S10', 'pickup', 1.0, 1, 1.87, 'diesel', 76, 18],
-  ['hy-hb20', 'Hyundai', 'HB20', 'hatch', .99, 1, 1.72, 'flex', 50, 15],
-  ['hy-hb20s', 'Hyundai', 'HB20S', 'sedan', .97, 1, 1.72, 'flex', 50, 15],
-  ['hy-creta', 'Hyundai', 'Creta', 'suv', 1.0, 1, 1.79, 'flex', 50, 17],
-  ['ty-yaris', 'Toyota', 'Yaris', 'hatch', 1.0, 1, 1.73, 'flex', 45, 15],
-  ['ty-corolla', 'Toyota', 'Corolla', 'sedan', 1.02, 1, 1.78, 'flex', 50, 17],
-  ['ty-corollacross', 'Toyota', 'Corolla Cross', 'suv', 1.04, 1, 1.83, 'hibrido', 36, 18],
-  ['ty-hilux', 'Toyota', 'Hilux', 'pickup', 1.0, 1.02, 1.86, 'diesel', 80, 18],
-  ['hn-city', 'Honda', 'City', 'sedan', 1.0, 1, 1.75, 'flex', 40, 16],
-  ['hn-civic', 'Honda', 'Civic', 'sedan', 1.03, .97, 1.80, 'hibrido', 40, 18],
-  ['hn-hrv', 'Honda', 'HR-V', 'suv', 1.0, .98, 1.79, 'flex', 40, 17],
-  ['jp-renegade', 'Jeep', 'Renegade', 'suv', .96, 1.03, 1.81, 'flex', 55, 17],
-  ['jp-compass', 'Jeep', 'Compass', 'suv', 1.02, 1.01, 1.82, 'flex', 55, 18],
-  ['jp-commander', 'Jeep', 'Commander', 'suv', 1.09, 1.03, 1.86, 'diesel', 61, 19],
-  ['rn-kwid', 'Renault', 'Kwid', 'hatch', .9, 1.02, 1.58, 'flex', 38, 14],
-  ['rn-duster', 'Renault', 'Duster', 'suv', 1.0, 1.02, 1.82, 'flex', 50, 17],
-  ['rn-kardian', 'Renault', 'Kardian', 'suv', .97, .98, 1.75, 'flex', 41, 17],
-  ['ns-kicks', 'Nissan', 'Kicks', 'suv', 1.0, .99, 1.76, 'flex', 41, 17],
-  ['ns-versa', 'Nissan', 'Versa', 'sedan', .99, 1, 1.74, 'flex', 41, 16],
-  ['fd-ranger', 'Ford', 'Ranger', 'pickup', 1.02, 1.02, 1.92, 'diesel', 80, 18],
-  ['fd-maverick', 'Ford', 'Maverick', 'pickup', .96, .97, 1.84, 'hibrido', 52, 18],
-  ['byd-dolphin', 'BYD', 'Dolphin', 'hatch', 1.0, 1.02, 1.77, 'eletrico', 44.9, 16],
-  ['byd-songplus', 'BYD', 'Song Plus', 'suv', 1.08, 1.02, 1.89, 'hibrido', 52, 19],
-  ['pg-208', 'Peugeot', '208', 'hatch', .98, 1, 1.74, 'flex', 47, 16],
-  ['pg-2008', 'Peugeot', '2008', 'suv', .97, 1, 1.77, 'flex', 47, 17],
-  ['ct-c3', 'Citroën', 'C3', 'hatch', .97, 1.02, 1.73, 'flex', 47, 15],
-].map(r => ({ id: r[0], brand: r[1], model: r[2], body: r[3], fuel: r[7], tank: r[8] }));
+/* Library of models & technical specs loaded from vehicles-database-v2.js (150 models / 27 brands). */
+const LIBRARY = Array.isArray(window.RIDE_LIBRARY) ? window.RIDE_LIBRARY : [];
 const BODY_NAMES = { hatch: 'Hatch', sedan: 'Sedã', suv: 'SUV', pickup: 'Picape' };
 
-/* ---------- Ficha Técnica de Manutenção (Copiloto Mecânico — 45 modelos BR) ---------- */
+/* ---------- Ficha Técnica de Manutenção (Copiloto Mecânico — 150 modelos BR) ---------- */
 const _s = (engine, oil, filters, tires, fluids, intervals, notes, extra = {}) => Object.assign({ engine, oil, filters, tires, fluids, intervals, notes }, extra);
 const _oil = (viscosity, type, norm, liters, intervalKm = 10000, intervalMonths = 12) => ({ viscosity, type, norm, liters, intervalKm, intervalMonths });
 const _flt = (oil, air, cabin, fuel) => ({ oil, air, cabin, fuel });
@@ -1478,67 +1433,7 @@ const _tir = (size, psiFront, psiRear, psiLoadedFront, psiLoadedRear) => ({ size
 const _fld = (brake, coolant) => ({ brake, coolant });
 const _itv = (sparkPlugsKm, beltType, beltKm, brakeFluidMonths = 24) => ({ sparkPlugsKm, beltType, beltKm, brakeFluidMonths });
 const _SEV = 'Para uso severo (trânsito intenso ou trajetos curtos), antecipe a troca de óleo para 5.000 km ou 6 meses.';
-const _SEV_D = 'Em uso severo (estrada de terra ou carga pesada), antecipe a troca de óleo e filtro de combustível para 10.000 km ou 6 meses.';
-
-const VEHICLE_SPECS = {
-  /* Fiat */
-  'fiat-mobi': _s('1.0 Fire Evo Flex', _oil('5W-30', '100% Sintético', 'API SP / Fiat 9.55535-GS1', 2.7), _flt('Tecfil PSL55 / Mann W610/3', 'Tecfil ARL4147 / Mann C22014', 'Tecfil ACP906', 'Tecfil GI04/7'), _tir('175/65 R14', 30, 30, 32, 34), _fld('DOT 4', 'Aditivo Orgânico Paraflu UP (50/50)'), _itv(30000, 'Correia dentada', 60000), _SEV),
-  'fiat-argo': _s('1.0 / 1.3 Firefly Flex', _oil('0W-20', '100% Sintético', 'API SP / ILSAC GF-6A', 3.2), _flt('Tecfil PSL55 / Mann W610/3', 'Tecfil ARL4160 / Mann C20035', 'Tecfil ACP906', 'Tecfil GI04/7'), _tir('185/60 R15', 32, 32, 35, 36), _fld('DOT 4', 'Aditivo Orgânico Paraflu UP (50/50)'), _itv(40000, 'Corrente de comando', 0), _SEV),
-  'fiat-cronos': _s('1.3 Firefly Flex', _oil('0W-20', '100% Sintético', 'API SP / ILSAC GF-6A', 3.2), _flt('Tecfil PSL55 / Mann W610/3', 'Tecfil ARL4160 / Mann C20035', 'Tecfil ACP906', 'Tecfil GI04/7'), _tir('185/60 R15', 32, 32, 35, 36), _fld('DOT 4', 'Aditivo Orgânico Paraflu UP (50/50)'), _itv(40000, 'Corrente de comando', 0), _SEV),
-  'fiat-pulse': _s('1.0 Turbo 200 Flex', _oil('0W-30', '100% Sintético', 'ACEA C2 / Fiat 9.55535-GS1', 3.4), _flt('Tecfil PSL55 / Mann W610/3', 'Tecfil ARL4162 / Wega FAP4061', 'Tecfil ACP906', 'Tecfil GI04/7'), _tir('195/60 R16', 32, 32, 35, 36), _fld('DOT 4', 'Aditivo Orgânico Paraflu UP (50/50)'), _itv(40000, 'Corrente de comando', 0), _SEV),
-  'fiat-fastback': _s('1.0 Turbo 200 Flex', _oil('0W-30', '100% Sintético', 'ACEA C2 / Fiat 9.55535-GS1', 3.4), _flt('Tecfil PSL55 / Mann W610/3', 'Tecfil ARL4162 / Wega FAP4061', 'Tecfil ACP906', 'Tecfil GI04/7'), _tir('205/50 R17', 32, 32, 35, 36), _fld('DOT 4', 'Aditivo Orgânico Paraflu UP (50/50)'), _itv(40000, 'Corrente de comando', 0), _SEV),
-  'fiat-strada': _s('1.3 Firefly Flex', _oil('0W-20', '100% Sintético', 'API SP / ILSAC GF-6A', 3.2), _flt('Tecfil PSL55 / Mann W610/3', 'Tecfil ARL4160 / Mann C20035', 'Tecfil ACP906', 'Tecfil GI04/7'), _tir('195/65 R15', 32, 35, 35, 42), _fld('DOT 4', 'Aditivo Orgânico Paraflu UP (50/50)'), _itv(40000, 'Corrente de comando', 0), _SEV),
-  'fiat-toro': _s('2.0 MultiJet Turbo Diesel', _oil('5W-30', '100% Sintético', 'ACEA C2 / Fiat 9.55535-S1', 4.9, 20000, 12), _flt('Tecfil PEL119 / Mann HU8006z', 'Tecfil ARL4157 / Mann C24026', 'Tecfil ACP906', 'Tecfil PEC3041'), _tir('225/65 R17', 33, 33, 36, 42), _fld('DOT 4', 'Aditivo Orgânico Paraflu UP (50/50)'), _itv(null, 'Correia dentada', 120000), _SEV_D),
-  /* Volkswagen */
-  'vw-gol': _s('1.0 / 1.6 EA111-EA211 Flex', _oil('5W-40', '100% Sintético', 'VW 502 00 / 508 88', 3.5), _flt('Tecfil PSL545 / Mann W712/53', 'Tecfil ARL6096 / Mann C2998', 'Tecfil ACP706', 'Tecfil GI50/7'), _tir('175/70 R14', 30, 28, 32, 34), _fld('DOT 4', 'Aditivo Orgânico G12/G13 (50/50)'), _itv(30000, 'Correia dentada', 60000), _SEV),
-  'vw-polo': _s('1.0 TSI / MPI EA211 Flex', _oil('5W-40', '100% Sintético', 'VW 508 88', 4.0), _flt('Tecfil PSL560 / Mann W712/95', 'Tecfil ARL6079 / Mann C27009', 'Tecfil ACP102', 'Tecfil GI50/7'), _tir('185/65 R15', 32, 30, 35, 38), _fld('DOT 4', 'Aditivo Orgânico G12evo/G13 (50/50)'), _itv(40000, 'Correia dentada', 120000), _SEV),
-  'vw-virtus': _s('1.0 200 TSI EA211 Flex', _oil('5W-40', '100% Sintético', 'VW 508 88', 4.0), _flt('Tecfil PSL560 / Mann W712/95', 'Tecfil ARL6079 / Mann C27009', 'Tecfil ACP102', 'Tecfil GI50/7'), _tir('205/55 R16', 32, 30, 35, 38), _fld('DOT 4', 'Aditivo Orgânico G12evo/G13 (50/50)'), _itv(40000, 'Correia dentada', 120000), _SEV),
-  'vw-nivus': _s('1.0 200 TSI Flex', _oil('5W-40', '100% Sintético', 'VW 508 88', 4.0), _flt('Tecfil PSL560 / Mann W712/95', 'Tecfil ARL6079 / Mann C27009', 'Tecfil ACP102', 'Tecfil GI50/7'), _tir('205/55 R17', 32, 30, 35, 38), _fld('DOT 4', 'Aditivo Orgânico G12evo/G13 (50/50)'), _itv(40000, 'Correia dentada', 120000), _SEV),
-  'vw-tcross': _s('1.0 200 TSI Flex', _oil('5W-40', '100% Sintético', 'VW 508 88', 4.0), _flt('Tecfil PSL560 / Mann W712/95', 'Tecfil ARL6079 / Mann C27009', 'Tecfil ACP102', 'Tecfil GI50/7'), _tir('205/55 R17', 33, 31, 36, 40), _fld('DOT 4', 'Aditivo Orgânico G12evo/G13 (50/50)'), _itv(40000, 'Correia dentada', 120000), _SEV),
-  'vw-taos': _s('1.4 250 TSI Flex', _oil('5W-40', '100% Sintético', 'VW 508 88', 4.3), _flt('Tecfil PSL560 / Mann W712/95', 'Tecfil ARL6079 / Mann C27009', 'Tecfil ACP210', 'Tecfil GI50/7'), _tir('215/55 R18', 33, 33, 36, 41), _fld('DOT 4', 'Aditivo Orgânico G12evo (50/50)'), _itv(40000, 'Correia dentada', 120000), _SEV),
-  'vw-saveiro': _s('1.6 MSI EA211 Flex', _oil('5W-40', '100% Sintético', 'VW 508 88', 4.0), _flt('Tecfil PSL560 / Mann W712/95', 'Tecfil ARL6096 / Mann C2998', 'Tecfil ACP706', 'Tecfil GI50/7'), _tir('205/60 R15', 30, 32, 33, 42), _fld('DOT 4', 'Aditivo Orgânico G12/G13 (50/50)'), _itv(40000, 'Correia dentada', 120000), _SEV),
-  'vw-amarok': _s('2.0 / 3.0 V6 TDI Diesel', _oil('5W-30', '100% Sintético', 'VW 507 00 / ACEA C3', 7.0), _flt('Tecfil PEL675 / Mann HU7008z', 'Tecfil ARS2869 / Mann C28136/1', 'Tecfil ACP103', 'Tecfil PSC752'), _tir('255/60 R18', 32, 32, 35, 44), _fld('DOT 4', 'Aditivo Orgânico G13 (50/50)'), _itv(null, 'Correia dentada / Corrente (V6)', 120000), _SEV_D),
-  /* Chevrolet */
-  'gm-onix': _s('1.0 / 1.0 Turbo CSS Prime Flex', _oil('5W-30', '100% Sintético', 'GM dexos1 Gen 3', 3.75), _flt('Tecfil PSL619 / Mann W6025', 'Tecfil ARL8835 / Mann C22040', 'Tecfil ACP007', 'Tecfil GI50/7'), _tir('185/65 R15', 35, 35, 35, 38), _fld('DOT 4', 'Aditivo Orgânico Dex-Cool (50/50)'), _itv(40000, 'Correia banhada a óleo', 240000), 'Obrigatório usar óleo homologado dexos1 Gen 3 para preservar a correia banhada a óleo. Em uso severo, troque a cada 5.000 km.'),
-  'gm-onixplus': _s('1.0 Turbo CSS Prime Flex', _oil('5W-30', '100% Sintético', 'GM dexos1 Gen 3', 3.75), _flt('Tecfil PSL619 / Mann W6025', 'Tecfil ARL8835 / Mann C22040', 'Tecfil ACP007', 'Tecfil GI50/7'), _tir('195/55 R16', 35, 35, 35, 38), _fld('DOT 4', 'Aditivo Orgânico Dex-Cool (50/50)'), _itv(40000, 'Correia banhada a óleo', 240000), 'Obrigatório usar óleo homologado dexos1 Gen 3 para preservar a correia banhada a óleo. Em uso severo, troque a cada 5.000 km.'),
-  'gm-tracker': _s('1.0 / 1.2 Turbo CSS Prime Flex', _oil('5W-30', '100% Sintético', 'GM dexos1 Gen 3', 3.75), _flt('Tecfil PSL619 / Mann W6025', 'Tecfil ARL8835 / Mann C22040', 'Tecfil ACP007', 'Tecfil GI50/7'), _tir('215/55 R17', 35, 35, 36, 39), _fld('DOT 4', 'Aditivo Orgânico Dex-Cool (50/50)'), _itv(40000, 'Correia banhada a óleo', 240000), 'Use exclusivamente óleo dexos1 Gen 3 devido à correia banhada a óleo. Em uso severo, antecipe para 5.000 km.'),
-  'gm-montana': _s('1.2 Turbo CSS Prime Flex', _oil('5W-30', '100% Sintético', 'GM dexos1 Gen 3', 3.75), _flt('Tecfil PSL619 / Mann W6025', 'Tecfil ARL8835 / Mann C22040', 'Tecfil ACP007', 'Tecfil GI50/7'), _tir('215/55 R17', 35, 35, 36, 42), _fld('DOT 4', 'Aditivo Orgânico Dex-Cool (50/50)'), _itv(40000, 'Correia banhada a óleo', 240000), 'Use exclusivamente óleo dexos1 Gen 3 devido à correia banhada a óleo. Em uso severo, antecipe para 5.000 km.'),
-  'gm-s10': _s('2.8 Duramax Turbo Diesel', _oil('5W-30', '100% Sintético', 'GM dexos2 / ACEA C3', 5.7), _flt('Tecfil PEL2008 / Mann HU711/51x', 'Tecfil ARL8834 / Mann C27012', 'Tecfil ACP008', 'Tecfil PEC3023'), _tir('265/60 R18', 35, 35, 35, 44), _fld('DOT 4', 'Aditivo Orgânico Dex-Cool (50/50)'), _itv(null, 'Correia dentada', 160000), _SEV_D),
-  /* Hyundai */
-  'hy-hb20': _s('1.0 Kappa / 1.0 TGDI Flex', _oil('5W-30', '100% Sintético', 'API SP / ILSAC GF-6A', 3.3), _flt('Tecfil PSL134 / Mann W7023', 'Tecfil ARL2337 / Mann C25016', 'Tecfil ACP303', 'Tecfil GI50/7'), _tir('185/60 R15', 32, 32, 34, 36), _fld('DOT 4', 'Aditivo Orgânico Etilenoglicol (50/50)'), _itv(40000, 'Corrente de comando', 0), _SEV),
-  'hy-hb20s': _s('1.0 Kappa / 1.0 TGDI Flex', _oil('5W-30', '100% Sintético', 'API SP / ILSAC GF-6A', 3.3), _flt('Tecfil PSL134 / Mann W7023', 'Tecfil ARL2337 / Mann C25016', 'Tecfil ACP303', 'Tecfil GI50/7'), _tir('185/60 R15', 32, 32, 34, 36), _fld('DOT 4', 'Aditivo Orgânico Etilenoglicol (50/50)'), _itv(40000, 'Corrente de comando', 0), _SEV),
-  'hy-creta': _s('1.0 TGDI / 1.6 Gamma Flex', _oil('5W-30', '100% Sintético', 'API SP / ILSAC GF-6A', 3.6), _flt('Tecfil PSL134 / Mann W7023', 'Tecfil ARL2342 / Mann C26031', 'Tecfil ACP305', 'Tecfil GI50/7'), _tir('215/60 R17', 33, 33, 35, 38), _fld('DOT 4', 'Aditivo Orgânico Etilenoglicol (50/50)'), _itv(40000, 'Corrente de comando', 0), _SEV),
-  /* Toyota */
-  'ty-yaris': _s('1.5 Dual VVT-i Flex', _oil('5W-30', '100% Sintético', 'API SP / ILSAC GF-6A', 3.7), _flt('Tecfil PSL135 / Mann W68/3', 'Tecfil ARL2208 / Mann C25008', 'Tecfil ACP887', 'Tecfil GI50/7'), _tir('185/60 R15', 32, 32, 34, 36), _fld('DOT 3 / DOT 4', 'Toyota Super Long Life Coolant (Rosa)'), _itv(100000, 'Corrente de comando', 0), _SEV),
-  'ty-corolla': _s('2.0 Dynamic Force Flex', _oil('0W-20', '100% Sintético', 'API SP / ILSAC GF-6A (ou 0W-16)', 4.3), _flt('Tecfil PSL135 / Mann W68/3', 'Tecfil ARL2211 / Mann C24005', 'Tecfil ACP887', 'Tecfil GI50/7'), _tir('225/45 R17', 33, 32, 35, 36), _fld('DOT 4', 'Toyota Super Long Life Coolant (Rosa)'), _itv(100000, 'Corrente de comando', 0), _SEV),
-  'ty-corollacross': _s('1.8 Hybrid Flex', _oil('0W-20', '100% Sintético', 'API SP / ILSAC GF-6A', 4.2), _flt('Tecfil PSL135 / Mann W68/3', 'Tecfil ARL2212 / Mann C24005', 'Tecfil ACP887', 'Tecfil GI50/7'), _tir('225/50 R18', 33, 33, 35, 37), _fld('DOT 4', 'Toyota Super Long Life Coolant (Rosa)'), _itv(100000, 'Corrente de comando', 0), 'Mantenha o filtro de ventilação da bateria híbrida (sob o banco traseiro) sempre limpo. ' + _SEV),
-  'ty-hilux': _s('2.8 D-4D Turbo Diesel', _oil('5W-30', '100% Sintético', 'ACEA C2 / JASO DL-1', 7.5), _flt('Tecfil PSL340 / Mann W712/83', 'Tecfil ARS2209 / Mann C23107', 'Tecfil ACP887', 'Tecfil PEC3026'), _tir('265/60 R18', 32, 32, 35, 42), _fld('DOT 4', 'Toyota Super Long Life Coolant (Rosa)'), _itv(null, 'Corrente de comando', 0), _SEV_D),
-  /* Honda */
-  'hn-city': _s('1.5 DI i-VTEC Flex', _oil('0W-20', '100% Sintético', 'API SP / ILSAC GF-6A', 3.5), _flt('Tecfil PSL55 / Mann W610/6', 'Tecfil ARL2349 / Wega JFA0429', 'Tecfil ACP845', 'Tecfil GI50/7'), _tir('185/55 R16', 32, 30, 33, 34), _fld('DOT 4', 'Honda Long Life Antifreeze Tipo 2 (Azul)'), _itv(100000, 'Corrente de comando', 0), _SEV),
-  'hn-civic': _s('2.0 e:HEV Híbrido', _oil('0W-20', '100% Sintético', 'API SP / ILSAC GF-6A', 4.0), _flt('Tecfil PSL55 / Mann W610/6', 'Tecfil ARL2351 / Mann C22048', 'Tecfil ACP845', 'Filtro interno no tanque'), _tir('215/50 R17', 33, 32, 35, 35), _fld('DOT 4', 'Honda Long Life Antifreeze Tipo 2 (Azul)'), _itv(100000, 'Corrente de comando', 0), _SEV),
-  'hn-hrv': _s('1.5 DI i-VTEC / Turbo Flex', _oil('0W-20', '100% Sintético', 'API SP / ILSAC GF-6A', 3.7), _flt('Tecfil PSL55 / Mann W610/6', 'Tecfil ARL2349 / Wega JFA0429', 'Tecfil ACP845', 'Tecfil GI50/7'), _tir('215/60 R17', 32, 30, 34, 35), _fld('DOT 4', 'Honda Long Life Antifreeze Tipo 2 (Azul)'), _itv(100000, 'Corrente de comando', 0), _SEV),
-  /* Jeep */
-  'jp-renegade': _s('1.3 T270 Turbo Flex', _oil('0W-30', '100% Sintético', 'ACEA C2 / Fiat 9.55535-GS1', 4.3, 12000, 12), _flt('Tecfil PSL55 / Mann W610/3', 'Tecfil ARL4159 / Wega FAP4058', 'Tecfil ACP906', 'Tecfil GI04/7'), _tir('215/60 R17', 32, 32, 35, 38), _fld('DOT 4', 'Aditivo Orgânico Mopar / Paraflu UP (50/50)'), _itv(60000, 'Corrente de comando', 0), 'Intervalo padrão de 12.000 km ou 12 meses. Em uso severo, reduza para 6.000 km ou 6 meses.'),
-  'jp-compass': _s('1.3 T270 Turbo Flex', _oil('0W-30', '100% Sintético', 'ACEA C2 / Fiat 9.55535-GS1', 4.3, 12000, 12), _flt('Tecfil PSL55 / Mann W610/3', 'Tecfil ARL4159 / Wega FAP4058', 'Tecfil ACP906', 'Tecfil GI04/7'), _tir('225/55 R18', 32, 32, 35, 38), _fld('DOT 4', 'Aditivo Orgânico Mopar / Paraflu UP (50/50)'), _itv(60000, 'Corrente de comando', 0), 'Intervalo padrão de 12.000 km ou 12 meses. Em uso severo, reduza para 6.000 km ou 6 meses.'),
-  'jp-commander': _s('2.0 TD380 Turbo Diesel', _oil('5W-30', '100% Sintético', 'ACEA C2 / Fiat 9.55535-S1', 4.9, 20000, 12), _flt('Tecfil PEL119 / Mann HU8006z', 'Tecfil ARL4157 / Mann C24026', 'Tecfil ACP906', 'Tecfil PEC3041'), _tir('235/50 R19', 34, 34, 36, 40), _fld('DOT 4', 'Aditivo Orgânico Mopar / Paraflu UP (50/50)'), _itv(null, 'Correia dentada', 120000), _SEV_D),
-  /* Renault */
-  'rn-kwid': _s('1.0 SCe 12V Flex', _oil('10W-40', 'Semissintético / Sintético', 'API SP / Renault RN0700', 3.0), _flt('Tecfil PSL77 / Mann W75/3', 'Tecfil ARL5144 / Mann C23009', 'Tecfil ACP911', 'Tecfil GI50/7'), _tir('165/70 R14', 29, 29, 32, 34), _fld('DOT 4', 'Aditivo Orgânico Glaceol RX Tipo D (50/50)'), _itv(40000, 'Corrente de comando', 0), _SEV),
-  'rn-duster': _s('1.6 SCe 16V Flex', _oil('10W-40', 'Sintético (ou 5W-30)', 'API SP / Renault RN0700', 4.3), _flt('Tecfil PSL77 / Mann W75/3', 'Tecfil ARL5143 / Mann C27030', 'Tecfil ACP904', 'Tecfil GI50/7'), _tir('215/60 R17', 32, 32, 34, 36), _fld('DOT 4', 'Aditivo Orgânico Glaceol RX Tipo D (50/50)'), _itv(40000, 'Corrente de comando', 0), _SEV),
-  'rn-kardian': _s('1.0 TCe Turbo Flex', _oil('5W-30', '100% Sintético', 'Renault RN17 / ACEA C3', 4.1), _flt('Tecfil PEL710 / Mann HU10002z', 'Tecfil ARL5150 / Wega FAP3305', 'Tecfil ACP912', 'Tecfil GI50/7'), _tir('205/55 R17', 32, 30, 35, 36), _fld('DOT 4', 'Aditivo Orgânico Glaceol RX Tipo D (50/50)'), _itv(40000, 'Corrente de comando', 0), _SEV),
-  /* Nissan */
-  'ns-kicks': _s('1.6 16V HR16DE Flex', _oil('5W-30', '100% Sintético', 'API SP / ILSAC GF-6A', 4.3), _flt('Tecfil PSL145 / Mann W67/1', 'Tecfil ARL1655 / Mann C24021', 'Tecfil ACP895', 'Tecfil GI50/7'), _tir('205/55 R17', 33, 30, 35, 36), _fld('DOT 4', 'Aditivo Orgânico Long Life (Azul/Verde)'), _itv(100000, 'Corrente de comando', 0), _SEV),
-  'ns-versa': _s('1.6 16V HR16DE Flex', _oil('5W-30', '100% Sintético', 'API SP / ILSAC GF-6A', 4.3), _flt('Tecfil PSL145 / Mann W67/1', 'Tecfil ARL1655 / Mann C24021', 'Tecfil ACP895', 'Tecfil GI50/7'), _tir('205/55 R16', 33, 30, 35, 36), _fld('DOT 4', 'Aditivo Orgânico Long Life (Azul/Verde)'), _itv(100000, 'Corrente de comando', 0), _SEV),
-  /* Ford */
-  'fd-ranger': _s('3.0 V6 / 2.0 Turbo Diesel', _oil('5W-30', '100% Sintético', 'Ford WSS-M2C913-D / ACEA C2', 6.7), _flt('Tecfil PEL115 / Mann HU7002z', 'Tecfil ARS7106 / Mann C23027', 'Tecfil ACP725', 'Tecfil PEC3024'), _tir('255/65 R18', 35, 35, 36, 44), _fld('DOT 4 LV', 'Aditivo Orgânico Motorcraft Amarelo (50/50)'), _itv(null, 'Corrente de comando', 0), _SEV_D),
-  'fd-maverick': _s('2.5 Atkinson Hybrid', _oil('0W-20', '100% Sintético', 'Ford WSS-M2C962-A1 / API SP', 5.4), _flt('Tecfil PSL145 / Mann W7015', 'Tecfil ARL7112 / Wega JFA0997', 'Tecfil ACP726', 'Filtro interno no tanque'), _tir('225/60 R18', 35, 35, 36, 40), _fld('DOT 4 LV', 'Aditivo Orgânico Motorcraft Amarelo (50/50)'), _itv(100000, 'Corrente de comando', 0), _SEV),
-  /* BYD */
-  'byd-dolphin': _s('Elétrico 95 cv · Bateria Blade 44,9 kWh', null, _flt(null, null, 'BYD SC2E-8121211 / Wega AKX1495', null), _tir('195/60 R16', 36, 36, 38, 38), _fld('DOT 4', 'Fluido dielétrico de arrefecimento da bateria (50/50)'), _itv(null, 'Sem correia (tração elétrica direta)', 0, 24), 'Veículo 100% elétrico: não utiliza óleo de motor nem velas. Revise o sistema elétrico/redutor a cada 20.000 km e o óleo do redutor a cada 40.000 km.', { isElectric: true, evServiceKm: 20000, reducerKm: 40000 }),
-  'byd-songplus': _s('1.5 DM-i Híbrido Plug-in', _oil('0W-20', '100% Sintético', 'API SP / ILSAC GF-6A', 3.8, 12000, 12), _flt('Tecfil PSL135 / BYD 473QE-1012010', 'BYD HA2H-1109130 / Wega JFA0991', 'BYD SC2E-8121211', 'Filtro interno no tanque'), _tir('235/50 R19', 36, 36, 38, 38), _fld('DOT 4', 'Aditivo Orgânico de longa duração (50/50)'), _itv(60000, 'Corrente de comando', 0), 'Acompanhe tanto a quilometragem total quanto a do motor a combustão (HEV). Em uso severo, antecipe a troca para 6.000 km ou 6 meses.'),
-  /* Peugeot & Citroën (Stellantis) */
-  'pg-208': _s('1.0 Firefly / 1.0 Turbo 200 Flex', _oil('0W-20', '100% Sintético', 'API SP / ILSAC GF-6A', 3.2), _flt('Tecfil PSL55 / Mann W610/3', 'Tecfil ARL4160 / Mann C20035', 'Tecfil ACP906', 'Tecfil GI04/7'), _tir('195/55 R16', 32, 32, 35, 36), _fld('DOT 4', 'Aditivo Orgânico Paraflu UP (50/50)'), _itv(40000, 'Corrente de comando', 0), _SEV),
-  'pg-2008': _s('1.0 Turbo 200 Flex', _oil('0W-30', '100% Sintético', 'ACEA C2 / Fiat 9.55535-GS1', 3.4), _flt('Tecfil PSL55 / Mann W610/3', 'Tecfil ARL4162 / Wega FAP4061', 'Tecfil ACP906', 'Tecfil GI04/7'), _tir('215/60 R17', 32, 32, 35, 38), _fld('DOT 4', 'Aditivo Orgânico Paraflu UP (50/50)'), _itv(40000, 'Corrente de comando', 0), _SEV),
-  'ct-c3': _s('1.0 Firefly Flex', _oil('0W-20', '100% Sintético', 'API SP / ILSAC GF-6A', 3.2), _flt('Tecfil PSL55 / Mann W610/3', 'Tecfil ARL4160 / Mann C20035', 'Tecfil ACP906', 'Tecfil GI04/7'), _tir('195/65 R15', 32, 32, 35, 36), _fld('DOT 4', 'Aditivo Orgânico Paraflu UP (50/50)'), _itv(40000, 'Corrente de comando', 0), _SEV),
-};
+const VEHICLE_SPECS = (window.RIDE_VEHICLE_SPECS && typeof window.RIDE_VEHICLE_SPECS === 'object') ? window.RIDE_VEHICLE_SPECS : {};
 
 function cloneSpecs(s) { return s ? JSON.parse(JSON.stringify(s)) : null; }
 function defaultGenericSpecs(v) {
@@ -1549,8 +1444,9 @@ function defaultGenericSpecs(v) {
 }
 function getVehicleSpecs(v) {
   if (!v) return null;
-  if (v.specs && typeof v.specs === 'object') return v.specs;
+  if (v.specsCustomized && v.specs && typeof v.specs === 'object') return v.specs;
   if (v.libId && VEHICLE_SPECS[v.libId]) return VEHICLE_SPECS[v.libId];
+  if (v.specs && typeof v.specs === 'object') return v.specs;
   const byName = LIBRARY.find(l => l.brand.toLowerCase() === String(v.brand || '').toLowerCase() && l.model.toLowerCase() === String(v.model || '').toLowerCase());
   if (byName && VEHICLE_SPECS[byName.id]) return VEHICLE_SPECS[byName.id];
   return defaultGenericSpecs(v);
@@ -1559,10 +1455,18 @@ function specHintForText(text, v) {
   const s = getVehicleSpecs(v); if (!s || !text) return '';
   const q = String(text).toLowerCase();
   const ev = !!(s.isElectric || (v && v.fuel === 'eletrico') || !s.oil);
+  const redKm = s.reducerKm || (s.electric && s.electric.reducerFluidKm) || 40000;
+  const evKm = s.evServiceKm || (s.electric && s.electric.batteryCheckKm) || 20000;
   if (/óleo|oleo/.test(q)) {
-    if (ev) return `Sistema elétrico: sem óleo de motor · Revisão do redutor a cada <b>${kmFmt(s.reducerKm || 40000)} km</b>`;
+    if (ev) return `Sistema elétrico: sem óleo de motor · Revisão do redutor a cada <b>${kmFmt(redKm)} km</b>`;
     const o = s.oil, fl = s.filters && s.filters.oil ? ` · Filtro: <b>${esc(s.filters.oil.split(' / ')[0])}</b>` : '';
     return `Óleo recomendado: <b>${num(o.liters, 1)} L</b> · <b>${esc(o.viscosity)}</b> (${esc(o.norm)})${fl}`;
+  }
+  if (/c[âa]mbio|transmiss/.test(q) && s.transmission) {
+    const t = s.transmission, parts = [];
+    if (t.manualSpec) parts.push(`Manual: <b>${esc(t.manualSpec)}</b>${t.manualLiters ? ` (${num(t.manualLiters, 1)} L)` : ''}`);
+    if (t.autoSpec) parts.push(`${ev ? 'Redutor' : 'Automático'}: <b>${esc(t.autoSpec)}</b>${t.autoLiters ? ` (${num(t.autoLiters, 1)} L)` : ''}`);
+    return parts.join(' · ');
   }
   if (/pneu|calibrag|rodízio|rodizio|alinhamento|balanceamento/.test(q)) {
     const t = s.tires; if (!t) return '';
@@ -1590,7 +1494,7 @@ function specHintForText(text, v) {
   if (/arrefec|radiador|bateria|el[ée]tric|redutor/.test(q)) {
     const bits = [];
     if (s.fluids && s.fluids.coolant) bits.push(`Arrefecimento: <b>${esc(s.fluids.coolant)}</b>`);
-    if (ev && s.evServiceKm) bits.push(`Revisão elétrica a cada <b>${kmFmt(s.evServiceKm)} km</b>`);
+    if (ev && evKm) bits.push(`Revisão elétrica a cada <b>${kmFmt(evKm)} km</b>`);
     return bits.join(' · ');
   }
   return '';
@@ -1722,7 +1626,7 @@ function defaultReminders(v) {
   const s = getVehicleSpecs(v);
   const ev = !!(s && (s.isElectric || v.fuel === 'eletrico' || !s.oil));
   if (ev) {
-    const revKm = (s && s.evServiceKm) || 20000;
+    const revKm = (s && (s.evServiceKm || (s.electric && s.electric.batteryCheckKm))) || 20000;
     const bfMo = (s && s.intervals && s.intervals.brakeFluidMonths) || 24;
     return [
       { id: uid(), vehicleId: v.id, title: 'Revisão do sistema elétrico e redutor', icon: 'gauge', dueKm: nextK(revKm), intervalKm: revKm, dueDate: addMonths(t, 12), intervalMonths: 12 },
@@ -3080,15 +2984,17 @@ function tabBody(v) {
 function specsTabHTML(v) {
   const s = getVehicleSpecs(v);
   const ev = !!(s.isElectric || v.fuel === 'eletrico' || !s.oil);
+  const evKm = s.evServiceKm || (s.electric && s.electric.batteryCheckKm) || 20000;
+  const redKm = s.reducerKm || (s.electric && s.electric.reducerFluidKm) || 40000;
   const fRow = (lbl, code) => code ? `<div class="filter-row"><div class="meta"><small>${lbl}</small><b>${esc(code)}</b></div><button type="button" class="btn btn-sm" data-act="copy" data-v="${esc(code)}" data-msg="Código copiado">${icon('copy')}Copiar</button></div>` : '';
   const oilCard = ev
     ? `<div class="spec-card">
         <div class="spec-card-h"><h4>${icon('gauge')}Sistema Elétrico e Redutor</h4><span class="pill good">100% Elétrico</span></div>
         <div class="spec-hero">
-          <div class="spec-metric accent"><span class="label">Revisão elétrica</span><b>${kmFmt(s.evServiceKm || 20000)}<small>km</small></b></div>
-          <div class="spec-metric"><span class="label">Óleo do redutor</span><b>${kmFmt(s.reducerKm || 40000)}<small>km</small></b></div>
+          <div class="spec-metric accent"><span class="label">Revisão elétrica</span><b>${kmFmt(evKm)}<small>km</small></b></div>
+          <div class="spec-metric"><span class="label">Óleo do redutor</span><b>${kmFmt(redKm)}<small>km</small></b></div>
         </div>
-        <p class="muted" style="font-size:12.5px">Este veículo não utiliza óleo de motor nem velas de ignição. Foque na inspeção da bateria, fluido de freio, filtro de cabine e calibragem.</p>
+        <p class="muted" style="font-size:12.5px">${esc(s.notes || 'Este veículo não utiliza óleo de motor nem velas de ignição. Foque na inspeção da bateria, fluido de freio, filtro de cabine e calibragem.')}</p>
       </div>`
     : `<div class="spec-card">
         <div class="spec-card-h"><h4>${icon('drop')}Óleo do Motor</h4><span class="pill neutral">${kmFmt(s.oil.intervalKm || 10000)} km · ${s.oil.intervalMonths || 12} meses</span></div>
@@ -3108,6 +3014,11 @@ function specsTabHTML(v) {
     fRow('Filtro de cabine (ar-condicionado)', s.filters && s.filters.cabin),
     !ev ? fRow('Filtro de combustível', s.filters && s.filters.fuel) : '',
   ].filter(Boolean).join('');
+  const tr = s.transmission;
+  const transHTML = tr ? [
+    tr.manualSpec ? `<div class="fluid-item"><span class="label">Câmbio manual</span><b>${esc(tr.manualSpec)}</b><small>${tr.manualLiters ? `Capacidade aprox. ${num(tr.manualLiters, 1)} L` : 'Consultar manual'}</small></div>` : '',
+    tr.autoSpec ? `<div class="fluid-item"><span class="label">${ev ? 'Óleo do redutor' : 'Câmbio automático / CVT'}</span><b>${esc(tr.autoSpec)}</b><small>${tr.autoLiters ? `Capacidade aprox. ${num(tr.autoLiters, 1)} L` : 'Consultar manual'}</small></div>` : '',
+  ].filter(Boolean).join('') : '';
   return `<div class="spec-stack">
     <div class="spec-top">
       <div class="spec-engine"><b>${esc(s.engine || vFull(v))}</b><small>${v.specsCustomized ? 'Ficha personalizada por você' : 'Referência técnica para o mercado brasileiro'}</small></div>
@@ -3127,6 +3038,7 @@ function specsTabHTML(v) {
       <div class="fluid-grid">
         <div class="fluid-item"><span class="label">Fluido de freio</span><b>${esc(s.fluids.brake || 'DOT 4')}</b><small>Troca a cada ${(s.intervals && s.intervals.brakeFluidMonths) || 24} meses</small></div>
         <div class="fluid-item"><span class="label">Arrefecimento</span><b>${esc(s.fluids.coolant || 'Aditivo orgânico')}</b><small>${ev ? 'Sistema da bateria' : 'Proporção recomendada'}</small></div>
+        ${transHTML}
         ${!ev && s.intervals && s.intervals.sparkPlugsKm ? `<div class="fluid-item"><span class="label">Velas de ignição</span><b>A cada ${kmFmt(s.intervals.sparkPlugsKm)} km</b><small>Inspecionar nas revisões</small></div>` : ''}
         <div class="fluid-item"><span class="label">Comando</span><b>${esc((s.intervals && s.intervals.beltType) || 'Consultar manual')}</b><small>${s.intervals && s.intervals.beltKm ? `Troca prevista aos ${kmFmt(s.intervals.beltKm)} km` : ev ? 'Sem troca periódica' : 'Verificação preventiva'}</small></div>
       </div>
@@ -3338,9 +3250,9 @@ function openAddVehicle() {
   openSheet({ title: 'Adicionar carro', wide: true, body: '<div id="addv" style="display:grid;gap:16px"></div>', onMount: (el, close) => {
     const box = $('#addv', el);
     const grid = () => {
-      const q = st.q.toLowerCase();
-      const items = LIBRARY.filter(l => (st.body === 'all' || l.body === st.body) && (!q || (l.brand + ' ' + l.model).toLowerCase().includes(q)));
-      return items.length ? items.map(l => `<button class="lib-item" data-lib="${l.id}"><b>${esc(l.brand)} ${esc(l.model)}</b><small>${BODY_NAMES[l.body]} · ${VEH_FUEL[l.fuel]}</small></button>`).join('')
+      const q = st.q.trim().toLowerCase();
+      const items = LIBRARY.filter(l => (st.body === 'all' || l.body === st.body) && (!q || `${l.brand} ${l.model} ${l.version || ''} ${l.years || ''} ${VEH_FUEL[l.fuel] || ''}`.toLowerCase().includes(q)));
+      return items.length ? items.map(l => `<button class="lib-item" data-lib="${l.id}"><b>${esc(l.brand)} ${esc(l.model)}</b><small>${BODY_NAMES[l.body]} · ${VEH_FUEL[l.fuel]}${l.years ? ' · ' + esc(l.years) : ''}</small>${l.version ? `<small>${esc(l.version)}</small>` : ''}</button>`).join('')
         : `<div class="empty" style="grid-column:1/-1">${icon('search')}<p>Nenhum modelo encontrado.</p></div>`;
     };
     const render = () => {
@@ -3357,7 +3269,7 @@ function openAddVehicle() {
           <div id="add-photo">${addPhotoHTML()}</div>
           <form id="f-addv" class="form-grid">
             ${l.id === 'custom' ? `<label class="field"><span>Marca</span><input class="input" id="a-brand" maxlength="20" required></label><label class="field"><span>Modelo</span><input class="input" id="a-model" maxlength="30" required></label>
-              <div class="field full"><span>Carroceria</span><div class="seg" role="group">${Object.entries(BODY_NAMES).map(([k, n]) => `<button type="button" data-cb="${k}" aria-pressed="${l.body === k}">${n}</button>`).join('')}</div></div>` : `<div class="full"><h3 style="font-size:20px;font-weight:650">${esc(l.brand)} ${esc(l.model)}</h3><p class="muted">${BODY_NAMES[l.body]} · ${VEH_FUEL[l.fuel]} · tanque de ${String(l.tank).replace('.', ',')} ${l.fuel === 'eletrico' ? 'kWh' : 'L'}</p></div>`}
+              <div class="field full"><span>Carroceria</span><div class="seg" role="group">${Object.entries(BODY_NAMES).map(([k, n]) => `<button type="button" data-cb="${k}" aria-pressed="${l.body === k}">${n}</button>`).join('')}</div></div>` : `<div class="full"><h3 style="font-size:20px;font-weight:650">${esc(l.brand)} ${esc(l.model)}</h3><p class="muted">${BODY_NAMES[l.body]} · ${VEH_FUEL[l.fuel]} · tanque de ${String(l.tank).replace('.', ',')} ${l.fuel === 'eletrico' ? 'kWh' : 'L'}${l.years ? ' · ' + esc(l.years) : ''}</p>${l.version ? `<p class="muted" style="font-size:12.5px;margin-top:2px">${esc(l.version)}</p>` : ''}</div>`}
             <label class="field"><span>Apelido <small>(opcional)</small></span><input class="input" id="a-nick" maxlength="30" placeholder="Ex.: Carro do trabalho"></label>
             <label class="field"><span>Ano</span><input class="input num" id="a-year" inputmode="numeric" maxlength="4" value="${new Date().getFullYear() - 2}"></label>
             <label class="field"><span>Placa</span><input class="input num" id="a-plate" maxlength="8" placeholder="ABC1D23" style="text-transform:uppercase"></label>
