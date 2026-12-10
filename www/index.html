@@ -1343,11 +1343,13 @@ button.li:hover::before, button.li:hover + .li::before { opacity: 0; }
 <body>
 <div id="app"></div>
 <script src="vehicles-database-v3.js"></script>
+<script src="motos-database.js"></script>
 <script>
 /* ===== Ride — logo & icons ===== */
 const ICONS = {
   gauge: '<path d="M3.5 17a9 9 0 1 1 17 0"/><path d="m12 14 4.5-5"/><circle cx="12" cy="14" r="1.6"/>',
   car: '<path d="M4 15.5V12l1.8-4.2A2 2 0 0 1 7.6 6.5h8.8a2 2 0 0 1 1.8 1.3L20 12v3.5a1 1 0 0 1-1 1h-.5"/><path d="M5.5 16.5H5a1 1 0 0 1-1-1"/><path d="M9.5 16.5h5"/><circle cx="7.5" cy="16.5" r="2"/><circle cx="16.5" cy="16.5" r="2"/><path d="M4 12h16"/>',
+  moto: '<circle cx="6" cy="16.5" r="2.8"/><circle cx="18" cy="16.5" r="2.8"/><path d="M6 16.5h4.5l3.2-5.5H17l1 5.5M14.5 7h2.5l1 2.5M9.5 11h3.8"/>',
   receipt: '<path d="M6 3.5h12v17l-2.5-1.5-2 1.5-1.5-1.2-1.5 1.2-2-1.5L6 20.5z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/>',
   route: '<circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8.2 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.8"/>',
   bell: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
@@ -1443,12 +1445,19 @@ const MAINT_TYPES = ['Troca de óleo e filtro', 'Revisão programada', 'Pneus', 
 const FUEL_TYPES = { gasolina: 'Gasolina', etanol: 'Etanol', diesel: 'Diesel', gnv: 'GNV', eletrico: 'Recarga elétrica' };
 const VEH_FUEL = { flex: 'Flex', gasolina: 'Gasolina', diesel: 'Diesel', eletrico: 'Elétrico', hibrido: 'Híbrido' };
 
-/* Library of models & technical specs loaded from vehicles-database-v3.js (FIPE-style: Brand -> Model -> Year -> Engine). */
+/* Library of models & technical specs loaded from vehicles-database-v3.js + motos-database.js (FIPE-style: Carros + Motos). */
 const CATALOG = window.RIDE_CATALOG || null;
 const LIBRARY = Array.isArray(window.RIDE_LIBRARY) ? window.RIDE_LIBRARY : [];
-const BODY_NAMES = { hatch: 'Hatch', sedan: 'Sedã', suv: 'SUV', pickup: 'Picape' };
+const CAR_BODIES = ['hatch', 'sedan', 'suv', 'pickup'];
+const MOTO_BODIES = ['street', 'scooter', 'trail', 'naked', 'sport', 'custom'];
+const BODY_NAMES = {
+  hatch: 'Hatch', sedan: 'Sedã', suv: 'SUV', pickup: 'Picape',
+  street: 'Street / City', scooter: 'Scooter / CUB', trail: 'Trail / Big Trail',
+  naked: 'Naked', sport: 'Esportiva', custom: 'Custom / Cruiser'
+};
+const isMoto = v => !!(v && (v.kind === 'moto' || MOTO_BODIES.includes(v.body)));
 
-/* ---------- Ficha Técnica de Manutenção (Copiloto Mecânico — Base FIPE BR) ---------- */
+/* ---------- Ficha Técnica de Manutenção (Copiloto Mecânico — Base FIPE BR Carros & Motos) ---------- */
 const _s = (engine, oil, filters, tires, fluids, intervals, notes, extra = {}) => Object.assign({ engine, oil, filters, tires, fluids, intervals, notes }, extra);
 const _oil = (viscosity, type, norm, liters, intervalKm = 10000, intervalMonths = 12) => ({ viscosity, type, norm, liters, intervalKm, intervalMonths });
 const _flt = (oil, air, cabin, fuel) => ({ oil, air, cabin, fuel });
@@ -1461,7 +1470,10 @@ const VEHICLE_SPECS = (window.RIDE_VEHICLE_SPECS && typeof window.RIDE_VEHICLE_S
 function cloneSpecs(s) { return s ? JSON.parse(JSON.stringify(s)) : null; }
 function defaultGenericSpecs(v) {
   if (v && v.fuel === 'eletrico') {
-    return _s('Motor Elétrico', null, _flt(null, null, 'Consultar manual do veículo', null), _tir('Consultar pneu', 35, 35, 38, 38), _fld('DOT 4', 'Fluido de arrefecimento da bateria'), _itv(null, 'Sem correia (tração elétrica direta)', 0, 24), 'Veículo 100% elétrico: não utiliza óleo de motor. Personalize os códigos e pressões conforme o manual.', { isElectric: true, evServiceKm: 20000, reducerKm: 40000 });
+    return _s('Motor Elétrico', null, _flt(null, null, isMoto(v) ? null : 'Consultar manual do veículo', null), _tir('Consultar pneu', 35, 35, 38, 38), _fld('DOT 4', 'Fluido de arrefecimento da bateria'), _itv(null, 'Sem correia (tração elétrica direta)', 0, 24), 'Veículo 100% elétrico: não utiliza óleo de motor. Personalize os códigos e pressões conforme o manual.', { isElectric: true, evServiceKm: 20000, reducerKm: 40000, kind: isMoto(v) ? 'moto' : 'car' });
+  }
+  if (isMoto(v)) {
+    return _s(`${VEH_FUEL[v && v.fuel] || 'Gasolina'} (moto padrão)`, _oil('10W-40', 'Semissintético / Sintético', 'JASO MA2 / API SL', 1.2, 5000, 6), _flt('Consultar manual', 'Consultar manual', null, 'Filtro interno / bomba'), _tir('Consultar pneus (diant. / tras.)', 29, 32, 29, 36), _fld('DOT 4', 'Consultar manual (ar ou líquido)'), _itv(12000, 'Corrente de comando · Relação', 20000), 'MOTO: Use exclusivamente óleo específico para motocicletas com norma JASO MA / MA2 (ou JASO MB em scooters).', { kind: 'moto' });
   }
   return _s(`${VEH_FUEL[v && v.fuel] || 'Flex'} (padrão)`, _oil('5W-30', '100% Sintético', 'API SP / ILSAC GF-6A', 4.0), _flt('Consultar manual', 'Consultar manual', 'Consultar manual', 'Consultar manual'), _tir('Consultar pneu', 32, 32, 35, 36), _fld('DOT 4', 'Aditivo Orgânico (50/50)'), _itv(40000, 'Correia / Corrente (consultar manual)', 60000), _SEV);
 }
@@ -1485,15 +1497,16 @@ function specHintForText(text, v) {
     const o = s.oil, fl = s.filters && s.filters.oil ? ` · Filtro: <b>${esc(s.filters.oil.split(' / ')[0])}</b>` : '';
     return `Óleo recomendado: <b>${num(o.liters, 1)} L</b> · <b>${esc(o.viscosity)}</b> (${esc(o.norm)})${fl}`;
   }
-  if (/c[âa]mbio|transmiss/.test(q) && s.transmission) {
+  if (/c[âa]mbio|transmiss|card[ãa]|cvt|rela[çc][ãa]o/.test(q) && s.transmission) {
     const t = s.transmission, parts = [];
-    if (t.manualSpec) parts.push(`Manual: <b>${esc(t.manualSpec)}</b>${t.manualLiters ? ` (${num(t.manualLiters, 1)} L)` : ''}`);
-    if (t.autoSpec) parts.push(`${ev ? 'Redutor' : 'Automático'}: <b>${esc(t.autoSpec)}</b>${t.autoLiters ? ` (${num(t.autoLiters, 1)} L)` : ''}`);
+    if (t.manualSpec) parts.push(`${isMoto(v) ? 'Transmissão' : 'Manual'}: <b>${esc(t.manualSpec)}</b>${t.manualLiters ? ` (${num(t.manualLiters, 2)} L)` : ''}`);
+    if (t.autoSpec) parts.push(`${ev ? 'Redutor' : isMoto(v) ? 'CVT / DCT' : 'Automático'}: <b>${esc(t.autoSpec)}</b>${t.autoLiters ? ` (${num(t.autoLiters, 2)} L)` : ''}`);
     return parts.join(' · ');
   }
   if (/pneu|calibrag|rodízio|rodizio|alinhamento|balanceamento/.test(q)) {
     const t = s.tires; if (!t) return '';
-    return `Calibragem: <b>${t.psiFront} PSI</b> (diant.) / <b>${t.psiRear} PSI</b> (tras.) · Carregado: <b>${t.psiLoadedFront}/${t.psiLoadedRear} PSI</b> · ${esc(t.size)}`;
+    const loadLbl = isMoto(v) ? 'Garupa' : 'Carregado';
+    return `Calibragem: <b>${t.psiFront} PSI</b> (diant.) / <b>${t.psiRear} PSI</b> (tras.) · ${loadLbl}: <b>${t.psiLoadedFront}/${t.psiLoadedRear} PSI</b> · ${esc(t.size)}`;
   }
   if (/cabine|ar[- ]?condicionado/.test(q)) {
     return s.filters && s.filters.cabin ? `Filtro de cabine: <b>${esc(s.filters.cabin)}</b>` : '';
@@ -1638,8 +1651,9 @@ function migrateData(d) {
   return d;
 }
 function newVehicle(lib, extra = {}) {
-  const base = lib || { id: 'custom', brand: '', model: 'Meu carro', version: '', body: 'hatch', fuel: 'flex', tank: 50 };
-  const v = Object.assign({ id: uid(), libId: base.id, brand: base.brand, model: base.model, version: base.version || '', nickname: '', year: new Date().getFullYear(), plate: '', body: base.body, fuel: base.fuel, tank: base.tank, odometer: 0, bt: null, createdAt: new Date().toISOString() }, extra);
+  const base = lib || { id: 'custom', kind: 'car', brand: '', model: 'Meu veículo', version: '', body: 'hatch', fuel: 'flex', tank: 50 };
+  const kind = base.kind || (MOTO_BODIES.includes(base.body) ? 'moto' : 'car');
+  const v = Object.assign({ id: uid(), kind, libId: base.id, brand: base.brand, model: base.model, version: base.version || '', nickname: '', year: new Date().getFullYear(), plate: '', body: base.body, fuel: base.fuel, tank: base.tank, odometer: 0, bt: null, createdAt: new Date().toISOString() }, extra);
   if (!v.specs) v.specs = cloneSpecs(VEHICLE_SPECS[v.libId] || defaultGenericSpecs(v));
   return v;
 }
@@ -1648,19 +1662,38 @@ function defaultReminders(v) {
   const nextK = (step) => Math.ceil((o + 1) / step) * step;
   const s = getVehicleSpecs(v);
   const ev = !!(s && (s.isElectric || v.fuel === 'eletrico' || !s.oil));
+  const moto = isMoto(v);
   if (ev) {
     const revKm = (s && (s.evServiceKm || (s.electric && s.electric.batteryCheckKm))) || 20000;
     const bfMo = (s && s.intervals && s.intervals.brakeFluidMonths) || 24;
     return [
       { id: uid(), vehicleId: v.id, title: 'Revisão do sistema elétrico e redutor', icon: 'gauge', dueKm: nextK(revKm), intervalKm: revKm, dueDate: addMonths(t, 12), intervalMonths: 12 },
-      { id: uid(), vehicleId: v.id, title: 'Troca do filtro de cabine', icon: 'wrench', dueKm: o + 15000, intervalKm: 15000, dueDate: addMonths(t, 12), intervalMonths: 12 },
-      { id: uid(), vehicleId: v.id, title: 'Rodízio e calibragem dos pneus', icon: 'wheel', dueKm: o + 10000, intervalKm: 10000 },
+      ...(!moto ? [{ id: uid(), vehicleId: v.id, title: 'Troca do filtro de cabine', icon: 'wrench', dueKm: o + 15000, intervalKm: 15000, dueDate: addMonths(t, 12), intervalMonths: 12 }] : []),
+      { id: uid(), vehicleId: v.id, title: moto ? 'Calibragem e inspeção dos pneus' : 'Rodízio e calibragem dos pneus', icon: 'wheel', dueKm: o + (moto ? 2000 : 10000), intervalKm: moto ? 2000 : 10000 },
       { id: uid(), vehicleId: v.id, title: 'Troca do fluido de freio', icon: 'wrench', dueDate: addMonths(t, bfMo), intervalMonths: bfMo },
       { id: uid(), vehicleId: v.id, title: 'Licenciamento anual', icon: 'doc', dueDate: addMonths(t, 8), intervalMonths: 12 },
     ];
   }
-  const oilKm = (s && s.oil && s.oil.intervalKm) || 10000;
-  const oilMo = (s && s.oil && s.oil.intervalMonths) || 12;
+  const oilKm = (s && s.oil && s.oil.intervalKm) || (moto ? 4000 : 10000);
+  const oilMo = (s && s.oil && s.oil.intervalMonths) || (moto ? 6 : 12);
+  if (moto) {
+    const beltTxt = (s && s.intervals && s.intervals.beltType) || '';
+    const isCarda = /card[ãa]/i.test(beltTxt);
+    const isCvt = /cvt/i.test(beltTxt);
+    const driveRem = isCarda
+      ? { id: uid(), vehicleId: v.id, title: 'Troca de óleo do eixo cardã', icon: 'wrench', dueKm: nextK(20000), intervalKm: 20000 }
+      : isCvt
+        ? { id: uid(), vehicleId: v.id, title: 'Inspeção da correia CVT e óleo da transmissão', icon: 'wrench', dueKm: nextK(12000), intervalKm: 12000 }
+        : { id: uid(), vehicleId: v.id, title: 'Lubrificação e tensão da corrente (relação)', icon: 'wrench', dueKm: o + 1000, intervalKm: 1000 };
+    const revStep = oilKm >= 10000 ? 10000 : 6000;
+    return [
+      { id: uid(), vehicleId: v.id, title: 'Troca de óleo do motor', icon: 'wrench', dueKm: o + oilKm, intervalKm: oilKm, dueDate: addMonths(t, oilMo), intervalMonths: oilMo },
+      driveRem,
+      { id: uid(), vehicleId: v.id, title: 'Calibragem e inspeção dos pneus', icon: 'wheel', dueKm: o + 1500, intervalKm: 1500 },
+      { id: uid(), vehicleId: v.id, title: `Revisão dos ${kmFmt(nextK(revStep))} km`, icon: 'gauge', dueKm: nextK(revStep), intervalKm: revStep },
+      { id: uid(), vehicleId: v.id, title: 'Licenciamento anual', icon: 'doc', dueDate: addMonths(t, 8), intervalMonths: 12 },
+    ];
+  }
   return [
     { id: uid(), vehicleId: v.id, title: 'Troca de óleo e filtro', icon: 'wrench', dueKm: o + oilKm, intervalKm: oilKm, dueDate: addMonths(t, oilMo), intervalMonths: oilMo },
     { id: uid(), vehicleId: v.id, title: 'Rodízio e calibragem dos pneus', icon: 'wheel', dueKm: o + 10000, intervalKm: 10000 },
@@ -1837,7 +1870,7 @@ const Photos = {
 function carArt(v, cls = '') {
   const p = v && Photos.get(v.id);
   if (p) return `<img class="car-photo ${cls}" src="${p}" alt="Foto de ${esc(vName(v))}" draggable="false">`;
-  return `<span class="car-ph ${cls}" role="img" aria-label="Sem foto">${icon('car')}</span>`;
+  return `<span class="car-ph ${cls}" role="img" aria-label="Sem foto">${icon(isMoto(v) ? 'moto' : 'car')}</span>`;
 }
 
 /** Opens the system picker (camera or gallery on phones) and resolves with a resized JPEG data URL, or null
@@ -2938,28 +2971,29 @@ function pageGaragem() {
   const d = App.data;
   if (App.ui.edit) { const v = d.vehicles.find(x => x.id === App.ui.edit); if (v) return editorHTML(v); App.ui.edit = null; }
   return `
-  <div class="page-head"><div><h2>Sua garagem</h2><p>${d.vehicles.length ? `${d.vehicles.length} ${d.vehicles.length === 1 ? 'veículo' : 'veículos'} · toque para editar` : 'Adicione o primeiro carro'}</p></div><div class="acts"><button class="btn btn-primary" data-act="add-vehicle">${icon('plus')}Adicionar carro</button></div></div>
+  <div class="page-head"><div><h2>Sua garagem</h2><p>${d.vehicles.length ? `${d.vehicles.length} ${d.vehicles.length === 1 ? 'veículo' : 'veículos'} · toque para editar` : 'Adicione o primeiro carro ou moto'}</p></div><div class="acts"><button class="btn btn-primary" data-act="add-vehicle">${icon('plus')}Adicionar veículo</button></div></div>
   <div class="garage-grid">
     ${d.vehicles.map(v => `<button class="veh-card" data-act="open-editor" data-id="${v.id}">
       <span class="art">${carArt(v)}</span>
       ${v.id === d.activeVehicleId ? '<span class="pill accent active-tag">Em uso</span>' : ''}
       <span class="meta"><span><b>${esc(vName(v))}</b><small>${esc(vFull(v))} · ${kmFmt(v.odometer)} km</small></span>${plateHTML(v.plate, true)}</span>
-      <span class="row" style="gap:6px;flex-wrap:wrap"><span class="pill neutral">${BODY_NAMES[v.body]}</span><span class="pill neutral">${VEH_FUEL[v.fuel] || ''}</span>${v.bt ? `<span class="pill neutral">${icon('bt')}${esc(v.bt.name)}</span>` : ''}</span>
+      <span class="row" style="gap:6px;flex-wrap:wrap"><span class="pill neutral">${BODY_NAMES[v.body] || ''}</span><span class="pill neutral">${VEH_FUEL[v.fuel] || ''}</span>${v.bt ? `<span class="pill neutral">${icon('bt')}${esc(v.bt.name)}</span>` : ''}</span>
     </button>`).join('')}
-    <button class="add-card" data-act="add-vehicle">${icon('plus')}<span>Adicionar carro</span><small class="faint">Escolha o modelo e envie sua foto</small></button>
+    <button class="add-card" data-act="add-vehicle">${icon('plus')}<span>Adicionar carro ou moto</span><small class="faint">Escolha na tabela FIPE e envie sua foto</small></button>
   </div>`;
 }
 const EDITOR_TABS = [['specs', 'Ficha Técnica', 'doc'], ['data', 'Dados', 'card'], ['bt', 'Conexão', 'bt']];
-/** Big photo of the car in the Painel: the user's picture, or an invitation to add one. */
+/** Big photo of the vehicle in the Painel: the user's picture, or an invitation to add one. */
 function heroPhoto(v) {
-  if (Photos.has(v.id)) return `<div class="hero-photo">${carArt(v)}<button class="icon-btn photo-fab" data-act="photo-pick" data-id="${v.id}" aria-label="Trocar a foto do carro" title="Trocar a foto">${icon('camera')}</button></div>`;
-  return `<div class="hero-photo empty"><span class="car-ph">${icon('car')}</span><button class="btn btn-sm" data-act="photo-pick" data-id="${v.id}">${icon('camera')}Adicionar foto do carro</button></div>`;
+  const moto = isMoto(v);
+  if (Photos.has(v.id)) return `<div class="hero-photo">${carArt(v)}<button class="icon-btn photo-fab" data-act="photo-pick" data-id="${v.id}" aria-label="Trocar a foto" title="Trocar a foto">${icon('camera')}</button></div>`;
+  return `<div class="hero-photo empty"><span class="car-ph">${icon(moto ? 'moto' : 'car')}</span><button class="btn btn-sm" data-act="photo-pick" data-id="${v.id}">${icon('camera')}Adicionar foto ${moto ? 'da moto' : 'do carro'}</button></div>`;
 }
 /** Photo block of the editor: preview plus add / replace / remove. */
 function photoPanelHTML(v) {
-  const has = Photos.has(v.id);
+  const has = Photos.has(v.id), moto = isMoto(v);
   return `<div class="photo-panel${has ? '' : ' empty'}">
-    <div class="photo-stage">${carArt(v)}${has ? '' : '<p class="photo-hint">Adicione uma foto do seu carro</p>'}</div>
+    <div class="photo-stage">${carArt(v)}${has ? '' : `<p class="photo-hint">Adicione uma foto ${moto ? 'da sua moto' : 'do seu carro'}</p>`}</div>
     <div class="photo-bar"><span class="glass-tag">${esc(vFull(v))}</span>
       <div class="row" style="gap:8px;flex-wrap:wrap;justify-content:flex-end">
         <button class="btn ${has ? '' : 'btn-primary'} btn-sm" data-act="photo-pick" data-id="${v.id}">${icon('camera')}${has ? 'Trocar foto' : 'Adicionar foto'}</button>
@@ -3009,6 +3043,7 @@ function tabBody(v) {
 function specsTabHTML(v) {
   const s = getVehicleSpecs(v);
   const ev = !!(s.isElectric || v.fuel === 'eletrico' || !s.oil);
+  const moto = isMoto(v) || s.kind === 'moto';
   const evKm = s.evServiceKm || (s.electric && s.electric.batteryCheckKm) || 20000;
   const redKm = s.reducerKm || (s.electric && s.electric.reducerFluidKm) || 40000;
   const fRow = (lbl, code) => code ? `<div class="filter-row"><div class="meta"><small>${lbl}</small><b>${esc(code)}</b></div><button type="button" class="btn btn-sm" data-act="copy" data-v="${esc(code)}" data-msg="Código copiado">${icon('copy')}Copiar</button></div>` : '';
@@ -3019,10 +3054,10 @@ function specsTabHTML(v) {
           <div class="spec-metric accent"><span class="label">Revisão elétrica</span><b>${kmFmt(evKm)}<small>km</small></b></div>
           <div class="spec-metric"><span class="label">Óleo do redutor</span><b>${kmFmt(redKm)}<small>km</small></b></div>
         </div>
-        <p class="muted" style="font-size:12.5px">${esc(s.notes || 'Este veículo não utiliza óleo de motor nem velas de ignição. Foque na inspeção da bateria, fluido de freio, filtro de cabine e calibragem.')}</p>
+        <p class="muted" style="font-size:12.5px">${esc(s.notes || 'Este veículo não utiliza óleo de motor nem velas de ignição. Foque na inspeção da bateria, fluido de freio e calibragem.')}</p>
       </div>`
     : `<div class="spec-card">
-        <div class="spec-card-h"><h4>${icon('drop')}Óleo do Motor</h4><span class="pill neutral">${kmFmt(s.oil.intervalKm || 10000)} km · ${s.oil.intervalMonths || 12} meses</span></div>
+        <div class="spec-card-h"><h4>${icon('drop')}Óleo do Motor</h4><span class="pill neutral">${kmFmt(s.oil.intervalKm || (moto ? 4000 : 10000))} km · ${s.oil.intervalMonths || (moto ? 6 : 12)} meses</span></div>
         <div class="spec-hero">
           <div class="spec-metric accent"><span class="label">Capacidade (c/ filtro)</span><b>${num(s.oil.liters, s.oil.liters % 1 && Math.round(s.oil.liters * 100) % 10 ? 2 : 1)}<small>L</small></b></div>
           <div class="spec-metric"><span class="label">Viscosidade</span><b>${esc(s.oil.viscosity)}</b></div>
@@ -3036,36 +3071,40 @@ function specsTabHTML(v) {
   const fltRows = [
     !ev ? fRow('Filtro de óleo', s.filters && s.filters.oil) : '',
     !ev ? fRow('Filtro de ar do motor', s.filters && s.filters.air) : '',
-    fRow('Filtro de cabine (ar-condicionado)', s.filters && s.filters.cabin),
+    !moto ? fRow('Filtro de cabine (ar-condicionado)', s.filters && s.filters.cabin) : '',
     !ev ? fRow('Filtro de combustível', s.filters && s.filters.fuel) : '',
   ].filter(Boolean).join('');
   const tr = s.transmission;
   const transHTML = tr ? [
-    tr.manualSpec ? `<div class="fluid-item"><span class="label">Câmbio manual</span><b>${esc(tr.manualSpec)}</b><small>${tr.manualLiters ? `Capacidade aprox. ${num(tr.manualLiters, 1)} L` : 'Consultar manual'}</small></div>` : '',
-    tr.autoSpec ? `<div class="fluid-item"><span class="label">${ev ? 'Óleo do redutor' : 'Câmbio automático / CVT'}</span><b>${esc(tr.autoSpec)}</b><small>${tr.autoLiters ? `Capacidade aprox. ${num(tr.autoLiters, 1)} L` : 'Consultar manual'}</small></div>` : '',
+    tr.manualSpec ? `<div class="fluid-item"><span class="label">${moto ? 'Câmbio e transmissão' : 'Câmbio manual'}</span><b>${esc(tr.manualSpec)}</b><small>${tr.manualLiters ? `Capacidade aprox. ${num(tr.manualLiters, 2)} L` : moto ? 'Consulte o manual' : 'Consultar manual'}</small></div>` : '',
+    tr.autoSpec ? `<div class="fluid-item"><span class="label">${ev ? 'Óleo do redutor' : moto ? 'Transmissão CVT / DCT' : 'Câmbio automático / CVT'}</span><b>${esc(tr.autoSpec)}</b><small>${tr.autoLiters ? `Capacidade aprox. ${num(tr.autoLiters, 2)} L` : 'Consultar manual'}</small></div>` : '',
   ].filter(Boolean).join('') : '';
+  const frontLbl = moto ? 'Dianteiro' : 'Dianteiros';
+  const rearLbl = moto ? 'Traseiro' : 'Traseiros';
+  const normLbl = moto ? 'PSI solo' : 'PSI normal';
+  const loadLbl = moto ? 'Com garupa' : 'Carregado';
   return `<div class="spec-stack">
     <div class="spec-top">
-      <div class="spec-engine"><b>${esc(s.engine || vFull(v))}</b><small>${v.specsCustomized ? 'Ficha personalizada por você' : 'Referência técnica para o mercado brasileiro'}</small></div>
+      <div class="spec-engine"><b>${esc(s.engine || vFull(v))}</b><small>${v.specsCustomized ? 'Ficha personalizada por você' : moto ? 'Ficha técnica de motocicleta · mercado brasileiro' : 'Referência técnica para o mercado brasileiro'}</small></div>
       <div class="row" style="gap:6px">${v.specsCustomized ? '<span class="pill accent">Personalizada</span>' : ''}<button type="button" class="btn btn-sm" data-act="specs-edit" data-id="${v.id}">${icon('edit')}Editar ficha</button></div>
     </div>
     ${oilCard}
     <div class="spec-card">
-      <div class="spec-card-h"><h4>${icon('wheel')}Calibragem dos Pneus</h4><span class="pill neutral num">${esc(s.tires.size)}</span></div>
+      <div class="spec-card-h"><h4>${icon('wheel')}Pneus e Calibragem</h4><span class="pill neutral num">${esc(s.tires.size)}</span></div>
       <div class="tire-grid">
-        <div class="tire-box"><span class="label">Dianteiros</span><div class="tire-psi"><b>${esc(s.tires.psiFront)}</b><span>PSI normal</span></div><small>Carregado: <b>${esc(s.tires.psiLoadedFront)} PSI</b></small></div>
-        <div class="tire-box"><span class="label">Traseiros</span><div class="tire-psi"><b>${esc(s.tires.psiRear)}</b><span>PSI normal</span></div><small>Carregado: <b>${esc(s.tires.psiLoadedRear)} PSI</b></small></div>
+        <div class="tire-box"><span class="label">${frontLbl}${s.tires.frontSize ? ` · ${esc(s.tires.frontSize)}` : ''}</span><div class="tire-psi"><b>${esc(s.tires.psiFront)}</b><span>${normLbl}</span></div><small>${loadLbl}: <b>${esc(s.tires.psiLoadedFront)} PSI</b></small></div>
+        <div class="tire-box"><span class="label">${rearLbl}${s.tires.rearSize ? ` · ${esc(s.tires.rearSize)}` : ''}</span><div class="tire-psi"><b>${esc(s.tires.psiRear)}</b><span>${normLbl}</span></div><small>${loadLbl}: <b>${esc(s.tires.psiLoadedRear)} PSI</b></small></div>
       </div>
     </div>
-    ${fltRows ? `<div class="spec-card"><div class="spec-card-h"><h4>${icon('box')}Códigos de Filtros</h4><span class="label">Autopeças</span></div><div class="filter-list">${fltRows}</div></div>` : ''}
+    ${fltRows ? `<div class="spec-card"><div class="spec-card-h"><h4>${icon('box')}Filtros e Elementos</h4><span class="label">${moto ? 'Motopeças' : 'Autopeças'}</span></div><div class="filter-list">${fltRows}</div></div>` : ''}
     <div class="spec-card">
       <div class="spec-card-h"><h4>${icon('wrench')}Fluidos e Itens Periódicos</h4></div>
       <div class="fluid-grid">
         <div class="fluid-item"><span class="label">Fluido de freio</span><b>${esc(s.fluids.brake || 'DOT 4')}</b><small>Troca a cada ${(s.intervals && s.intervals.brakeFluidMonths) || 24} meses</small></div>
-        <div class="fluid-item"><span class="label">Arrefecimento</span><b>${esc(s.fluids.coolant || 'Aditivo orgânico')}</b><small>${ev ? 'Sistema da bateria' : 'Proporção recomendada'}</small></div>
+        <div class="fluid-item"><span class="label">Arrefecimento</span><b>${esc(s.fluids.coolant || (moto ? 'Refrigerado a ar' : 'Aditivo orgânico'))}</b><small>${ev ? 'Sistema da bateria' : /ar\b/i.test(String(s.fluids.coolant || '')) ? 'Sem líquido radiador' : 'Proporção recomendada'}</small></div>
         ${transHTML}
         ${!ev && s.intervals && s.intervals.sparkPlugsKm ? `<div class="fluid-item"><span class="label">Velas de ignição</span><b>A cada ${kmFmt(s.intervals.sparkPlugsKm)} km</b><small>Inspecionar nas revisões</small></div>` : ''}
-        <div class="fluid-item"><span class="label">Comando</span><b>${esc((s.intervals && s.intervals.beltType) || 'Consultar manual')}</b><small>${s.intervals && s.intervals.beltKm ? `Troca prevista aos ${kmFmt(s.intervals.beltKm)} km` : ev ? 'Sem troca periódica' : 'Verificação preventiva'}</small></div>
+        <div class="fluid-item"><span class="label">${moto ? 'Comando / Transmissão' : 'Comando'}</span><b>${esc((s.intervals && s.intervals.beltType) || 'Consultar manual')}</b><small>${s.intervals && s.intervals.beltKm ? `Troca / revisão prevista aos ${kmFmt(s.intervals.beltKm)} km` : ev ? 'Sem troca periódica' : 'Verificação preventiva'}</small></div>
       </div>
     </div>
     <p class="spec-disclaimer">Valores de referência para a versão mais comum deste modelo. Sempre confirme no manual do proprietário do seu veículo.</p>
@@ -3269,11 +3308,11 @@ function saveVehData(v) {
   App.save(); toast('Dados do carro salvos'); rerender();
 }
 function openAddVehicle(isFirst = false) {
-  const st = { step: 'brand', brand: '', model: '', year: null, lib: null, body: 'all', q: '', photo: null };
+  const st = { kind: 'car', step: 'brand', brand: '', model: '', year: null, lib: null, body: 'all', q: '', photo: null };
   const normQ = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const addPhotoHTML = () => st.photo
-    ? `<div class="photo-panel add"><div class="photo-stage"><img class="car-photo" src="${st.photo}" alt="Foto do carro escolhida"></div><div class="photo-bar"><span class="photo-hint-inline">Foto do seu carro</span><div class="row" style="gap:8px"><button type="button" class="btn btn-sm" data-aph="pick">${icon('camera')}Trocar</button><button type="button" class="btn btn-sm" data-aph="remove">${icon('trash')}Remover</button></div></div></div>`
-    : `<div class="photo-panel add empty"><div class="photo-stage"><span class="car-ph">${icon('car')}</span></div><div class="photo-bar"><span class="photo-hint-inline">Foto do seu carro <small>(opcional)</small></span><button type="button" class="btn btn-sm" data-aph="pick">${icon('camera')}Tirar ou escolher foto</button></div></div>`;
+    ? `<div class="photo-panel add"><div class="photo-stage"><img class="car-photo" src="${st.photo}" alt="Foto do veículo escolhida"></div><div class="photo-bar"><span class="photo-hint-inline">Foto ${st.kind === 'moto' ? 'da sua moto' : 'do seu carro'}</span><div class="row" style="gap:8px"><button type="button" class="btn btn-sm" data-aph="pick">${icon('camera')}Trocar</button><button type="button" class="btn btn-sm" data-aph="remove">${icon('trash')}Remover</button></div></div></div>`
+    : `<div class="photo-panel add empty"><div class="photo-stage"><span class="car-ph">${icon(st.kind === 'moto' ? 'moto' : 'car')}</span></div><div class="photo-bar"><span class="photo-hint-inline">Foto ${st.kind === 'moto' ? 'da sua moto' : 'do seu carro'} <small>(opcional)</small></span><button type="button" class="btn btn-sm" data-aph="pick">${icon('camera')}Tirar ou escolher foto</button></div></div>`;
   const stepsBar = () => {
     if (st.lib && st.lib.id === 'custom') return '';
     const order = ['brand', 'model', 'year', 'engine', 'det'];
@@ -3293,42 +3332,46 @@ function openAddVehicle(isFirst = false) {
   };
   const brandGridHTML = () => {
     const q = normQ(st.q.trim());
-    const brands = CATALOG ? CATALOG.brands() : [];
+    const brands = CATALOG ? CATALOG.brands(st.kind) : [];
     const matchedBrands = brands.filter(b => !q || normQ(b.name).includes(q));
     let html = '';
     if (q && CATALOG) {
-      const matchedModels = CATALOG.allModels().filter(m => normQ(`${m.brand} ${m.model}`).includes(q)).slice(0, 12);
+      const inKind = CATALOG.allModels(st.kind).filter(m => normQ(`${m.brand} ${m.model}`).includes(q));
+      const otherKind = st.kind === 'car' ? 'moto' : 'car';
+      const inOther = CATALOG.allModels(otherKind).filter(m => normQ(`${m.brand} ${m.model}`).includes(q));
+      const matchedModels = [...inKind, ...inOther].slice(0, 14);
       if (matchedModels.length) {
-        html += `<div class="lib-section-lbl">Modelos encontrados</div><div class="lib-grid">${matchedModels.map(m => `<button type="button" class="lib-item" data-pick-model="${esc(m.brand)}|||${esc(m.model)}"><b>${esc(m.brand)} ${esc(m.model)}</b><small>${BODY_NAMES[m.body]} · ${esc(m.years)} · ${m.variantCount} ${m.variantCount === 1 ? 'motorização' : 'motorizações'}</small></button>`).join('')}</div>`;
+        html += `<div class="lib-section-lbl">Modelos encontrados</div><div class="lib-grid">${matchedModels.map(m => `<button type="button" class="lib-item" data-pick-model="${esc(m.kind)}|||${esc(m.brand)}|||${esc(m.model)}"><b>${esc(m.brand)} ${esc(m.model)}</b><small>${m.kind === 'moto' ? 'Moto' : 'Carro'} · ${BODY_NAMES[m.body]} · ${esc(m.years)}</small></button>`).join('')}</div>`;
       }
     }
     if (matchedBrands.length) {
-      html += `${q ? '<div class="lib-section-lbl">Marcas</div>' : ''}<div class="lib-grid">${matchedBrands.map(b => `<button type="button" class="lib-item" data-pick-brand="${esc(b.name)}"><b>${esc(b.name)}</b><small>${b.modelCount} ${b.modelCount === 1 ? 'modelo' : 'modelos'} · ${b.variantCount} ${b.variantCount === 1 ? 'versão' : 'versões'}</small></button>`).join('')}</div>`;
+      html += `${q ? `<div class="lib-section-lbl">Marcas (${st.kind === 'moto' ? 'Motos' : 'Carros'})</div>` : ''}<div class="lib-grid">${matchedBrands.map(b => `<button type="button" class="lib-item" data-pick-brand="${esc(b.name)}"><b>${esc(b.name)}</b><small>${b.modelCount} ${b.modelCount === 1 ? 'modelo' : 'modelos'} · ${b.variantCount} ${b.variantCount === 1 ? 'versão' : 'versões'}</small></button>`).join('')}</div>`;
     }
     return html || `<div class="empty">${icon('search')}<p>Nenhuma marca ou modelo encontrado.</p></div>`;
   };
   const modelGridHTML = () => {
     const q = normQ(st.q.trim());
-    const all = CATALOG ? CATALOG.modelsByBrand(st.brand) : [];
+    const all = CATALOG ? CATALOG.modelsByBrand(st.brand, st.kind) : [];
     const items = all.filter(m => (st.body === 'all' || m.body === st.body) && (!q || normQ(m.model).includes(q)));
     return items.length
-      ? items.map(m => `<button type="button" class="lib-item" data-pick-model="${esc(m.brand)}|||${esc(m.model)}"><b>${esc(m.model)}</b><small>${BODY_NAMES[m.body]} · ${esc(m.years)}</small><small>${m.variantCount} ${m.variantCount === 1 ? 'motorização' : 'motorizações'}</small></button>`).join('')
+      ? items.map(m => `<button type="button" class="lib-item" data-pick-model="${esc(m.kind)}|||${esc(m.brand)}|||${esc(m.model)}"><b>${esc(m.model)}</b><small>${BODY_NAMES[m.body]} · ${esc(m.years)}</small><small>${m.variantCount} ${m.variantCount === 1 ? 'motorização' : 'motorizações'}</small></button>`).join('')
       : `<div class="empty" style="grid-column:1/-1">${icon('search')}<p>Nenhum modelo encontrado em ${esc(st.brand)}.</p></div>`;
   };
   const specPreviewHTML = l => {
     const s = VEHICLE_SPECS[l.id];
     if (!s) return '';
     const ev = !!(s.isElectric || l.fuel === 'eletrico' || !s.oil);
+    const moto = l.kind === 'moto' || s.kind === 'moto';
     const oilTxt = ev
       ? `100% Elétrico (sem óleo de motor · redutor a cada ${kmFmt((s.electric && s.electric.reducerFluidKm) || 40000)} km)`
       : `${esc(s.oil.viscosity)} · ${num(s.oil.liters, s.oil.liters % 1 && Math.round(s.oil.liters * 100) % 10 ? 2 : 1)} L (${esc(s.oil.norm)})`;
-    const tireTxt = s.tires ? `${esc(s.tires.size)} · ${s.tires.psiFront}/${s.tires.psiRear} PSI (carregado: ${s.tires.psiLoadedFront}/${s.tires.psiLoadedRear})` : 'Consultar manual';
+    const tireTxt = s.tires ? `${esc(s.tires.size)} · ${s.tires.psiFront}/${s.tires.psiRear} PSI (${moto ? 'garupa' : 'carregado'}: ${s.tires.psiLoadedFront}/${s.tires.psiLoadedRear})` : 'Consultar manual';
     const fltBits = [];
     if (!ev && s.filters && s.filters.oil) fltBits.push(`Óleo: ${s.filters.oil.split(' / ')[0]}`);
     if (!ev && s.filters && s.filters.air) fltBits.push(`Ar: ${s.filters.air.split(' / ')[0]}`);
-    if (s.filters && s.filters.cabin) fltBits.push(`Cabine: ${s.filters.cabin.split(' / ')[0]}`);
+    if (!moto && s.filters && s.filters.cabin) fltBits.push(`Cabine: ${s.filters.cabin.split(' / ')[0]}`);
     const trTxt = s.transmission && (s.transmission.autoSpec || s.transmission.manualSpec)
-      ? [s.transmission.manualSpec ? `MT: ${s.transmission.manualSpec}` : '', s.transmission.autoSpec ? `${ev ? 'Redutor' : 'AT'}: ${s.transmission.autoSpec}` : ''].filter(Boolean).join(' · ')
+      ? [s.transmission.manualSpec ? `${moto ? 'Transm.' : 'MT'}: ${s.transmission.manualSpec}` : '', s.transmission.autoSpec ? `${ev ? 'Redutor' : moto ? 'CVT/DCT' : 'AT'}: ${s.transmission.autoSpec}` : ''].filter(Boolean).join(' · ')
       : '';
     return `<div class="spec-preview">
       <div class="spec-preview-h"><b>${icon('check')}Especificações preenchidas automaticamente</b><span class="pill accent">Ficha Técnica</span></div>
@@ -3336,29 +3379,35 @@ function openAddVehicle(isFirst = false) {
         <div class="spec-preview-box"><small>${ev ? 'Tração elétrica' : 'Óleo do motor'}</small><span>${oilTxt}</span></div>
         <div class="spec-preview-box"><small>Pneus e calibragem</small><span>${tireTxt}</span></div>
         <div class="spec-preview-box"><small>Filtros</small><span>${esc(fltBits.join(' · ') || 'Padrão de fábrica')}</span></div>
-        <div class="spec-preview-box"><small>Fluidos${trTxt ? ' e câmbio' : ''}</small><span>${esc((s.fluids && s.fluids.brake) || 'DOT 4')} · ${esc((s.fluids && s.fluids.coolant) || 'Aditivo orgânico')}${trTxt ? ' · ' + esc(trTxt) : ''}</span></div>
+        <div class="spec-preview-box"><small>Fluidos${trTxt ? ' e transmissão' : ''}</small><span>${esc((s.fluids && s.fluids.brake) || 'DOT 4')} · ${esc((s.fluids && s.fluids.coolant) || (moto ? 'Refrigerado a ar' : 'Aditivo orgânico'))}${trTxt ? ' · ' + esc(trTxt) : ''}</span></div>
       </div>
     </div>`;
   };
-  openSheet({ title: isFirst ? 'Cadastre seu primeiro carro' : 'Adicionar carro', wide: true, body: '<div id="addv" style="display:grid;gap:14px"></div>', onMount: (el, close) => {
+  openSheet({ title: isFirst ? 'Cadastre seu primeiro veículo' : 'Adicionar carro ou moto', wide: true, body: '<div id="addv" style="display:grid;gap:14px"></div>', onMount: (el, close) => {
     const box = $('#addv', el);
     const render = () => {
       if (st.step === 'brand') {
-        box.innerHTML = `${stepsBar()}
-          <p class="muted" style="font-size:13.5px;margin:0">Escolha a <b>marca</b> (ou digite o modelo direto) para preencher óleo, filtros, fluidos e calibragem automaticamente.</p>
-          <div class="lib-search">${icon('search')}<input class="input" id="fipe-q" placeholder="Buscar marca ou modelo (ex.: Chevette, Jetta, Nivus, BYD)" value="${esc(st.q)}" autocomplete="off"></div>
+        const cCount = CATALOG ? CATALOG.allModels('car').length : 0;
+        const mCount = CATALOG ? CATALOG.allModels('moto').length : 0;
+        box.innerHTML = `<div class="seg" role="group" aria-label="Tipo de veículo">
+            <button type="button" data-kind="car" aria-pressed="${st.kind === 'car'}">${icon('car')}Carros <small style="opacity:.7">(${cCount})</small></button>
+            <button type="button" data-kind="moto" aria-pressed="${st.kind === 'moto'}">${icon('moto')}Motos <small style="opacity:.7">(${mCount})</small></button>
+          </div>
+          ${stepsBar()}
+          <p class="muted" style="font-size:13.5px;margin:0">Escolha a <b>marca</b> (ou busque o modelo direto) para preencher óleo, filtros, fluidos, pneus e PSI automaticamente.</p>
+          <div class="lib-search">${icon('search')}<input class="input" id="fipe-q" placeholder="${st.kind === 'moto' ? 'Buscar marca ou moto (ex.: CG 160, MT-07, Hornet, R 1250 GS)' : 'Buscar marca ou carro (ex.: Chevette, Jetta, Nivus, BYD)'}" value="${esc(st.q)}" autocomplete="off"></div>
           <div id="fipe-res" style="display:grid;gap:10px">${brandGridHTML()}</div>
-          <button type="button" class="btn btn-ghost" data-custom style="justify-self:start">${icon('plus')}Meu carro não está na lista</button>`;
+          <button type="button" class="btn btn-ghost" data-custom style="justify-self:start">${icon('plus')}${st.kind === 'moto' ? 'Minha moto não está na lista' : 'Meu carro não está na lista'}</button>`;
         const qi = $('#fipe-q', box);
         qi.addEventListener('input', () => { st.q = qi.value; $('#fipe-res', box).innerHTML = brandGridHTML(); });
         if (window.innerWidth > 899) qi.focus();
       } else if (st.step === 'model') {
-        const all = CATALOG ? CATALOG.modelsByBrand(st.brand) : [];
-        const bodies = ['all', ...['hatch', 'sedan', 'suv', 'pickup'].filter(k => all.some(m => m.body === k))];
-        const bodyLabels = { all: 'Todos', hatch: 'Hatch', sedan: 'Sedã', suv: 'SUV', pickup: 'Picape' };
+        const all = CATALOG ? CATALOG.modelsByBrand(st.brand, st.kind) : [];
+        const allowedBodies = st.kind === 'moto' ? MOTO_BODIES : CAR_BODIES;
+        const bodies = ['all', ...allowedBodies.filter(k => all.some(m => m.body === k))];
         box.innerHTML = `${stepsBar()}
-          <div class="lib-search">${icon('search')}<input class="input" id="fipe-mq" placeholder="Buscar modelo ${esc(st.brand)}..." value="${esc(st.q)}" autocomplete="off"></div>
-          ${bodies.length > 2 ? `<div class="chips-scroll">${bodies.map(k => `<button type="button" class="chip" data-body="${k}" aria-pressed="${st.body === k}">${bodyLabels[k]}</button>`).join('')}</div>` : ''}
+          <div class="lib-search">${icon('search')}<input class="input" id="fipe-mq" placeholder="Buscar ${st.kind === 'moto' ? 'moto' : 'modelo'} ${esc(st.brand)}..." value="${esc(st.q)}" autocomplete="off"></div>
+          ${bodies.length > 2 ? `<div class="chips-scroll">${bodies.map(k => `<button type="button" class="chip" data-body="${k}" aria-pressed="${st.body === k}">${k === 'all' ? 'Todos' : BODY_NAMES[k]}</button>`).join('')}</div>` : ''}
           <div class="lib-grid" id="fipe-mgrid">${modelGridHTML()}</div>
           <div class="row" style="justify-content:space-between;flex-wrap:wrap">
             <button type="button" class="btn btn-ghost btn-sm" data-jump="brand">${icon('chevL')}Trocar marca</button>
@@ -3368,18 +3417,18 @@ function openAddVehicle(isFirst = false) {
         qi.addEventListener('input', () => { st.q = qi.value; $('#fipe-mgrid', box).innerHTML = modelGridHTML(); });
         if (window.innerWidth > 899) qi.focus();
       } else if (st.step === 'year') {
-        const years = CATALOG ? CATALOG.yearsByModel(st.brand, st.model) : [];
+        const years = CATALOG ? CATALOG.yearsByModel(st.brand, st.model, st.kind) : [];
         box.innerHTML = `${stepsBar()}
-          <div><h3 style="font-size:18px;font-weight:650">${esc(st.brand)} ${esc(st.model)}</h3><p class="muted" style="font-size:13px">Selecione o ano do veículo para ver as motorizações correspondentes.</p></div>
+          <div><h3 style="font-size:18px;font-weight:650">${esc(st.brand)} ${esc(st.model)}</h3><p class="muted" style="font-size:13px">Selecione o ano ${st.kind === 'moto' ? 'da moto' : 'do veículo'} para ver as motorizações correspondentes.</p></div>
           <div class="year-grid">${years.map(y => `<button type="button" class="year-btn" data-pick-year="${y}">${y}</button>`).join('')}</div>
           <div class="row" style="justify-content:space-between;flex-wrap:wrap">
             <button type="button" class="btn btn-ghost btn-sm" data-jump="model">${icon('chevL')}Trocar modelo</button>
             <button type="button" class="btn btn-ghost btn-sm" data-custom>${icon('plus')}Outro ano / manual</button>
           </div>`;
       } else if (st.step === 'engine') {
-        const variants = CATALOG ? CATALOG.variantsByModelYear(st.brand, st.model, st.year) : [];
+        const variants = CATALOG ? CATALOG.variantsByModelYear(st.brand, st.model, st.year, st.kind) : [];
         box.innerHTML = `${stepsBar()}
-          <div><h3 style="font-size:18px;font-weight:650">${esc(st.brand)} ${esc(st.model)} · ${st.year}</h3><p class="muted" style="font-size:13px">Escolha a motorização exata do seu veículo:</p></div>
+          <div><h3 style="font-size:18px;font-weight:650">${esc(st.brand)} ${esc(st.model)} · ${st.year}</h3><p class="muted" style="font-size:13px">Escolha a motorização / versão exata:</p></div>
           <div class="engine-list">${variants.map(v => {
             const s = VEHICLE_SPECS[v.id];
             const ev = !!(s && (s.isElectric || v.fuel === 'eletrico' || !s.oil));
@@ -3401,7 +3450,9 @@ function openAddVehicle(isFirst = false) {
           </div>`;
       } else {
         const l = st.lib;
+        const moto = l.kind === 'moto' || st.kind === 'moto';
         const defYear = st.year || (l.yearTo ? Math.min(new Date().getFullYear(), l.yearTo) : new Date().getFullYear() - 2);
+        const bodyOpts = moto ? MOTO_BODIES : CAR_BODIES;
         box.innerHTML = `${stepsBar()}
           ${l.id === 'custom' ? `<button type="button" class="btn btn-ghost btn-sm" data-jump="brand" style="justify-self:start">${icon('chevL')}Voltar para a tabela</button>` : ''}
           <div id="add-photo">${addPhotoHTML()}</div>
@@ -3413,13 +3464,14 @@ function openAddVehicle(isFirst = false) {
             ${specPreviewHTML(l)}
           </div>` : ''}
           <form id="f-addv" class="form-grid">
-            ${l.id === 'custom' ? `<label class="field"><span>Marca</span><input class="input" id="a-brand" maxlength="25" value="${esc(st.brand)}" required></label><label class="field"><span>Modelo</span><input class="input" id="a-model" maxlength="35" value="${esc(st.model)}" required></label>
-              <label class="field full"><span>Motorização / versão</span><input class="input" id="a-ver" maxlength="50" placeholder="Ex.: 1.6 16V Flex"></label>
-              <div class="field full"><span>Carroceria</span><div class="seg" role="group">${Object.entries(BODY_NAMES).map(([k, n]) => `<button type="button" data-cb="${k}" aria-pressed="${l.body === k}">${n}</button>`).join('')}</div></div>` : ''}
-            <label class="field"><span>Apelido <small>(opcional)</small></span><input class="input" id="a-nick" maxlength="30" placeholder="Ex.: Carro do dia a dia"></label>
+            ${l.id === 'custom' ? `<div class="field full"><span>Tipo</span><div class="seg" role="group"><button type="button" data-ck="car" aria-pressed="${!moto}">${icon('car')}Carro</button><button type="button" data-ck="moto" aria-pressed="${moto}">${icon('moto')}Moto</button></div></div>
+              <label class="field"><span>Marca</span><input class="input" id="a-brand" maxlength="25" value="${esc(st.brand)}" required></label><label class="field"><span>Modelo</span><input class="input" id="a-model" maxlength="35" value="${esc(st.model)}" required></label>
+              <label class="field full"><span>Motorização / cilindrada</span><input class="input" id="a-ver" maxlength="50" placeholder="${moto ? 'Ex.: 600 cc 4 cil.' : 'Ex.: 1.6 16V Flex'}"></label>
+              <div class="field full"><span>${moto ? 'Estilo' : 'Carroceria'}</span><div class="seg" role="group" style="flex-wrap:wrap">${bodyOpts.map(k => `<button type="button" data-cb="${k}" aria-pressed="${l.body === k}">${BODY_NAMES[k]}</button>`).join('')}</div></div>` : ''}
+            <label class="field"><span>Apelido <small>(opcional)</small></span><input class="input" id="a-nick" maxlength="30" placeholder="${moto ? 'Ex.: Moto do dia a dia' : 'Ex.: Carro do dia a dia'}"></label>
             <label class="field"><span>Ano</span><input class="input num" id="a-year" inputmode="numeric" maxlength="4" value="${defYear}"></label>
             <label class="field"><span>Placa <small>(opcional)</small></span><input class="input num" id="a-plate" maxlength="8" placeholder="ABC1D23" style="text-transform:uppercase"></label>
-            <label class="field"><span>Odômetro atual</span><span class="input-affix suffix"><input class="input num" id="a-odo" inputmode="numeric" placeholder="Ex.: 35.200" required><i>km</i></span></label>
+            <label class="field"><span>Odômetro atual</span><span class="input-affix suffix"><input class="input num" id="a-odo" inputmode="numeric" placeholder="Ex.: 15.400" required><i>km</i></span></label>
             <p class="err full" id="a-err"></p>
             <div class="row full" style="justify-content:space-between;flex-wrap:wrap">
               ${l.id !== 'custom' ? `<button type="button" class="btn btn-ghost btn-sm" data-jump="engine">${icon('chevL')}Trocar motorização</button>` : '<span></span>'}
@@ -3432,26 +3484,38 @@ function openAddVehicle(isFirst = false) {
     const finish = () => {
       const l = Object.assign({}, st.lib);
       if (l.id === 'custom') {
+        l.kind = st.kind;
         l.brand = $('#a-brand', box).value.trim();
         l.model = $('#a-model', box).value.trim();
         const verEl = $('#a-ver', box);
         l.version = verEl ? verEl.value.trim() : '';
       }
       const odo = parseNum(($('#a-odo', box).value || '').replace(/\./g, ''));
-      if (!(odo >= 0)) { $('#a-err', box).textContent = 'Informe o odômetro atual (o número de km no painel do carro).'; return; }
+      if (!(odo >= 0)) { $('#a-err', box).textContent = 'Informe o odômetro atual (o número de km no painel).'; return; }
       const v = newVehicle(l, {
         nickname: $('#a-nick', box).value.trim(),
         year: parseInt($('#a-year', box).value) || st.year || new Date().getFullYear(),
         plate: $('#a-plate', box).value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 7),
         odometer: odo
       });
-      if (st.photo && !Photos.set(v.id, st.photo)) toast('Carro adicionado, mas sem espaço para guardar a foto', 'alert');
+      if (st.photo && !Photos.set(v.id, st.photo)) toast('Veículo adicionado, mas sem espaço para guardar a foto', 'alert');
       const d = App.data; d.vehicles.push(v); if (!d.activeVehicleId || d.vehicles.length === 1) d.activeVehicleId = v.id;
       d.reminders.push(...defaultReminders(v));
-      App.save(); close(); toast(`${vName(v)} entrou na garagem com ficha técnica preenchida!`, 'car');
+      App.save(); close(); toast(`${vName(v)} entrou na garagem com ficha técnica preenchida!`, isMoto(v) ? 'moto' : 'car');
       App.ui.edit = v.id; App.ui.tab = 'specs'; go('garagem');
     };
     box.addEventListener('click', e => {
+      const kd = e.target.closest('[data-kind]');
+      if (kd) { st.kind = kd.dataset.kind; st.brand = ''; st.model = ''; st.year = null; st.lib = null; st.body = 'all'; st.step = 'brand'; render(); return; }
+      const ck = e.target.closest('[data-ck]');
+      if (ck && st.lib && st.lib.id === 'custom') {
+        st.kind = ck.dataset.ck;
+        st.lib.kind = st.kind;
+        st.lib.body = st.kind === 'moto' ? 'street' : 'hatch';
+        st.lib.fuel = st.kind === 'moto' ? 'gasolina' : 'flex';
+        st.lib.tank = st.kind === 'moto' ? 14 : 50;
+        render(); return;
+      }
       const jp = e.target.closest('[data-jump]');
       if (jp) {
         const target = jp.dataset.jump;
@@ -3466,22 +3530,25 @@ function openAddVehicle(isFirst = false) {
       if (pb) { st.brand = pb.dataset.pickBrand; st.model = ''; st.year = null; st.lib = null; st.q = ''; st.body = 'all'; st.step = 'model'; render(); return; }
       const pm = e.target.closest('[data-pick-model]');
       if (pm) {
-        const [br, md] = pm.dataset.pickModel.split('|||');
-        st.brand = br; st.model = md; st.year = null; st.lib = null; st.q = ''; st.step = 'year'; render(); return;
+        const [kd2, br, md] = pm.dataset.pickModel.split('|||');
+        st.kind = kd2; st.brand = br; st.model = md; st.year = null; st.lib = null; st.q = ''; st.step = 'year'; render(); return;
       }
       const py = e.target.closest('[data-pick-year]');
       if (py) {
         st.year = parseInt(py.dataset.pickYear);
-        const variants = CATALOG ? CATALOG.variantsByModelYear(st.brand, st.model, st.year) : [];
+        const variants = CATALOG ? CATALOG.variantsByModelYear(st.brand, st.model, st.year, st.kind) : [];
         if (variants.length === 1) { st.lib = variants[0]; st.step = 'det'; }
         else { st.lib = null; st.step = 'engine'; }
         render(); return;
       }
       const pl = e.target.closest('[data-pick-lib]');
-      if (pl) { st.lib = LIBRARY.find(l => l.id === pl.dataset.pickLib); st.step = 'det'; render(); return; }
+      if (pl) { st.lib = LIBRARY.find(l => l.id === pl.dataset.pickLib); if (st.lib) st.kind = st.lib.kind || st.kind; st.step = 'det'; render(); return; }
       const bb = e.target.closest('[data-body]');
       if (bb) { st.body = bb.dataset.body; render(); return; }
-      if (e.target.closest('[data-custom]')) { st.lib = { id: 'custom', brand: st.brand || '', model: st.model || '', version: '', body: 'hatch', fuel: 'flex', tank: 50 }; st.step = 'det'; render(); return; }
+      if (e.target.closest('[data-custom]')) {
+        st.lib = { id: 'custom', kind: st.kind, brand: st.brand || '', model: st.model || '', version: '', body: st.kind === 'moto' ? 'street' : 'hatch', fuel: st.kind === 'moto' ? 'gasolina' : 'flex', tank: st.kind === 'moto' ? 14 : 50 };
+        st.step = 'det'; render(); return;
+      }
       const cb = e.target.closest('[data-cb]');
       if (cb) { st.lib.body = cb.dataset.cb; $$('[data-cb]', box).forEach(x => x.setAttribute('aria-pressed', String(x === cb))); return; }
       const ap = e.target.closest('[data-aph]');
