@@ -10,6 +10,10 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- Automatic trips: Google Activity Recognition says when the phone is in a vehicle; registered again after a reboot -->
+    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
+    <uses-permission android:name="com.google.android.gms.permission.ACTIVITY_RECOGNITION" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Car radio connection -->
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
@@ -30,6 +34,20 @@
             <intent-filter>
                 <action android:name="android.bluetooth.device.action.ACL_CONNECTED" />
                 <action android:name="android.bluetooth.device.action.ACL_DISCONNECTED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- "in a vehicle" transitions from Google Play services (PendingIntent with an explicit component: not exported) -->
+        <receiver android:name="app.ride.nativebridge.ActivityTransitionReceiver" android:exported="false" />
+
+        <!-- buttons of the "was it your vehicle?" notification -->
+        <receiver android:name="app.ride.nativebridge.AutoAnswerReceiver" android:exported="false" />
+
+        <!-- registers the movement detection again after a reboot or an update of Ride -->
+        <receiver android:name="app.ride.nativebridge.BootReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
 

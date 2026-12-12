@@ -1,8 +1,8 @@
 {
   "name": "ride-app",
-  "version": "1.3.1",
+  "version": "1.5.0",
   "private": true,
-  "description": "Ride — controle de gastos, consumo, manutenção e viagens do carro",
+  "description": "Ride — controle de gastos, consumo, manutenção e viagens do veículo",
   "scripts": {
     "setup:android": "npx cap add android && node scripts/setup-native.mjs && npx cap sync android",
     "setup:ios": "npx cap add ios && node scripts/setup-native.mjs && npx cap sync ios",

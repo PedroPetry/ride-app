@@ -2,10 +2,11 @@ import Foundation
 import Capacitor
 import CoreLocation
 import UIKit
+import UserNotifications
 
 /// Bridge between the Ride web app and iOS: car radio (audio route), background trips, CarPlay screen, Google Maps.
 @objc(RideNativePlugin)
-public class RideNativePlugin: CAPPlugin, CAPBridgedPlugin {
+public class RideNativePlugin: CAPPlugin, CAPBridgedPlugin, NotificationHandlerProtocol {
     public let identifier = "RideNativePlugin"
     public let jsName = "RideNative"
     public let pluginMethods: [CAPPluginMethod] = [
@@ -20,6 +21,9 @@ public class RideNativePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "getPendingTrips", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "clearPendingTrips", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "cancelAutoStop", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "answerAutoTrip", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "getAutoAnswers", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "clearAutoAnswers", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "updateCarScreen", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "openUrl", returnType: CAPPluginReturnPromise)
     ]
@@ -32,17 +36,27 @@ public class RideNativePlugin: CAPPlugin, CAPBridgedPlugin {
         trips.emit = { [weak self] event, data in
             DispatchQueue.main.async { self?.notifyListeners(event, data: data, retainUntilConsumed: event != "fix") }
         }
+        // buttons of the "was it your vehicle?" notifications come through Capacitor's notification router
+        bridge?.notificationRouter.localNotificationHandler = self
         DispatchQueue.main.async { self.trips.boot() }
+    }
+
+    // MARK: notifications (NotificationHandlerProtocol)
+    /// With Ride open the question is on screen already: no banner on top of it.
+    public func willPresent(notification: UNNotification) -> UNNotificationPresentationOptions { [] }
+    public func didReceive(response: UNNotificationResponse) {
+        DispatchQueue.main.async { AutoTrips.shared.handle(response) }
     }
 
     @objc func setProfiles(_ call: CAPPluginCall) {
         store.profiles = call.options as? [String: Any] ?? [:]
+        DispatchQueue.main.async { AutoTrips.shared.refresh() } // categories (one button per vehicle) and old pending trips
         call.resolve()
     }
 
     @objc func getState(_ call: CAPPluginCall) {
         var r: [String: Any] = ["connected": store.connected, "platform": "ios"]
-        if let t = store.activeTrip { r["activeTrip"] = t }
+        if let t = store.visibleTrip { r["activeTrip"] = t } // a probe is not a trip until the speed proves it
         call.resolve(r)
     }
 
@@ -51,12 +65,17 @@ public class RideNativePlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func requestSetup(_ call: CAPPluginCall) {
-        DispatchQueue.main.async { self.trips.requestAlways(); call.resolve(self.setupStatus()) }
+        let auto = call.getBool("auto") ?? false
+        DispatchQueue.main.async {
+            self.trips.requestAlways()
+            if auto { AutoTrips.shared.requestNotifications(); AutoTrips.shared.requestMotion() } // automatic trips: notifications and "Movimento e Fitness"
+            call.resolve(self.setupStatus())
+        }
     }
     @objc func getSetup(_ call: CAPPluginCall) { call.resolve(setupStatus()) }
     private func setupStatus() -> [String: Any] {
         let a = trips.authorization
-        return ["location": a == .authorizedAlways || a == .authorizedWhenInUse, "background": a == .authorizedAlways, "bluetooth": true, "battery": true]
+        return ["location": a == .authorizedAlways || a == .authorizedWhenInUse, "background": a == .authorizedAlways, "bluetooth": true, "battery": true, "activity": AutoTrips.shared.motionAllowed]
     }
 
     @objc func startTrip(_ call: CAPPluginCall) {
@@ -95,6 +114,21 @@ public class RideNativePlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func clearPendingTrips(_ call: CAPPluginCall) {
         store.clearPending((call.getArray("tripIds") as? [String]) ?? [])
+        call.resolve()
+    }
+
+    // MARK: automatic trips
+    /// The person answered inside the app ("yes, this vehicle" / "no"): update the trip and remove the notifications.
+    @objc func answerAutoTrip(_ call: CAPPluginCall) {
+        guard let id = call.getString("tripId"), let a = call.getString("answer") else { call.reject("tripId e answer são obrigatórios"); return }
+        DispatchQueue.main.async { AutoTrips.shared.answer(tripId: id, answer: a, fromWeb: true); call.resolve() }
+    }
+    /// Answers given on notifications while Ride was closed: { answers: { tripId: vehicleId | "no" } }.
+    @objc func getAutoAnswers(_ call: CAPPluginCall) {
+        call.resolve(["answers": store.answers()])
+    }
+    @objc func clearAutoAnswers(_ call: CAPPluginCall) {
+        store.clearAnswers((call.getArray("tripIds") as? [String]) ?? [])
         call.resolve()
     }
 

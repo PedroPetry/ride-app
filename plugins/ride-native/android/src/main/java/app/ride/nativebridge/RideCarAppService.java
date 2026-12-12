@@ -94,6 +94,7 @@ public class RideCarAppService extends CarAppService {
         public Template onGetTemplate() {
             JSONObject car = RideStore.carPayload();
             JSONObject trip = RideStore.activeTrip();
+            if (trip != null && trip.optBoolean("probing")) trip = null; // automatic detection still checking: not a trip yet
             JSONObject veh = trip != null ? RideStore.vehicle(trip.optString("vehicleId")) : RideStore.activeVehicle();
             String title = veh != null ? veh.optString("name", "Ride") : car.optString("vehicle", "Ride");
             Pane.Builder pane = new Pane.Builder();

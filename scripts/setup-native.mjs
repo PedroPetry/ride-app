@@ -27,7 +27,9 @@ if (fs.existsSync(path.join(iosApp, 'Info.plist'))) {
   const infoPath = path.join(iosApp, 'Info.plist');
   const p = plist.parse(fs.readFileSync(infoPath, 'utf8'));
   p.NSLocationWhenInUseUsageDescription = 'O Ride usa a localização para medir a distância das viagens e atualizar o odômetro do seu carro.';
-  p.NSLocationAlwaysAndWhenInUseUsageDescription = 'Com "Sempre", o Ride começa e termina as viagens sozinho quando o iPhone conecta ao rádio do carro, mesmo com o app fechado.';
+  p.NSLocationAlwaysAndWhenInUseUsageDescription = 'Com "Sempre", o Ride começa e termina as viagens sozinho quando o iPhone conecta ao rádio do carro, ou quando percebe que você está em movimento, mesmo com o app fechado.';
+  // Viagem automática: o Ride pergunta ao iOS se o iPhone está num veículo (Movimento e Fitness) antes de gravar
+  p.NSMotionUsageDescription = 'O Ride usa o movimento do iPhone para perceber quando você está num veículo e perguntar se quer gravar a viagem.';
   // Foto do carro (seletor de imagem do iOS: câmera e fototeca)
   p.NSCameraUsageDescription = 'O Ride usa a câmera para você tirar a foto do seu carro.';
   p.NSPhotoLibraryUsageDescription = 'O Ride usa suas fotos para você escolher a foto do seu carro.';

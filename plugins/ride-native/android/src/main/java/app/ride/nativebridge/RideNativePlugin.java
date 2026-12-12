@@ -35,7 +35,8 @@ import org.json.JSONObject;
         @Permission(alias = "location", strings = { Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION }),
         @Permission(alias = "background", strings = { "android.permission.ACCESS_BACKGROUND_LOCATION" }),
         @Permission(alias = "bluetooth", strings = { "android.permission.BLUETOOTH_CONNECT" }),
-        @Permission(alias = "notifications", strings = { "android.permission.POST_NOTIFICATIONS" })
+        @Permission(alias = "notifications", strings = { "android.permission.POST_NOTIFICATIONS" }),
+        @Permission(alias = "activity", strings = { "android.permission.ACTIVITY_RECOGNITION" })
     }
 )
 public class RideNativePlugin extends Plugin {
@@ -56,6 +57,7 @@ public class RideNativePlugin extends Plugin {
     @Override
     protected void handleOnResume() {
         TripService.ensureRunning(getContext());
+        AutoDetect.sync(getContext(), true); // Google Play services may have dropped the registration (update, reboot)
     }
 
     /** Sends an event to the web app if it is open (Ride closed: the receiver and the service work alone). */
@@ -68,6 +70,7 @@ public class RideNativePlugin extends Plugin {
     @PluginMethod
     public void setProfiles(PluginCall call) {
         RideStore.setProfiles(call.getData());
+        AutoDetect.sync(getContext(), false); // "Detectar viagem em movimento" turned on or off
         call.resolve();
     }
 
@@ -75,7 +78,7 @@ public class RideNativePlugin extends Plugin {
     public void getState(PluginCall call) {
         JSObject r = new JSObject();
         JSONObject t = RideStore.activeTrip();
-        if (t != null) r.put("activeTrip", t);
+        if (t != null && !t.optBoolean("probing")) r.put("activeTrip", t); // a probe is not a trip until the speed proves it
         r.put("connected", RideStore.connected());
         r.put("platform", "android");
         call.resolve(r);
@@ -147,6 +150,7 @@ public class RideNativePlugin extends Plugin {
         if (!d.has("askedLocation") && getPermissionState("location") != PermissionState.GRANTED) { d.put("askedLocation", true); requestPermissionForAlias("location", call, "setupCallback"); return; }
         if (!d.has("askedNotif") && Build.VERSION.SDK_INT >= 33 && getPermissionState("notifications") != PermissionState.GRANTED) { d.put("askedNotif", true); requestPermissionForAlias("notifications", call, "setupCallback"); return; }
         if (!d.has("askedBt") && needsBtPermission()) { d.put("askedBt", true); requestPermissionForAlias("bluetooth", call, "setupCallback"); return; }
+        if (!d.has("askedActivity") && d.optBoolean("auto", false) && needsActivityPermission()) { d.put("askedActivity", true); requestPermissionForAlias("activity", call, "setupCallback"); return; }
         if (!d.has("askedBackground") && Build.VERSION.SDK_INT >= 29 && getPermissionState("location") == PermissionState.GRANTED && getPermissionState("background") != PermissionState.GRANTED) {
             d.put("askedBackground", true);
             requestPermissionForAlias("background", call, "setupCallback"); // Android opens the settings page: choose "Permitir o tempo todo"
@@ -163,11 +167,17 @@ public class RideNativePlugin extends Plugin {
                 getContext().startActivity(i);
             } catch (Exception ignored) {}
         }
+        AutoDetect.sync(getContext(), true); // the activity permission may have just been granted
         call.resolve(setupStatus());
     }
 
     @PermissionCallback
     private void setupCallback(PluginCall call) { requestSetup(call); }
+
+    /** Movement detection (Google Activity Recognition) needs this runtime permission from Android 10. */
+    private boolean needsActivityPermission() {
+        return Build.VERSION.SDK_INT >= 29 && getPermissionState("activity") != PermissionState.GRANTED;
+    }
 
     private JSObject setupStatus() {
         PowerManager pm = (PowerManager) getContext().getSystemService(Context.POWER_SERVICE);
@@ -175,6 +185,7 @@ public class RideNativePlugin extends Plugin {
         r.put("location", getPermissionState("location") == PermissionState.GRANTED);
         r.put("background", Build.VERSION.SDK_INT < 29 || getPermissionState("background") == PermissionState.GRANTED);
         r.put("bluetooth", !needsBtPermission());
+        r.put("activity", !needsActivityPermission());
         r.put("battery", pm == null || pm.isIgnoringBatteryOptimizations(getContext().getPackageName()));
         return r;
     }
@@ -247,6 +258,30 @@ public class RideNativePlugin extends Plugin {
     @PluginMethod
     public void clearPendingTrips(PluginCall call) {
         RideStore.clearPending(RideStore.toList(call.getArray("tripIds", new JSArray())));
+        call.resolve();
+    }
+
+    // ---------- automatic trips ----------
+    /** The person answered inside the app ("yes, this vehicle" / "no"): update the trip and remove the notifications. */
+    @PluginMethod
+    public void answerAutoTrip(PluginCall call) {
+        String id = call.getString("tripId"), answer = call.getString("answer");
+        if (id == null || answer == null) { call.reject("tripId e answer são obrigatórios"); return; }
+        AutoDetect.answer(getContext(), id, answer, true);
+        call.resolve();
+    }
+
+    /** Answers given on notifications while Ride was closed: { answers: { tripId: vehicleId | "no" } }. */
+    @PluginMethod
+    public void getAutoAnswers(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("answers", RideStore.answers());
+        call.resolve(r);
+    }
+
+    @PluginMethod
+    public void clearAutoAnswers(PluginCall call) {
+        RideStore.clearAnswers(RideStore.toList(call.getArray("tripIds", new JSArray())));
         call.resolve();
     }
 

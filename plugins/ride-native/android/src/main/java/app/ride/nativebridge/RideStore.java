@@ -32,6 +32,8 @@ public final class RideStore {
         prefs = app.getSharedPreferences("ride_native", Context.MODE_PRIVATE);
     }
 
+    public static Context context() { return app; }
+
     public static void addListener(Listener l) { listeners.add(l); }
     public static void removeListener(Listener l) { listeners.remove(l); }
     public static void changed() { for (Listener l : listeners) { try { l.onRideChanged(); } catch (Exception ignored) {} } }
@@ -100,6 +102,9 @@ public final class RideStore {
             return new JSONArray(prefs.getString("connected", "[]"));
         } catch (Exception e) { return new JSONArray(); }
     }
+    /** Changes at every reboot (0 when Android does not say). */
+    public static int bootId() { return bootCount(); }
+
     private static int bootCount() {
         try { if (Build.VERSION.SDK_INT >= 24) return Settings.Global.getInt(app.getContentResolver(), Settings.Global.BOOT_COUNT, 0); }
         catch (Exception ignored) {}
@@ -161,6 +166,83 @@ public final class RideStore {
         List<String> l = new ArrayList<>();
         if (a != null) for (int i = 0; i < a.length(); i++) l.add(a.optString(i));
         return l;
+    }
+
+    // ---- automatic trips ----
+    /** Boot the movement detection was registered in, plus one (0 = not registered). Activity updates are lost at reboot. */
+    public static int autoReg() { return prefs.getInt("autoReg", 0); }
+    public static void setAutoReg(int v) { prefs.edit().putInt("autoReg", v).apply(); }
+
+    /** Deletes the fixes of a trip that was thrown away. */
+    public static synchronized void deleteTrip(String tripId) { try { tripFile(tripId).delete(); } catch (Exception ignored) {} }
+
+    /** The person said "yes, it was this vehicle" for a trip that is already closed but not yet imported by the web app. */
+    public static synchronized boolean confirmPending(String tripId, String vehicleId, String vehicleName) {
+        JSONArray p = pendingMeta();
+        boolean hit = false;
+        for (int i = 0; i < p.length(); i++) {
+            JSONObject m = p.optJSONObject(i);
+            if (m != null && tripId.equals(m.optString("tripId"))) {
+                try { m.put("vehicleId", vehicleId); m.put("vehicleName", vehicleName); m.put("confirmed", true); hit = true; } catch (Exception ignored) {}
+            }
+        }
+        if (hit) prefs.edit().putString("pending", p.toString()).apply();
+        return hit;
+    }
+
+    /** "Not me" for a trip that is closed but not yet imported: nothing is kept. */
+    public static synchronized void dropPending(String tripId) {
+        List<String> one = new ArrayList<>();
+        one.add(tripId);
+        clearPending(one);
+    }
+
+    /** Trips nobody answered within the chosen number of days are forgotten here too (the web app does the same with its list). */
+    public static synchronized void purgeStaleAuto(long maxAgeMs) {
+        JSONArray p = pendingMeta(), keep = new JSONArray();
+        long now = System.currentTimeMillis();
+        boolean drop = false;
+        for (int i = 0; i < p.length(); i++) {
+            JSONObject m = p.optJSONObject(i);
+            if (m == null) continue;
+            long at = TripService.parseIso(m.optString("end", m.optString("start")));
+            if ("auto".equals(m.optString("trigger")) && !m.optBoolean("confirmed") && at > 0 && now - at > maxAgeMs) { tripFile(m.optString("tripId")).delete(); drop = true; }
+            else keep.put(m);
+        }
+        if (drop) prefs.edit().putString("pending", keep.toString()).apply();
+    }
+
+    /** What the person answered on the notifications: tripId -> vehicleId or "no". The web app picks these up and clears them. */
+    public static synchronized void putAnswer(String tripId, String answer) {
+        try {
+            JSONObject all = rawAnswers();
+            JSONObject e = new JSONObject();
+            e.put("a", answer); e.put("t", System.currentTimeMillis());
+            all.put(tripId, e);
+            prefs.edit().putString("answers", all.toString()).apply();
+        } catch (Exception ignored) {}
+    }
+    private static JSONObject rawAnswers() {
+        try { return new JSONObject(prefs.getString("answers", "{}")); } catch (Exception e) { return new JSONObject(); }
+    }
+    public static synchronized JSONObject answers() {
+        JSONObject all = rawAnswers(), out = new JSONObject(), keep = new JSONObject();
+        long now = System.currentTimeMillis();
+        java.util.Iterator<String> it = all.keys();
+        boolean pruned = false;
+        while (it.hasNext()) {
+            String id = it.next();
+            JSONObject e = all.optJSONObject(id);
+            if (e == null || now - e.optLong("t") > 30L * 86400000L) { pruned = true; continue; } // answers nobody collected for a month
+            try { out.put(id, e.optString("a")); keep.put(id, e); } catch (Exception ignored) {}
+        }
+        if (pruned) prefs.edit().putString("answers", keep.toString()).apply();
+        return out;
+    }
+    public static synchronized void clearAnswers(List<String> ids) {
+        JSONObject all = rawAnswers();
+        for (String id : ids) all.remove(id);
+        prefs.edit().putString("answers", all.toString()).apply();
     }
 
     // ---- what the car screen shows (sent by the web app) ----

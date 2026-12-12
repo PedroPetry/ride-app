@@ -1,5 +1,5 @@
 /* Ride — service worker: keeps the app working with no internet. */
-const VERSION = 'ride-v1.8.0';
+const VERSION = 'ride-v1.9.0';
 const TILES = 'ride-tiles'; // map tiles already seen, kept so those places still show without internet
 const TILE_MAX = 400;
 const SHELL = ['./', './index.html', './vehicles-database-v3.js', './motos-database.js', './manifest.webmanifest', './icons/logo.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];

@@ -1,7 +1,7 @@
 {
-  "name": "Ride — controle do seu carro",
+  "name": "Ride — controle do seu veículo",
   "short_name": "Ride",
-  "description": "Gastos, consumo, manutenção e viagens do seu carro. Funciona offline.",
+  "description": "Gastos, consumo, manutenção e viagens do seu veículo. Funciona offline.",
   "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",

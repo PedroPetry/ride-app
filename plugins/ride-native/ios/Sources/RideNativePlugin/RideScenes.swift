@@ -71,7 +71,7 @@ class RideCarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate 
     }
 
     private var vehicle: [String: Any]? {
-        if let tr = store.activeTrip { return store.vehicle(tr["vehicleId"] as? String) ?? store.activeVehicle }
+        if let tr = store.visibleTrip { return store.vehicle(tr["vehicleId"] as? String) ?? store.activeVehicle }
         return store.activeVehicle
     }
     private func title() -> String { (vehicle?["name"] as? String) ?? (store.car["vehicle"] as? String) ?? "Ride" }
@@ -81,7 +81,7 @@ class RideCarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate 
         let car = store.car
         var out: [CPInformationItem] = []
         if vehicle == nil { return [CPInformationItem(title: "Abra o Ride no iPhone", detail: "Cadastre seu carro para ver as informações aqui.")] }
-        if store.activeTrip != nil {
+        if store.visibleTrip != nil {
             let appOpen = ["tracking", "paused"].contains(car["tripState"] as? String ?? "")
             let dist = appOpen ? (car["distance"] as? String ?? km(trips.liveKm)) : km(trips.liveKm)
             let speed = appOpen ? (car["speed"] as? Double ?? 0) : trips.liveSpeed
@@ -103,7 +103,7 @@ class RideCarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate 
 
     private func actions() -> [CPTextButton] {
         var out: [CPTextButton] = []
-        if store.activeTrip != nil {
+        if store.visibleTrip != nil {
             if trips.stopAt > 0 {
                 out.append(CPTextButton(title: "Continuar viagem", textStyle: .confirm) { [weak self] _ in self?.trips.cancelStop(byUser: true); self?.refresh() })
             } else {

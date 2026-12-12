@@ -97,6 +97,76 @@ final class RideStore {
         put("pending", keep)
     }
 
+    // MARK: automatic trips
+    /// The trip shown on the CarPlay screen: a probe (automatic detection still checking the speed) is not a trip yet.
+    var visibleTrip: [String: Any]? { let t = activeTrip; return (t?["probing"] as? Bool) == true ? nil : t }
+
+    /// "Detectar viagem em movimento" settings, sent by the web app inside the profiles.
+    var autoCfg: [String: Any] { profiles["autoDetect"] as? [String: Any] ?? [:] }
+    var autoOn: Bool { (autoCfg["on"] as? Bool) == true }
+    var autoThrKmh: Double { max(10, (autoCfg["thrKmh"] as? Double) ?? 30) }
+    var autoDurSec: Double { max(5, (autoCfg["durSec"] as? Double) ?? 15) }
+    var autoPendingDays: Double { max(1, (autoCfg["pendingDays"] as? Double) ?? 7) }
+
+    static func parseIso(_ s: String?) -> Date? {
+        guard let s = s, !s.isEmpty else { return nil }
+        let f = ISO8601DateFormatter(); f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return f.date(from: s)
+    }
+
+    /// Last position seen while no trip was open: the place the person probably started from.
+    var lastKnown: [String: Any]? {
+        get { dict("lastKnown") }
+        set { put("lastKnown", newValue) }
+    }
+
+    func deleteTrip(_ id: String) { try? FileManager.default.removeItem(at: tripURL(id)) }
+
+    /// "Yes, it was this vehicle" for a trip that is closed but not yet imported by the web app.
+    @discardableResult
+    func confirmPending(_ id: String, vehicleId: String, vehicleName: String) -> Bool {
+        var hit = false
+        let p: [[String: Any]] = pending.map { m in
+            guard (m["tripId"] as? String) == id else { return m }
+            var n = m; n["vehicleId"] = vehicleId; n["vehicleName"] = vehicleName; n["confirmed"] = true; hit = true; return n
+        }
+        if hit { put("pending", p) }
+        return hit
+    }
+
+    /// Trips nobody answered within the chosen number of days are forgotten here too (the web app does the same with its list).
+    func purgeStaleAuto(maxAge: TimeInterval) {
+        let now = Date()
+        var drop: [String] = []
+        for m in pending where (m["trigger"] as? String) == "auto" && (m["confirmed"] as? Bool) != true {
+            if let at = RideStore.parseIso((m["end"] as? String) ?? (m["start"] as? String)), now.timeIntervalSince(at) > maxAge, let id = m["tripId"] as? String { drop.append(id) }
+        }
+        if !drop.isEmpty { clearPending(drop) }
+    }
+
+    /// What the person answered on the notifications: tripId -> vehicleId or "no". The web app picks these up and clears them.
+    func putAnswer(_ id: String, _ answer: String) {
+        var all = dict("answers") ?? [:]
+        all[id] = ["a": answer, "t": Date().timeIntervalSince1970 * 1000]
+        put("answers", all)
+    }
+    func answers() -> [String: String] {
+        let all = dict("answers") ?? [:]
+        var out: [String: String] = [:], keep: [String: Any] = [:]
+        let now = Date().timeIntervalSince1970 * 1000
+        for (id, v) in all {
+            guard let e = v as? [String: Any], let a = e["a"] as? String, let t = e["t"] as? Double, now - t <= 30 * 86400000 else { continue } // answers nobody collected for a month are dropped
+            out[id] = a; keep[id] = e
+        }
+        if keep.count != all.count { put("answers", keep) }
+        return out
+    }
+    func clearAnswers(_ ids: [String]) {
+        var all = dict("answers") ?? [:]
+        for id in ids { all.removeValue(forKey: id) }
+        put("answers", all)
+    }
+
     // car screen payload
     var car: [String: Any] {
         get { dict("car") ?? [:] }

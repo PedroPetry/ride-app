@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Ride — Gestão Inteligente do Seu Carro</title>
-<meta name="description" content="Controle de gastos, consumo, manutenção e viagens do seu carro. Funciona offline.">
+<title>Ride — Gestão Inteligente do Seu Veículo</title>
+<meta name="description" content="Controle de gastos, consumo, manutenção e viagens do seu veículo. Funciona offline.">
 <meta name="theme-color" content="#0B0D11">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="icons/logo.svg">
@@ -234,19 +234,27 @@ svg.i { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none;
 }
 .intro.out { opacity: 0; visibility: hidden; transform: scale(1.025); }
 .intro-stack { display: grid; justify-items: center; gap: 26px; }
-.intro .badge { width: min(28vw, 124px); height: auto; filter: drop-shadow(0 28px 48px rgba(0, 0, 0, .55)) drop-shadow(0 0 36px rgba(255, 101, 0, .18)); animation: badgeIn .7s var(--ease-out) both; }
-.intro .lg-white { opacity: 0; transform: translateY(28px); animation: logoReveal .7s .2s var(--ease-out) forwards; }
-.intro .lg-orange { opacity: 0; transform: translate(-32px, -32px); animation: logoReveal .75s .42s var(--spring) forwards; }
+.intro .mark { width: min(54vw, 290px); height: auto; display: block; overflow: visible; }
+.intro .glow { filter: drop-shadow(0 0 7px rgba(255, 255, 255, .75)); }
+.intro .glow.or { filter: drop-shadow(0 0 8px rgba(255, 120, 0, .9)); }
+.intro .m-lw, .intro .m-lo { fill: none; stroke-width: 5; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.intro .m-lw { stroke: #fff; animation: inDraw 1.33s .16s cubic-bezier(.5, 0, .3, 1) forwards, inOut .47s 1.72s forwards; }
+.intro .m-lo { stroke: #FF8500; animation: inDraw .66s 1.52s cubic-bezier(.5, 0, .3, 1) forwards, inOut .47s 2.34s forwards; }
+.intro .m-hw, .intro .m-ho { fill: none; stroke-width: 16; stroke-linecap: round; stroke-dasharray: .006 3; stroke-dashoffset: 0; opacity: 0; }
+.intro .m-hw { stroke: #fff; animation: inHead 1.33s .16s cubic-bezier(.5, 0, .3, 1) forwards, inHeadOn 1.33s .16s forwards; }
+.intro .m-ho { stroke: #FFD2A0; animation: inHead .66s 1.52s cubic-bezier(.5, 0, .3, 1) forwards, inHeadOn .66s 1.52s forwards; }
+.intro .m-fw, .intro .m-fo { opacity: 0; }
+.intro .m-fw { animation: fadeIn .55s 1.48s forwards; }
+.intro .m-fo { animation: fadeIn .47s 2.18s forwards; }
+@keyframes inDraw { to { stroke-dashoffset: 0; } }
+@keyframes inHead { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -1; } }
+@keyframes inHeadOn { 0%, 96% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes inOut { to { opacity: 0; } }
 .wordmark { font-family: var(--f-display); font-weight: 700; font-size: clamp(26px, 6vw, 38px); letter-spacing: .4em; padding-left: .4em; color: #F1F5F9; display: flex; }
 .wordmark span { display: inline-block; opacity: 0; transform: translateY(12px); filter: blur(6px); animation: letterUp .55s var(--ease-out) forwards; }
-.intro-tag { font-family: var(--f-data); letter-spacing: .24em; text-transform: uppercase; font-size: 11px; color: #647080; opacity: 0; animation: fadeIn .55s 1.65s forwards; }
+.intro-tag { font-family: var(--f-data); letter-spacing: .24em; text-transform: uppercase; font-size: 11px; color: #647080; opacity: 0; animation: fadeIn .55s 2.95s forwards; }
 .intro-skip { position: absolute; bottom: calc(28px + env(safe-area-inset-bottom, 0px)); font-size: 12px; color: #647080; opacity: 0; animation: fadeIn .4s .9s forwards; letter-spacing: .02em; }
-@keyframes badgeIn { from { opacity: 0; transform: scale(.84) translateY(10px); } }
-@keyframes logoReveal { to { opacity: 1; transform: none; } }
 @keyframes letterUp { to { opacity: 1; transform: none; filter: none; } }
-@media (prefers-reduced-motion: reduce) {
-  .intro *, .intro { animation-duration: .01s !important; animation-delay: 0s !important; }
-}
 
 /* ---------- Buttons, Controls & Forms ---------- */
 .btn {
@@ -378,7 +386,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 .auth-hero {
   --bg: #0B0D11; --surface: #13171E; --surface-2: #1A2029; --line: #232A35; --line-2: #2D3542;
   --fg: #F1F5F9; --fg-2: #9AA5B4; --fg-3: #647080; --accent: #FF7A2E; --accent-soft: rgba(255, 122, 46, .14);
-  position: relative; display: grid; grid-template-rows: auto 1fr auto auto; gap: 30px;
+  position: relative; display: grid; grid-template-rows: auto 1fr auto; gap: 30px;
   padding: 40px clamp(28px, 4.5vw, 60px); color: var(--fg); overflow: hidden; isolation: isolate;
   background: radial-gradient(65% 50% at 88% 10%, rgba(255, 122, 46, .16), transparent 62%),
               radial-gradient(55% 55% at 0% 100%, rgba(96, 165, 250, .07), transparent 60%),
@@ -649,18 +657,9 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 .plate.sm b { font-size: 13.5px; padding: 3px 2px 4px; }
 .plate.sm .band { font-size: 4.8px; padding: 2px 4px; }
 
-/* Mechanical Drum Odometer */
-.odo {
-  --dh: 36px; display: inline-flex; gap: 2px; padding: 5px; border-radius: 11px;
-  background: linear-gradient(180deg, #06080B, #10141A);
-  box-shadow: inset 0 2px 6px rgba(0, 0, 0, .75), 0 0 0 1px rgba(255, 255, 255, .07), 0 1px 0 rgba(255, 255, 255, .08);
-}
-.odo .d { position: relative; width: 25px; height: var(--dh); overflow: hidden; border-radius: 4px; background: linear-gradient(#212832, #12161D 42%, #12161D 58%, #212832); }
-.odo .d::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(rgba(0, 0, 0, .55), transparent 28%, transparent 72%, rgba(0, 0, 0, .55)); }
-.odo .d.dec { background: linear-gradient(#421E07, #271104 42%, #271104 58%, #421E07); margin-left: 2px; }
-.odo .reel { position: absolute; left: 0; right: 0; top: 0; transform: translateY(calc(var(--n, 0) * var(--dh) * -1)); transition: transform 1.15s var(--ease-out); }
-.odo .reel span { display: block; height: var(--dh); line-height: var(--dh); text-align: center; font: 600 20px var(--f-data); color: #F1F5F9; }
-.odo .d.dec .reel span { color: #FF9A4D; }
+/* Odometer: plain numbers */
+.odo { display: inline-flex; align-items: baseline; font-family: var(--f-data); font-variant-numeric: tabular-nums; color: var(--fg); line-height: 1; }
+.odo .odo-n { font-size: 34px; font-weight: 600; letter-spacing: -.05em; }
 .odo-wrap { display: grid; gap: 8px; justify-items: start; }
 .odo-wrap .unit { font-family: var(--f-data); font-size: 10px; letter-spacing: .1em; color: var(--fg-3); }
 
@@ -932,20 +931,21 @@ button.li:hover::before, button.li:hover + .li::before { opacity: 0; }
 .spec-preview-box span { font-size: 12.5px; font-weight: 600; line-height: 1.35; }
 .lib-section-lbl { font-size: 11.5px; font-weight: 650; text-transform: uppercase; letter-spacing: .06em; color: var(--fg-3); margin-top: 2px; }
 
+/* ---------- Automatic trips ---------- */
+.pend-card { border-color: color-mix(in srgb, var(--warn) 42%, var(--line)); background: radial-gradient(110% 120% at 100% 0%, var(--warn-soft), transparent 60%), var(--surface); }
+.auto-veh { display: grid; gap: 8px; }
+.auto-sum { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+.auto-sum b { font-size: 30px; font-weight: 600; letter-spacing: -.04em; }
+
 /* ---------- Trips & Telemetry ---------- */
 .trip-live { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 0; padding: 0; overflow: hidden; }
-.trip-gauge {
-  position: relative; padding: 26px; display: grid; justify-items: center; align-content: center; gap: 14px;
-  background: radial-gradient(80% 70% at 50% 40%, var(--studio-a), var(--studio-b));
-  border-right: 1px solid var(--line);
-}
-.trip-gauge::before { content: ""; position: absolute; inset: 0; background-image: var(--noise); opacity: calc(var(--noise-o) * 1.4); mix-blend-mode: overlay; pointer-events: none; }
-.trip-gauge svg { position: relative; width: 100%; max-width: 296px; height: auto; filter: drop-shadow(0 10px 28px rgba(0, 0, 0, .12)); }
-.trip-gauge .status-line {
-  position: relative; padding: 6px 12px; border-radius: 999px;
-  background: var(--glass); border: 1px solid var(--line);
-  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-}
+.trip-map { position: relative; padding: 14px; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 10px; border-right: 1px solid var(--line); background: var(--surface); min-width: 0; }
+.trip-map .route-wrap { aspect-ratio: auto; height: 100%; min-height: 320px; }
+.trip-map .map-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.trip-map .status-line { padding: 6px 12px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); min-width: 0; }
+.map-tag { position: absolute; left: 10px; bottom: 8px; max-width: calc(100% - 120px); margin: 0; padding: 3px 9px; border-radius: 7px; background: var(--glass); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid var(--line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.map-tag:empty { display: none; }
+.route-wrap[data-empty="1"] .map-tag { display: none; }
 .trip-stats { padding: 26px 28px; display: grid; gap: 20px; align-content: start; }
 .big-dist { font-family: var(--f-data); font-size: 58px; font-weight: 600; line-height: 1; letter-spacing: -.06em; margin-top: 6px; }
 .big-dist small { font-size: 17px; color: var(--fg-3); margin-left: 8px; letter-spacing: 0; font-weight: 500; }
@@ -1239,9 +1239,7 @@ button.li:hover::before, button.li:hover + .li::before { opacity: 0; }
   .hero-info { padding: 6px 18px 18px; gap: 16px; margin-top: -6px; }
   .hero-info h2 { font-size: 23px; margin-top: 6px; }
   .hero-acts .btn { flex: 1; }
-  .odo { --dh: 30px; }
-  .odo .d { width: 20px; }
-  .odo .reel span { font-size: 17px; }
+  .odo .odo-n { font-size: 28px; }
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .kpi { padding: 14px; gap: 6px; border-radius: 16px; }
   .kpi .v { font-size: 21px; }
@@ -1255,8 +1253,8 @@ button.li:hover::before, button.li:hover + .li::before { opacity: 0; }
   .photo-panel { position: relative; }
   .set-grid { grid-template-columns: 1fr; gap: 14px; }
   .trip-live { grid-template-columns: 1fr; }
-  .trip-gauge { border-right: 0; border-bottom: 1px solid var(--line); padding: 16px; }
-  .trip-gauge svg { max-width: 230px; }
+  .trip-map { border-right: 0; border-bottom: 1px solid var(--line); padding: 12px; }
+  .trip-map .route-wrap { min-height: 280px; aspect-ratio: 4 / 3; height: auto; }
   .trip-stats { padding: 18px 16px; gap: 16px; }
   .big-dist { font-size: 46px; }
   .stat { padding: 10px 12px; }
@@ -1317,7 +1315,7 @@ button.li:hover::before, button.li:hover + .li::before { opacity: 0; }
   .hero-stage { aspect-ratio: auto; min-height: 260px; }
   .hero-info { padding: 22px; margin-top: 0; }
   .trip-live { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
-  .trip-gauge { border-right: 1px solid var(--line); border-bottom: 0; }
+  .trip-map { border-right: 1px solid var(--line); border-bottom: 0; }
   .scrim { padding: 24px; align-items: center; }
   .sheet { max-width: 560px; border-radius: 22px; max-height: calc(100% - 48px); border-bottom: 1px solid var(--line); }
   .sheet.wide { max-width: 720px; }
@@ -1639,7 +1637,7 @@ const Accounts = {
 };
 
 function emptyData() {
-  return { v: 2, vehicles: [], activeVehicleId: null, expenses: [], trips: [], reminders: [], currentTrip: null, settings: { theme: 'auto', autoOdo: true, minAcc: 35 } };
+  return { v: 2, vehicles: [], activeVehicleId: null, expenses: [], trips: [], reminders: [], currentTrip: null, pendingTrips: [], settings: { theme: 'auto', autoOdo: true, minAcc: 35, autoDetect: false, autoThr: 30, autoDur: 15, pendingDays: 7 } };
 }
 /** Old data (v1) carried the 3D customization of each car; the photo system replaced it. */
 function migrateData(d) {
@@ -2017,6 +2015,7 @@ const Tracker = {
     if (!r.moved) { this.emit(); return; }
     const km = r.km;
     this.trip.distance += km;
+    if (this.trip.auto && this.trip.detectedAt && f.t < Date.parse(this.trip.detectedAt)) this.trip.recoveredKm = (this.trip.recoveredKm || 0) + km;
     this.trip.maxSpeed = Math.max(this.trip.maxSpeed, this.speed);
     const lp = this.trip.path[this.trip.path.length - 1];
     if (!lp || haversine({ lat: lp[0], lng: lp[1] }, f) > 20) this.trip.path.push([+f.lat.toFixed(5), +f.lng.toFixed(5)]);
@@ -2035,10 +2034,17 @@ const Tracker = {
     if (t && t.distance > 0.02) {
       t.end = new Date().toISOString(); t.avgSpeed = t.duration ? t.distance / (t.duration / 3600) : 0;
       delete t.seq;
-      if (!App.data.trips.some(x => x.id === t.id)) App.data.trips.unshift(t);
+      if (t.auto && !t.confirmed) Auto.add(t); // detected by movement and not answered yet: waits in "Viagens para confirmar", odometer untouched
+      else if (!App.data.trips.some(x => x.id === t.id)) App.data.trips.unshift(t);
     }
     App.save(); this.emit();
     return t;
+  },
+  /** Throws the trip away (the person said it was not theirs): nothing is saved, the odometer was never touched. */
+  discard() {
+    if (this.state === 'idle') return;
+    this.cleanup(); this.state = 'idle'; this.trip = null; this.speed = 0; this.simT = 0;
+    App.data.currentTrip = null; App.save(); this.emit();
   },
   cleanup() {
     if (this.stopWatch) { try { this.stopWatch(); } catch (e) {} this.stopWatch = null; }
@@ -2430,11 +2436,9 @@ function authHero() {
   return `<section class="auth-hero">
     <div class="brand">${logoSVG()}<span class="brand-name">Ride</span></div>
     <div class="auth-copy">
-      <h1>Cada quilômetro e cada real do seu carro, <em>num só lugar.</em></h1>
-      <p class="lead">Gastos, consumo, manutenção e viagens medidas pelo GPS. Tudo fica guardado neste aparelho e funciona sem internet.</p>
+      <h1>O controle total do seu veículo, <em>em um só lugar.</em></h1>
     </div>
     <div class="auth-art" aria-hidden="true">${authArtSVG()}<div class="auth-art-cards"><span><small>Gasto no mês</small><b>R$ 1.240,00</b></span><span><small>Próxima revisão</small><b>em 1.200 km</b></span></div></div>
-    <div class="auth-feats"><span class="chip">${icon('wifiOff')}Funciona offline</span><span class="chip">${icon('camera')}Foto do seu carro</span><span class="chip">${icon('pin')}Odômetro por GPS</span><span class="chip">${icon('bt')}Identificação Bluetooth</span></div>
   </section>`;
 }
 function renderAuth(mode = 'pick', accId) {
@@ -2444,7 +2448,7 @@ function renderAuth(mode = 'pick', accId) {
   const note = `<div class="offline-note">${icon('lock')}<span>Sua conta e seus dados ficam salvos só neste aparelho. Só o mapa e o nome das ruas usam a internet, e dá para desligar em Ajustes. Para levar tudo a outro aparelho, use o backup.</span></div>`;
   if (mode === 'pick') {
     card = `<h2>Quem vai dirigir?</h2>
-      <div class="acc-list">${accs.map(a => `<button class="acc" data-act="auth-login" data-id="${a.id}"><span class="avatar" style="background:${a.color}">${esc(a.name.slice(0, 1).toUpperCase())}</span><span class="meta"><b>${esc(a.name)}</b><small>${a.demo ? 'Conta de exemplo' : '@' + esc(a.user)}</small></span>${a.hash ? icon('lock', 'faint') : icon('chevR', 'faint')}</button>`).join('')}</div>
+      <div class="acc-list">${accs.map(a => `<button class="acc" data-act="auth-login" data-id="${a.id}"><span class="avatar" style="background:${a.color}">${esc(a.name.slice(0, 1).toUpperCase())}</span><span class="meta"><b>${esc(a.name)}</b><small>${a.demo ? 'Conta de exemplo' : a.name === a.user ? 'Neste aparelho' : '@' + esc(a.user)}</small></span>${a.hash ? icon('lock', 'faint') : icon('chevR', 'faint')}</button>`).join('')}</div>
       <button class="btn btn-primary btn-block" data-act="auth-create">${icon('plus')}Criar nova conta</button>
       ${accs.some(a => a.demo) ? '' : `<button class="btn btn-block" data-act="auth-demo">${icon('play')}Explorar com dados de exemplo</button>`}
       ${note}`;
@@ -2461,14 +2465,9 @@ function renderAuth(mode = 'pick', accId) {
       </form>`;
   } else {
     card = `${accs.length ? `<button class="btn btn-ghost btn-sm" data-act="auth-pick" style="justify-self:start">${icon('chevL')}Voltar</button>` : ''}
-      <div><h2>${accs.length ? 'Nova conta' : 'Crie sua conta'}</h2><p class="muted" style="margin-top:4px">Leva 20 segundos. Não precisa de e-mail nem de internet.</p></div>
+      <div><h2>${accs.length ? 'Nova conta' : 'Crie sua conta'}</h2><p class="muted" style="margin-top:4px">Só escolha um nome de usuário. Sem senha, sem e-mail, sem internet.</p></div>
       <form id="f-create" class="auth-card" style="gap:14px" autocomplete="on">
-        <label class="field"><span>Seu nome</span><input class="input" id="c-name" autocomplete="name" required maxlength="40" placeholder="Ex.: Lucas Almeida"></label>
-        <label class="field"><span>Usuário</span><input class="input" id="c-user" autocomplete="username" required maxlength="30" placeholder="Ex.: lucas" autocapitalize="none"></label>
-        <div class="form-grid">
-          <label class="field"><span>Senha</span><input class="input" id="c-pass" type="password" autocomplete="new-password" minlength="4" required></label>
-          <label class="field"><span>Confirmar senha</span><input class="input" id="c-pass2" type="password" autocomplete="new-password" minlength="4" required></label>
-        </div>
+        <label class="field"><span>Nome de usuário</span><input class="input" id="c-user" autocomplete="username" required maxlength="30" placeholder="Ex.: lucas" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
         <p class="err" id="c-err"></p>
         <button class="btn btn-primary btn-block" type="submit">Criar conta e entrar</button>
       </form>
@@ -2489,10 +2488,10 @@ function renderAuth(mode = 'pick', accId) {
   const fc = $('#f-create');
   if (fc) fc.addEventListener('submit', async e => {
     e.preventDefault();
-    const name = $('#c-name').value.trim(), user = $('#c-user').value.trim(), p1 = $('#c-pass').value, p2 = $('#c-pass2').value;
+    const user = $('#c-user').value.trim().replace(/^@+/, '');
     const err = $('#c-err');
-    if (p1 !== p2) { err.textContent = 'As senhas não são iguais.'; return; }
-    try { const a = await Accounts.create({ name, user, pass: p1 }); enterApp(a, true, true); }
+    if (!user) { err.textContent = 'Escolha um nome de usuário.'; return; }
+    try { const a = await Accounts.create({ name: user, user, pass: '' }); enterApp(a, true, true); }
     catch (ex) { err.textContent = ex.message; }
   });
 }
@@ -2505,8 +2504,9 @@ function enterApp(acc, keep, justCreated = false) {
   App.acc = acc;
   App.data = migrateData(Store.get(K.data(acc.id)) || emptyData());
   const d = App.data;
-  d.settings = Object.assign({ theme: 'auto', autoOdo: true, minAcc: 35 }, d.settings || {});
-  ['vehicles', 'expenses', 'trips', 'reminders'].forEach(k => { if (!Array.isArray(d[k])) d[k] = []; });
+  d.settings = Object.assign({ theme: 'auto', autoOdo: true, minAcc: 35, autoDetect: false, autoThr: 30, autoDur: 15, pendingDays: 7 }, d.settings || {});
+  ['vehicles', 'expenses', 'trips', 'reminders', 'pendingTrips'].forEach(k => { if (!Array.isArray(d[k])) d[k] = []; });
+  Auto.purge();
   if (keep) Store.set(K.session, { id: acc.id }); else Store.del(K.session);
   const p = getPrefs(); if (d.settings.theme && d.settings.theme !== p.theme) { p.theme = d.settings.theme; Store.set(K.prefs, p); }
   applyTheme(d.settings.theme);
@@ -2616,7 +2616,7 @@ function refreshChrome() {
   const sSlot = $('#side-veh-slot'); if (sSlot) sSlot.innerHTML = swHTML;
   const due = v ? App.data.reminders.filter(r => r.vehicleId === v.id && reminderStatus(r, v).st !== 'good').length : 0;
   $$('[data-count="lembretes"]').forEach(el => el.innerHTML = due ? `<span class="pill warn">${due}</span>` : '');
-  const tc = $$('[data-count="viagens"]'); tc.forEach(el => el.innerHTML = Tracker.state !== 'idle' ? '<span class="led on"></span>' : '');
+  const tc = $$('[data-count="viagens"]'); tc.forEach(el => el.innerHTML = Tracker.state !== 'idle' ? '<span class="led on"></span>' : Auto.count() ? `<span class="pill warn">${Auto.count()}</span>` : '');
 }
 function go(route, replace) {
   if (!ROUTES[route]) route = 'painel';
@@ -2635,7 +2635,7 @@ function renderView() {
   const view = $('#view'); if (!view) return;
   const animate = !renderView.keepScroll;
   const pages = { painel: pagePainel, garagem: pageGaragem, gastos: pageGastos, viagens: pageViagens, lembretes: pageLembretes, ajustes: pageAjustes };
-  const banner = App.acc.demo ? `<div class="demo-banner">${icon('info')}<span>Você está na conta de exemplo: os carros e gastos aqui são fictícios. Crie sua conta para começar do zero.</span></div>` : '';
+  const banner = App.acc.demo ? `<div class="demo-banner">${icon('info')}<span>Você está na conta de exemplo: os veículos e gastos aqui são fictícios. Crie sua conta para começar do zero.</span></div>` : '';
   view.classList.remove('enter');
   view.innerHTML = banner + pages[App.route]();
   if (animate) { void view.offsetWidth; view.classList.add('enter'); }
@@ -2672,18 +2672,18 @@ async function autoIdentify() {
 }
 
 /* ===== Ride — pages ===== */
+function odoParts(km) {
+  const v = Math.max(0, km || 0);
+  return { v, int: Math.floor(v).toLocaleString('pt-BR') };
+}
 function odoHTML(km, id) {
-  const v = Math.max(0, km || 0), int = Math.floor(v), dec = Math.floor((v - int) * 10 + 1e-6);
-  const s = String(int).padStart(6, '0');
-  const reel = n => `<span class="reel" style="--n:${n}">${'0123456789'.split('').map(i => `<span>${i}</span>`).join('')}</span>`;
-  return `<div class="odo" ${id ? `id="${id}"` : ''} data-len="${s.length}" role="img" aria-label="${kmFmt(v, 1)} quilômetros">${[...s].map(c => `<span class="d">${reel(+c)}</span>`).join('')}<span class="d dec">${reel(dec)}</span></div>`;
+  const { v, int } = odoParts(km);
+  return `<div class="odo" ${id ? `id="${id}"` : ''} role="img" aria-label="${kmFmt(v, 0)} quilômetros"><span class="odo-n">${int}</span></div>`;
 }
 function updateOdo(el, km) {
-  if (!el) return; const v = Math.max(0, km || 0), int = Math.floor(v), dec = Math.floor((v - int) * 10 + 1e-6);
-  const s = String(int).padStart(6, '0'); const reels = el.querySelectorAll('.reel');
-  if (+el.dataset.len !== s.length) { el.outerHTML = odoHTML(km, el.id); return; }
-  [...s, String(dec)].forEach((c, i) => { if (reels[i]) reels[i].style.setProperty('--n', c); });
-  el.setAttribute('aria-label', `${kmFmt(v, 1)} quilômetros`);
+  if (!el) return; const { v, int } = odoParts(km);
+  const n = el.querySelector('.odo-n'); if (n) n.textContent = int;
+  el.setAttribute('aria-label', `${kmFmt(v, 0)} quilômetros`);
 }
 const moneyShort = v => v >= 1000 ? `R$ ${num(v / 1000, v % 1000 ? 1 : 0)} mil` : `R$ ${Math.round(v)}`;
 function niceMax(m) { if (m <= 0) return 100; const e = Math.pow(10, Math.floor(Math.log10(m))), f = m / e; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * e; }
@@ -2697,7 +2697,7 @@ function spark(vals, color = 'var(--c1)') {
   return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${line}L${last[0]} ${H}L3 ${H}Z" fill="${color}" opacity=".12"/><path d="${line}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/><circle cx="${last[0]}" cy="${last[1]}" r="3" fill="${color}" stroke="var(--surface)" stroke-width="1.5"/></svg>`;
 }
 function emptyGarage(msg) {
-  return `<div class="card"><div class="empty">${icon('car')}<b>${msg || 'Sua garagem está vazia'}</b><p>Escolha o modelo, envie uma foto do seu carro e comece a registrar gastos, viagens e manutenções.</p><button class="btn btn-primary" data-act="add-vehicle">${icon('plus')}Adicionar meu carro</button></div></div>`;
+  return `<div class="card"><div class="empty">${icon('car')}<b>${msg || 'Sua garagem está vazia'}</b><p>Escolha o modelo, envie uma foto do seu veículo e comece a registrar gastos, viagens e manutenções.</p><button class="btn btn-primary" data-act="add-vehicle">${icon('plus')}Adicionar meu veículo</button></div></div>`;
 }
 
 /* ---------- PAINEL ---------- */
@@ -2737,7 +2737,7 @@ function pagePainel() {
       </div>
       <div class="row wrap hero-acts">
         <button class="btn btn-primary" data-act="nav" data-r="viagens">${icon(tracking ? 'route' : 'play')}${tracking ? 'Ver viagem' : 'Iniciar viagem'}</button>
-        <button class="btn" data-act="open-editor" data-id="${v.id}">${icon('edit')}Editar carro</button>
+        <button class="btn" data-act="open-editor" data-id="${v.id}">${icon('edit')}Editar veículo</button>
       </div>
     </div>
   </section>
@@ -2759,7 +2759,7 @@ function pagePainel() {
     </div>
     <div class="card span-6">
       <div class="card-h"><h3><span class="card-ic">${icon('bell')}</span>Lembretes</h3><button class="btn btn-ghost btn-sm" data-act="nav" data-r="lembretes">Ver todos${icon('chevR')}</button></div>
-      ${rems.length ? `<div>${rems.slice(0, 4).map(x => remHTML(x.r, x.s, true)).join('')}</div>` : `<div class="empty">${icon('bell')}<p>Nenhum lembrete para este carro.</p><button class="btn btn-sm" data-act="rem-add">${icon('plus')}Criar lembrete</button></div>`}
+      ${rems.length ? `<div>${rems.slice(0, 4).map(x => remHTML(x.r, x.s, true)).join('')}</div>` : `<div class="empty">${icon('bell')}<p>Nenhum lembrete para este veículo.</p><button class="btn btn-sm" data-act="rem-add">${icon('plus')}Criar lembrete</button></div>`}
     </div>
     <div class="card span-6">
       <div class="card-h"><h3><span class="card-ic">${icon('receipt')}</span>Últimos gastos</h3><button class="btn btn-ghost btn-sm" data-act="nav" data-r="gastos">Ver todos${icon('chevR')}</button></div>
@@ -2868,7 +2868,7 @@ function pageGastos() {
 
 function openExpenseSheet(exp) {
   const d = App.data, v = exp ? d.vehicles.find(x => x.id === exp.vehicleId) || App.veh() : App.veh();
-  if (!v) { toast('Adicione um carro primeiro', 'car'); go('garagem'); return; }
+  if (!v) { toast('Adicione um veículo primeiro', 'car'); go('garagem'); return; }
   const lastFuel = vehicleExpenses(d, v.id).filter(e => e.category === 'fuel' && e.fuel).sort((a, b) => b.date.localeCompare(a.date))[0];
   const e = exp ? JSON.parse(JSON.stringify(exp)) : { id: null, vehicleId: v.id, date: todayISO(), category: 'fuel', amount: 0, odometer: Math.round(v.odometer || 0), note: '' };
   e.fuel = e.fuel || { liters: 0, price: lastFuel ? lastFuel.fuel.price : 0, type: lastFuel ? lastFuel.fuel.type : (v.fuel === 'diesel' ? 'diesel' : v.fuel === 'eletrico' ? 'eletrico' : 'gasolina'), full: true };
@@ -3009,12 +3009,12 @@ function editorHTML(v) {
   return `
   <div class="toolbar">
     <button class="btn btn-ghost btn-sm" data-act="garage-back">${icon('chevL')}Garagem</button>
-    ${active ? '<span class="pill accent">Em uso agora</span>' : `<button class="btn btn-sm" data-act="select-vehicle" data-id="${v.id}">${icon('check')}Usar este carro</button>`}
+    ${active ? '<span class="pill accent">Em uso agora</span>' : `<button class="btn btn-sm" data-act="select-vehicle" data-id="${v.id}">${icon('check')}Usar este veículo</button>`}
   </div>
   <div class="editor">
     ${photoPanelHTML(v)}
     <div class="card">
-      <div class="row" style="justify-content:space-between;margin-bottom:6px"><div><h3 style="font-size:19px;font-weight:650">${esc(vName(v))}</h3><p class="muted" style="font-size:13px">${esc(BODY_NAMES[v.body])} · ${kmFmt(v.odometer)} km</p></div>${plateHTML(v.plate, true)}</div>
+      <div class="row" style="justify-content:space-between;margin-bottom:6px"><div><h3 style="font-size:19px;font-weight:650">${esc(vName(v))}</h3><p class="muted" style="font-size:13px">${esc(BODY_NAMES[v.body] || '')} · ${kmFmt(v.odometer)} km</p></div>${plateHTML(v.plate, true)}</div>
       <div class="tabs" role="tablist">${EDITOR_TABS.map(([k, n, ic]) => `<button role="tab" data-act="editor-tab" data-t="${k}" aria-selected="${App.ui.tab === k}">${icon(ic)}${n}</button>`).join('')}</div>
       <div class="tab-body" id="tab-body">${tabBody(v)}</div>
     </div>
@@ -3028,12 +3028,12 @@ function tabBody(v) {
       <label class="field full"><span>Apelido</span><input class="input" id="v-nick" maxlength="30" value="${esc(v.nickname)}" placeholder="${esc(v.model)}"></label>
       <label class="field"><span>Marca</span><input class="input" id="v-brand" maxlength="25" value="${esc(v.brand)}"></label>
       <label class="field"><span>Modelo</span><input class="input" id="v-model" maxlength="35" value="${esc(v.model)}"></label>
-      <label class="field full"><span>Motorização / versão</span><input class="input" id="v-version" maxlength="60" value="${esc(v.version || '')}" placeholder="Ex.: 1.4 250 TSI / 2.0 EA888"></label>
+      <label class="field full"><span>Motorização / versão</span><input class="input" id="v-version" maxlength="60" value="${esc(v.version || '')}" placeholder="Ex.: 1.4 250 TSI / 600 cc"></label>
       <label class="field"><span>Ano</span><input class="input num" id="v-year" inputmode="numeric" maxlength="4" value="${esc(v.year)}"></label>
       <label class="field"><span>Placa</span><input class="input num" id="v-plate" maxlength="8" value="${esc(v.plate)}" placeholder="ABC1D23" style="text-transform:uppercase"></label>
       <label class="field"><span>Combustível</span><select class="input" id="v-fuel">${Object.entries(VEH_FUEL).map(([k, n]) => `<option value="${k}" ${v.fuel === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
       <label class="field"><span>Tanque</span><span class="input-affix suffix"><input class="input num" id="v-tank" inputmode="decimal" value="${esc(String(v.tank).replace('.', ','))}"><i>${v.fuel === 'eletrico' ? 'kWh' : 'L'}</i></span></label>
-      <label class="field full"><span>Odômetro</span><span class="input-affix suffix"><input class="input num" id="v-odo" inputmode="decimal" value="${num(v.odometer, 1)}"><i>km</i></span><small>Corrija aqui se o odômetro do painel do carro estiver diferente.</small></label>
+      <label class="field full"><span>Odômetro</span><span class="input-affix suffix"><input class="input num" id="v-odo" inputmode="decimal" value="${num(v.odometer, 1)}"><i>km</i></span><small>Corrija aqui se o odômetro do painel do veículo estiver diferente.</small></label>
       <div class="row full" style="justify-content:space-between;flex-wrap:wrap"><button type="button" class="btn btn-danger" data-act="veh-delete" data-id="${v.id}">${icon('trash')}Remover da garagem</button><button class="btn btn-primary" type="submit">${icon('check')}Salvar dados</button></div>
     </form>`;
   }
@@ -3114,6 +3114,7 @@ function openSpecsSheet(v) {
   if (!v) return;
   const s = cloneSpecs(getVehicleSpecs(v));
   const ev = !!(s.isElectric || v.fuel === 'eletrico' || !s.oil);
+  const moto = isMoto(v) || s.kind === 'moto';
   const nf = x => x != null && x !== '' ? String(x).replace('.', ',') : '';
   const body = `
     <p class="muted">Ajuste a ficha técnica se o seu ${esc(vName(v))} tiver motorização, ano ou especificações diferentes do padrão.</p>
@@ -3124,28 +3125,28 @@ function openSpecsSheet(v) {
       <label class="field"><span>Capacidade (com filtro)</span><span class="input-affix suffix"><input class="input num" id="sp-ol" inputmode="decimal" value="${nf(s.oil.liters)}"><i>L</i></span></label>
       <label class="field"><span>Viscosidade</span><input class="input num" id="sp-ov" maxlength="20" value="${esc(s.oil.viscosity || '')}" placeholder="Ex.: 5W-30"></label>
       <label class="field"><span>Tipo</span><input class="input" id="sp-ot" maxlength="30" value="${esc(s.oil.type || '')}" placeholder="100% Sintético"></label>
-      <label class="field"><span>Norma técnica</span><input class="input" id="sp-on" maxlength="40" value="${esc(s.oil.norm || '')}" placeholder="Ex.: VW 508 88"></label>
-      <label class="field"><span>Intervalo (km)</span><span class="input-affix suffix"><input class="input num" id="sp-okm" inputmode="numeric" value="${s.oil.intervalKm ? kmFmt(s.oil.intervalKm) : '10.000'}"><i>km</i></span></label>
-      <label class="field"><span>Intervalo (meses)</span><span class="input-affix suffix"><input class="input num" id="sp-omo" inputmode="numeric" value="${s.oil.intervalMonths || 12}"><i>meses</i></span></label>
+      <label class="field"><span>Norma técnica</span><input class="input" id="sp-on" maxlength="40" value="${esc(s.oil.norm || '')}" placeholder="${moto ? 'Ex.: JASO MA2' : 'Ex.: VW 508 88'}"></label>
+      <label class="field"><span>Intervalo (km)</span><span class="input-affix suffix"><input class="input num" id="sp-okm" inputmode="numeric" value="${s.oil.intervalKm ? kmFmt(s.oil.intervalKm) : (moto ? '4.000' : '10.000')}"><i>km</i></span></label>
+      <label class="field"><span>Intervalo (meses)</span><span class="input-affix suffix"><input class="input num" id="sp-omo" inputmode="numeric" value="${s.oil.intervalMonths || (moto ? 6 : 12)}"><i>meses</i></span></label>
       `}
       <p class="label full" style="margin-top:4px">Pneus e calibragem (PSI)</p>
-      <label class="field full"><span>Medida do pneu</span><input class="input num" id="sp-ts" maxlength="30" value="${esc((s.tires && s.tires.size) || '')}" placeholder="Ex.: 185/65 R15"></label>
-      <label class="field"><span>Dianteiro (normal)</span><span class="input-affix suffix"><input class="input num" id="sp-pf" inputmode="numeric" value="${(s.tires && s.tires.psiFront) || 32}"><i>PSI</i></span></label>
-      <label class="field"><span>Traseiro (normal)</span><span class="input-affix suffix"><input class="input num" id="sp-pr" inputmode="numeric" value="${(s.tires && s.tires.psiRear) || 32}"><i>PSI</i></span></label>
-      <label class="field"><span>Dianteiro (carregado)</span><span class="input-affix suffix"><input class="input num" id="sp-plf" inputmode="numeric" value="${(s.tires && s.tires.psiLoadedFront) || 35}"><i>PSI</i></span></label>
-      <label class="field"><span>Traseiro (carregado)</span><span class="input-affix suffix"><input class="input num" id="sp-plr" inputmode="numeric" value="${(s.tires && s.tires.psiLoadedRear) || 36}"><i>PSI</i></span></label>
+      <label class="field full"><span>Medida dos pneus</span><input class="input num" id="sp-ts" maxlength="40" value="${esc((s.tires && s.tires.size) || '')}" placeholder="${moto ? 'Ex.: 80/100-18 · 90/90-18' : 'Ex.: 185/65 R15'}"></label>
+      <label class="field"><span>Dianteiro (${moto ? 'solo' : 'normal'})</span><span class="input-affix suffix"><input class="input num" id="sp-pf" inputmode="numeric" value="${(s.tires && s.tires.psiFront) || 32}"><i>PSI</i></span></label>
+      <label class="field"><span>Traseiro (${moto ? 'solo' : 'normal'})</span><span class="input-affix suffix"><input class="input num" id="sp-pr" inputmode="numeric" value="${(s.tires && s.tires.psiRear) || 32}"><i>PSI</i></span></label>
+      <label class="field"><span>Dianteiro (${moto ? 'garupa' : 'carregado'})</span><span class="input-affix suffix"><input class="input num" id="sp-plf" inputmode="numeric" value="${(s.tires && s.tires.psiLoadedFront) || 35}"><i>PSI</i></span></label>
+      <label class="field"><span>Traseiro (${moto ? 'garupa' : 'carregado'})</span><span class="input-affix suffix"><input class="input num" id="sp-plr" inputmode="numeric" value="${(s.tires && s.tires.psiLoadedRear) || 36}"><i>PSI</i></span></label>
       <p class="label full" style="margin-top:4px">Códigos de filtros</p>
       ${ev ? '' : `<label class="field full"><span>Filtro de óleo</span><input class="input num" id="sp-fo" maxlength="60" value="${esc((s.filters && s.filters.oil) || '')}"></label>
       <label class="field full"><span>Filtro de ar do motor</span><input class="input num" id="sp-fa" maxlength="60" value="${esc((s.filters && s.filters.air) || '')}"></label>`}
-      <label class="field full"><span>Filtro de cabine</span><input class="input num" id="sp-fc" maxlength="60" value="${esc((s.filters && s.filters.cabin) || '')}"></label>
+      ${moto ? '' : `<label class="field full"><span>Filtro de cabine</span><input class="input num" id="sp-fc" maxlength="60" value="${esc((s.filters && s.filters.cabin) || '')}"></label>`}
       ${ev ? '' : `<label class="field full"><span>Filtro de combustível</span><input class="input num" id="sp-ff" maxlength="60" value="${esc((s.filters && s.filters.fuel) || '')}"></label>`}
       <p class="label full" style="margin-top:4px">Fluidos e itens periódicos</p>
       <label class="field"><span>Fluido de freio</span><input class="input" id="sp-fb" maxlength="30" value="${esc((s.fluids && s.fluids.brake) || 'DOT 4')}"></label>
       <label class="field"><span>Troca fluido freio</span><span class="input-affix suffix"><input class="input num" id="sp-bfm" inputmode="numeric" value="${(s.intervals && s.intervals.brakeFluidMonths) || 24}"><i>meses</i></span></label>
       <label class="field full"><span>Arrefecimento</span><input class="input" id="sp-fco" maxlength="70" value="${esc((s.fluids && s.fluids.coolant) || '')}"></label>
       ${ev ? '' : `<label class="field"><span>Velas de ignição</span><span class="input-affix suffix"><input class="input num" id="sp-spk" inputmode="numeric" value="${s.intervals && s.intervals.sparkPlugsKm ? kmFmt(s.intervals.sparkPlugsKm) : ''}" placeholder="opcional"><i>km</i></span></label>`}
-      <label class="field${ev ? ' full' : ''}"><span>Comando</span><input class="input" id="sp-bt" maxlength="40" value="${esc((s.intervals && s.intervals.beltType) || '')}"></label>
-      ${ev ? '' : `<label class="field full"><span>Troca da correia (0 se corrente)</span><span class="input-affix suffix"><input class="input num" id="sp-bkm" inputmode="numeric" value="${s.intervals && s.intervals.beltKm ? kmFmt(s.intervals.beltKm) : '0'}"><i>km</i></span></label>`}
+      <label class="field${ev ? ' full' : ''}"><span>${moto ? 'Comando / Relação' : 'Comando'}</span><input class="input" id="sp-bt" maxlength="50" value="${esc((s.intervals && s.intervals.beltType) || '')}"></label>
+      ${ev ? '' : `<label class="field full"><span>Troca prevista (0 se corrente/cardã)</span><span class="input-affix suffix"><input class="input num" id="sp-bkm" inputmode="numeric" value="${s.intervals && s.intervals.beltKm ? kmFmt(s.intervals.beltKm) : '0'}"><i>km</i></span></label>`}
       <label class="field full"><span>Observação / uso severo</span><textarea class="input" id="sp-nt" rows="2" maxlength="220">${esc(s.notes || '')}</textarea></label>
     </div>`;
   const foot = `${v.specsCustomized ? `<button class="btn btn-ghost" data-sp="reset" style="margin-right:auto">${icon('rotate')}Restaurar padrão</button>` : ''}<button class="btn btn-ghost" data-close>Cancelar</button><button class="btn btn-primary" data-sp="save">${icon('check')}Salvar ficha</button>`;
@@ -3168,17 +3169,17 @@ function openSpecsSheet(v) {
         const okm = nk('sp-okm'); if (okm > 0) s.oil.intervalKm = Math.round(okm);
         const omo = parseInt(gv('sp-omo')); if (omo > 0) s.oil.intervalMonths = omo;
       }
-      s.tires = {
+      s.tires = Object.assign({}, s.tires || {}, {
         size: gv('sp-ts') || (s.tires && s.tires.size) || '',
         psiFront: parseInt(gv('sp-pf')) || 32,
         psiRear: parseInt(gv('sp-pr')) || 32,
         psiLoadedFront: parseInt(gv('sp-plf')) || 35,
         psiLoadedRear: parseInt(gv('sp-plr')) || 36,
-      };
+      });
       s.filters = {
         oil: ev ? null : gv('sp-fo'),
         air: ev ? null : gv('sp-fa'),
-        cabin: gv('sp-fc'),
+        cabin: moto ? null : gv('sp-fc'),
         fuel: ev ? null : gv('sp-ff'),
       };
       s.fluids = { brake: gv('sp-fb') || 'DOT 4', coolant: gv('sp-fco') };
@@ -3214,27 +3215,27 @@ function btTabHTML(v) {
       </div></details>`;
   })() : '';
   return `<div class="bt-box">
-      <div class="row"><span class="bt-ic">${icon('bt')}</span><div style="min-width:0;flex:1"><b>${v.bt ? esc(v.bt.name) : 'Nenhum rádio cadastrado'}</b><p class="muted" style="font-size:13px">${v.bt ? `${kindTxt} · desde ${fmtDate(v.bt.at.slice(0, 10))}${v.bt.sim ? ' · simulação' : ''}` : 'Sem rádio cadastrado, este carro fica no modo manual: você toca em Iniciar viagem.'}</p></div>${v.bt ? `<span class="pill ${cfg.start ? 'good' : 'neutral'}">${cfg.start ? 'Automático' : 'Manual'}</span>` : `<span class="pill neutral">Manual</span>`}</div>
+      <div class="row"><span class="bt-ic">${icon('bt')}</span><div style="min-width:0;flex:1"><b>${v.bt ? esc(v.bt.name) : 'Nenhum rádio cadastrado'}</b><p class="muted" style="font-size:13px">${v.bt ? `${kindTxt} · desde ${fmtDate(v.bt.at.slice(0, 10))}${v.bt.sim ? ' · simulação' : ''}` : 'Sem rádio cadastrado, este veículo fica no modo manual: você toca em Iniciar viagem.'}</p></div>${v.bt ? `<span class="pill ${cfg.start ? 'good' : 'neutral'}">${cfg.start ? 'Automático' : 'Manual'}</span>` : `<span class="pill neutral">Manual</span>`}</div>
       <div class="row wrap">
-        <button class="btn btn-primary" data-act="bt-register" data-id="${v.id}">${icon('bt')}${v.bt ? 'Trocar rádio' : 'Cadastrar rádio do carro'}</button>
+        <button class="btn btn-primary" data-act="bt-register" data-id="${v.id}">${icon('bt')}${v.bt ? 'Trocar rádio' : 'Cadastrar rádio do veículo'}</button>
         ${v.bt ? `<button class="btn btn-ghost btn-danger" data-act="bt-remove" data-id="${v.id}">Remover</button>` : ''}
       </div>
     </div>
     ${v.bt ? `<div class="set-list">
       ${sw('start', cfg.start, 'Iniciar a viagem ao conectar', `Ao conectar no ${esc(v.bt.name)}, o Ride escolhe o ${esc(vName(v))} e começa a medir.`)}
-      ${sw('stop', cfg.stop, 'Encerrar ao desconectar', 'Quando você desliga o carro, a viagem é salva sozinha.')}
+      ${sw('stop', cfg.stop, 'Encerrar ao desconectar', 'Quando você desliga o veículo, a viagem é salva sozinha.')}
       <div class="field" ${cfg.stop ? '' : 'hidden'} id="wait-f"><span class="label">Esperar antes de encerrar</span><div class="seg" role="group" aria-label="Espera antes de encerrar">${WAITS.map(([m, n]) => `<button data-act="auto-wait" data-id="${v.id}" data-v="${m}" aria-pressed="${cfg.wait === m}">${n}</button>`).join('')}</div><small class="muted">Evita encerrar numa parada rápida, como no posto.</small></div>
     </div>` : ''}
     ${env}
     ${links}
-    <div class="field"><span class="label">Como funciona</span><ol class="steps"><li>Conecte o celular ao rádio do carro pelo Bluetooth, como você já faz para ouvir música.</li><li>Toque em <b>Cadastrar rádio do carro</b> e escolha o rádio na lista.</li><li>Pronto: sempre que o celular conectar, o Ride troca para este carro e começa a viagem. Ao desligar o carro, ela é salva.</li></ol></div>`;
+    <div class="field"><span class="label">Como funciona</span><ol class="steps"><li>Conecte o celular ao rádio do veículo pelo Bluetooth, como você já faz para ouvir música.</li><li>Toque em <b>Cadastrar rádio do veículo</b> e escolha o rádio na lista.</li><li>Pronto: sempre que o celular conectar, o Ride troca para este veículo e começa a viagem. Ao desligar o veículo, ela é salva.</li></ol></div>`;
 }
 /* Register the car radio: system list (app), BLE (browser), simulation (preview) or typing the name. */
 async function openRegisterRadio(v) {
   const P = RN(), ble = BT.kind() === 'web' && policyAllows('bluetooth');
-  const devLi = (d, i) => `<button class="li" data-di="${i}"><span class="ic" style="--cc:${d.isCar === false ? 'var(--fg-3)' : 'var(--info)'}">${icon('bt')}</span><span class="meta"><b>${esc(d.name)}</b><small>${d.connected ? 'Conectado agora · ' : ''}${d.isCar ? 'Áudio do carro' : d.isCar === false ? 'Outro dispositivo' : d.kind === 'obd' ? 'Adaptador OBD-II' : 'Dispositivo Bluetooth'}${d.sim ? ' · simulação' : ''}</small></span>${icon('chevR', 'faint')}</button>`;
+  const devLi = (d, i) => `<button class="li" data-di="${i}"><span class="ic" style="--cc:${d.isCar === false ? 'var(--fg-3)' : 'var(--info)'}">${icon('bt')}</span><span class="meta"><b>${esc(d.name)}</b><small>${d.connected ? 'Conectado agora · ' : ''}${d.isCar ? 'Áudio do veículo' : d.isCar === false ? 'Outro dispositivo' : d.kind === 'obd' ? 'Adaptador OBD-II' : 'Dispositivo Bluetooth'}${d.sim ? ' · simulação' : ''}</small></span>${icon('chevR', 'faint')}</button>`;
   let list = [];
-  openSheet({ title: 'Cadastrar rádio do carro', body: `
+  openSheet({ title: 'Cadastrar rádio do veículo', body: `
       <p class="muted">Deixe o celular conectado ao rádio do ${esc(vName(v))} e escolha ele abaixo.</p>
       <div class="list" id="rr-list"><div class="empty"><span class="led on"></span><p>Procurando…</p></div></div>
       ${ble ? `<button class="btn btn-block" id="rr-ble">${icon('search')}Procurar adaptador OBD-II (Bluetooth LE)</button>` : ''}
@@ -3305,7 +3306,7 @@ function saveVehData(v) {
   v.year = parseInt($('#v-year').value) || v.year; v.plate = $('#v-plate').value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 7);
   v.fuel = $('#v-fuel').value; v.tank = parseNum($('#v-tank').value) || v.tank;
   const o = parseNum($('#v-odo').value); if (o >= 0) v.odometer = o;
-  App.save(); toast('Dados do carro salvos'); rerender();
+  App.save(); toast('Dados do veículo salvos'); rerender();
 }
 function openAddVehicle(isFirst = false) {
   const st = { kind: 'car', step: 'brand', brand: '', model: '', year: null, lib: null, body: 'all', q: '', photo: null };
@@ -3562,25 +3563,6 @@ function openAddVehicle(isFirst = false) {
 }
 
 /* ---------- VIAGENS ---------- */
-function gaugeSVG(speed) {
-  const cx = 120, cy = 118, r = 92; let ticks = '';
-  for (let s = 0; s <= 180; s += 10) {
-    const a = (135 + s / 180 * 270) * Math.PI / 180, major = s % 20 === 0;
-    const r1 = r - 2, r2 = major ? r - 14 : r - 8;
-    ticks += `<line x1="${(cx + Math.cos(a) * r1).toFixed(1)}" y1="${(cy + Math.sin(a) * r1).toFixed(1)}" x2="${(cx + Math.cos(a) * r2).toFixed(1)}" y2="${(cy + Math.sin(a) * r2).toFixed(1)}" stroke="${s >= 120 ? 'var(--accent)' : 'var(--fg-3)'}" stroke-width="${major ? 2.2 : 1.2}" stroke-linecap="round"/>`;
-    if (major) ticks += `<text x="${(cx + Math.cos(a) * (r - 28)).toFixed(1)}" y="${(cy + Math.sin(a) * (r - 28) + 4).toFixed(1)}" text-anchor="middle" font-size="10.5" fill="var(--fg-3)" font-family="var(--f-data)">${s}</text>`;
-  }
-  const ang = 135 + clamp(speed, 0, 180) / 180 * 270;
-  return `<svg viewBox="0 0 240 210" role="img" aria-label="Velocímetro">
-    <path d="M${cx + Math.cos(135 * Math.PI / 180) * r} ${cy + Math.sin(135 * Math.PI / 180) * r}A${r} ${r} 0 1 1 ${cx + Math.cos(45 * Math.PI / 180) * r} ${cy + Math.sin(45 * Math.PI / 180) * r}" fill="none" stroke="var(--line)" stroke-width="3"/>
-    <path id="g-arc" d="M${cx + Math.cos(135 * Math.PI / 180) * r} ${cy + Math.sin(135 * Math.PI / 180) * r}A${r} ${r} 0 1 1 ${cx + Math.cos(45 * Math.PI / 180) * r} ${cy + Math.sin(45 * Math.PI / 180) * r}" pathLength="100" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(clamp(speed, 0, 180) / 180 * 100).toFixed(1)} 100" style="transition:stroke-dasharray .7s cubic-bezier(.3,.7,.2,1);filter:drop-shadow(0 0 6px var(--accent-soft))"/>
-    ${ticks}
-    <g id="g-needle" style="transform-origin:${cx}px ${cy}px;transform:rotate(${ang - 270}deg);transition:transform .7s cubic-bezier(.3,.7,.2,1)"><path d="M${cx - 3.5} ${cy}L${cx} ${cy - r + 16}L${cx + 3.5} ${cy}Z" fill="var(--accent)"/></g>
-    <circle cx="${cx}" cy="${cy}" r="8" fill="var(--accent)"/><circle cx="${cx}" cy="${cy}" r="3" fill="var(--surface)"/>
-    <text x="${cx}" y="${cy + 50}" text-anchor="middle" font-size="34" font-weight="600" fill="var(--fg)" font-family="var(--f-data)" id="g-speed">${Math.round(speed)}</text>
-    <text x="${cx}" y="${cy + 68}" text-anchor="middle" font-size="11" letter-spacing="2" fill="var(--fg-3)" font-family="var(--f-data)">KM/H</text>
-  </svg>`;
-}
 function gpsStatus() {
   const T = Tracker;
   if (T.state !== 'idle' && T.sim) return ['on', 'Simulação: percurso fictício em São Paulo'];
@@ -3599,7 +3581,7 @@ function gpsStatus() {
 function gpsUsable() { return !!Geo.kind() && !Geo.blocked() && Tracker.err !== 'denied'; }
 function tripActionsHTML() {
   const T = Tracker;
-  const cm = `<button class="btn btn-ghost" data-act="car-mode" aria-label="Modo carro">${icon('screen')}<span class="d-inline">Modo carro</span></button>`;
+  const cm = `<button class="btn btn-ghost" data-act="car-mode" aria-label="Modo veículo">${icon('screen')}<span class="d-inline">Modo veículo</span></button>`;
   if (T.state === 'tracking') return `<button class="btn" data-act="trip-pause">${icon('pause')}Pausar</button><button class="btn btn-primary" data-act="trip-stop">${icon('stop')}Encerrar viagem</button>${cm}`;
   if (T.state === 'paused') return `<button class="btn" data-act="trip-resume">${icon('play')}Continuar</button><button class="btn btn-primary" data-act="trip-stop">${icon('stop')}Encerrar viagem</button>${cm}`;
   return `${gpsUsable() ? `<button class="btn btn-primary" data-act="trip-start">${icon('play')}Iniciar viagem</button>` : ''}<button class="btn ${gpsUsable() ? 'btn-ghost' : 'btn-primary'}" data-act="trip-sim">${icon('route')}Simular viagem</button><button class="btn btn-nav" data-act="maps">${icon('nav')}Ir com o Google Maps</button>${cm}`;
@@ -3616,11 +3598,22 @@ function pageViagens() {
   const st = gpsStatus();
   const trips = d.trips.filter(x => x.vehicleId === v.id);
   const mk = monthKey(todayISO()); const monthTrips = trips.filter(x => monthKey(x.start.slice(0, 10)) === mk);
-  const chips = T.state === 'idle' && d.vehicles.length > 1 ? `<div class="veh-chips" role="group" aria-label="Carro da viagem"><span class="label">Carro</span>${d.vehicles.map(x => `<button class="chip" data-act="select-vehicle" data-id="${x.id}" aria-pressed="${x.id === v.id}">${esc(vName(x))}</button>`).join('')}</div>` : '';
+  const chips = T.state === 'idle' && d.vehicles.length > 1 ? `<div class="veh-chips" role="group" aria-label="Veículo da viagem"><span class="label">Veículo</span>${d.vehicles.map(x => `<button class="chip" data-act="select-vehicle" data-id="${x.id}" aria-pressed="${x.id === v.id}">${esc(vName(x))}</button>`).join('')}</div>` : '';
   return `
+  ${pendingCardHTML()}${autoLiveHTML()}
   <div class="card link-card${CarLink.stopAt && t && t.vehicleId === v.id ? ' is-warn' : ''}" id="link-card">${linkCardHTML(v)}</div>
   <div class="card trip-live">
-    <div class="trip-gauge">${gaugeSVG(T.speed)}<div class="status-line" id="gps-status"><span class="led ${st[0]}"></span><span>${esc(st[1])}</span></div></div>
+    <div class="trip-map">
+      <div class="route-wrap" id="route-wrap" data-empty="">
+        <canvas class="route-tiles" aria-hidden="true"></canvas>
+        <canvas class="route" id="route" role="img" aria-label="Mapa do percurso"></canvas>
+        <div class="map-ctl"><button class="icon-btn" data-act="map-in" aria-label="Aproximar o mapa">+</button><button class="icon-btn" data-act="map-out" aria-label="Afastar o mapa">−</button><button class="icon-btn" data-act="map-fit" aria-label="Mostrar o percurso inteiro" title="Mostrar o percurso inteiro">${icon('target')}</button></div>
+        <span class="label map-tag" id="route-label">${t ? 'Viagem atual' : trips[0] ? 'Última viagem' : ''}</span>
+        <a class="map-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
+        <p class="map-note" hidden></p>
+      </div>
+      <div class="map-bar"><div class="status-line" id="gps-status"><span class="led ${st[0]}"></span><span>${esc(st[1])}</span></div><button class="btn btn-sm" data-act="route-gmaps">${icon('nav')}Abrir no Google Maps</button></div>
+    </div>
     <div class="trip-stats">
       <div><p class="label">Distância desta viagem</p><div class="big-dist" id="t-dist">${num(t ? t.distance : 0, t && t.distance < 10 ? 2 : 1)}<small>km</small></div><div id="t-dest" class="t-dest">${tripDestHTML(t)}</div></div>
       <div class="stat-row">
@@ -3635,15 +3628,7 @@ function pageViagens() {
   </div>
   ${gpsNote()}
   <section class="grid-dash">
-    <div class="card span-7"><div class="card-h"><h3><span class="card-ic">${icon('pin')}</span>Percurso</h3><span class="label" id="route-label">${t ? 'Viagem atual' : trips[0] ? 'Última viagem' : ''}</span></div><div class="route-wrap" id="route-wrap" data-empty="">
-      <canvas class="route-tiles" aria-hidden="true"></canvas>
-      <canvas class="route" id="route" role="img" aria-label="Mapa do percurso"></canvas>
-      <div class="map-ctl"><button class="icon-btn" data-act="map-in" aria-label="Aproximar o mapa">+</button><button class="icon-btn" data-act="map-out" aria-label="Afastar o mapa">−</button><button class="icon-btn" data-act="map-fit" aria-label="Mostrar o percurso inteiro" title="Mostrar o percurso inteiro">${icon('target')}</button></div>
-      <a class="map-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
-      <p class="map-note" hidden></p>
-    </div>
-    <div class="route-foot"><button class="btn btn-sm" data-act="route-gmaps">${icon('nav')}Abrir no Google Maps</button></div></div>
-    <div class="card span-5">
+    <div class="card span-12">
       <div class="card-h"><h3><span class="card-ic">${icon('gauge')}</span>Odômetro</h3><button class="btn btn-ghost btn-sm" data-act="odo-fix">${icon('edit')}Corrigir</button></div>
       <div class="odo-wrap">${odoHTML(v.odometer, 'trip-odo')}<span class="unit">KM · ${esc(vName(v).toUpperCase())}</span></div>
       <div class="sum-strip" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:16px">
@@ -3669,9 +3654,6 @@ function updateTripUI() {
   if (App.route === 'painel') { updateOdo($('#hero-odo'), v && v.odometer); const ht = $('#hero-trip'); if (ht && Tracker.trip) ht.textContent = `${num(Tracker.trip.distance, 1)} km`; }
   if (App.route !== 'viagens') return;
   const T = Tracker, t = T.trip;
-  const n = $('#g-needle'); if (n) n.style.transform = `rotate(${135 + clamp(T.speed, 0, 180) / 180 * 270 - 270}deg)`;
-  const sp = $('#g-speed'); if (sp) sp.textContent = Math.round(T.speed);
-  const ga = $('#g-arc'); if (ga) ga.setAttribute('stroke-dasharray', `${(clamp(T.speed, 0, 180) / 180 * 100).toFixed(1)} 100`);
   const st = gpsStatus(); const gs = $('#gps-status'); if (gs) gs.innerHTML = `<span class="led ${st[0]}"></span><span>${esc(st[1])}</span>`;
   const set = (id, txt) => { const el = $('#' + id); if (el) el.innerHTML = txt; };
   if (t) {
@@ -3681,6 +3663,97 @@ function updateTripUI() {
   const acts = $('#t-actions'); if (acts && acts.dataset.state !== T.state + gpsUsable()) { acts.innerHTML = tripActionsHTML(); acts.dataset.state = T.state + gpsUsable(); }
   updateOdo($('#trip-odo'), v && v.odometer);
   if (t) { _routeTrip = null; drawRoute(); const rl = $('#route-label'); if (rl) rl.textContent = 'Viagem atual'; }
+}
+
+
+/* ===== Viagem automática: o Ride percebe o movimento, grava e pergunta antes de somar ao odômetro ===== */
+const AUTO_HINTS = { 'unknown-radio': 'Seu celular estava ligado a um rádio Bluetooth que não é de nenhum dos seus veículos. Pode ter sido carona.' };
+const Auto = {
+  cfg() { const s = (App.data && App.data.settings) || {}; return { on: !!s.autoDetect, thr: s.autoThr || 30, dur: s.autoDur || 15, days: s.pendingDays || 7 }; },
+  list() { return (App.data && App.data.pendingTrips) || []; },
+  count() { return this.list().length; },
+  /** Drops the trips nobody answered within the chosen number of days. */
+  purge() {
+    const d = App.data; if (!d || !Array.isArray(d.pendingTrips) || !d.pendingTrips.length) return 0;
+    const now = Date.now(), keep = d.pendingTrips.filter(t => !t.pendingUntil || Date.parse(t.pendingUntil) > now), n = d.pendingTrips.length - keep.length;
+    if (n) { d.pendingTrips = keep; App.save(); }
+    return n;
+  },
+  guess(t) { const d = App.data; return d.vehicles.find(v => t && v.id === t.vehicleId) || d.vehicles.find(v => v.id === d.activeVehicleId) || d.vehicles[0] || null; },
+  daysLeft(t) { return Math.max(0, Math.ceil((Date.parse(t.pendingUntil || 0) - Date.now()) / 864e5)); },
+  add(t) {
+    const d = App.data; if (!d || d.pendingTrips.some(x => x.id === t.id)) return;
+    t.pending = true; t.confirmed = false; t.added = false;
+    t.pendingUntil = new Date(Date.now() + this.cfg().days * 864e5).toISOString();
+    d.pendingTrips.unshift(t); d.pendingTrips.sort((a, b) => b.start.localeCompare(a.start));
+    App.save(); refreshChrome();
+  },
+  /** "Foi com este veículo": the trip goes to the history; count=true also adds the km to that vehicle's odometer. */
+  confirm(id, vehicleId, count = true) {
+    const d = App.data, i = d.pendingTrips.findIndex(x => x.id === id); if (i < 0) return null;
+    const v = d.vehicles.find(x => x.id === vehicleId); if (!v) return null;
+    const t = d.pendingTrips.splice(i, 1)[0]; NativeBridge.answerNative(id, v.id);
+    Object.assign(t, { vehicleId: v.id, pending: false, confirmed: true, added: !!count, odoStart: v.odometer || 0 }); delete t.pendingUntil;
+    if (count) v.odometer = (v.odometer || 0) + t.distance;
+    d.trips.unshift(t); d.trips.sort((a, b) => b.start.localeCompare(a.start));
+    App.save(); refreshChrome(); addAddresses(t);
+    return t;
+  },
+  discard(id) { const d = App.data; if (d.pendingTrips.some(x => x.id === id)) NativeBridge.answerNative(id, 'no'); d.pendingTrips = d.pendingTrips.filter(x => x.id !== id); App.save(); refreshChrome(); },
+  /** Answer for the trip being recorded right now. */
+  answerLive(ans, fromNative) {
+    const T = Tracker, t = T.trip; if (!t || !t.auto || t.confirmed) return;
+    if (!fromNative) NativeBridge.answerNative(t.id, ans);
+    if (ans === 'no') { T.discard(); toast('Viagem descartada. O odômetro não mudou.', 'info'); rerender(); return; }
+    const v = App.data.vehicles.find(x => x.id === ans); if (!v) return;
+    t.vehicleId = v.id; t.confirmed = true; t.pending = false; t.added = true; t.odoStart = v.odometer || 0;
+    v.odometer = (v.odometer || 0) + t.distance; // what was driven so far; the rest is added as it comes
+    App.data.activeVehicleId = v.id; T.persist(true); NativeBridge.syncSoon();
+    toast(`Viagem com ${vName(v)}. A distância vai para o odômetro.`, 'check'); rerender();
+  },
+  /** Sheet to answer one waiting trip. */
+  openSheet(id) {
+    const d = App.data, t = d.pendingTrips.find(x => x.id === id); if (!t) return;
+    const g = this.guess(t), s = new Date(t.start), e = t.end ? new Date(t.end) : null, hm = x => `${pad2(x.getHours())}:${pad2(x.getMinutes())}`;
+    openSheet({ title: 'Você fez esta viagem?', body: `
+      <div class="auto-sum"><b class="num">${num(t.distance, 1)} km</b><span class="muted">${fmtDur(t.duration)} · máx. ${Math.round(t.maxSpeed || 0)} km/h</span></div>
+      <p class="muted">${esc(fmtDay(isoDate(s)))}, ${hm(s)}${e ? ' às ' + hm(e) : ''}${t.startAddr || t.endAddr ? ` · ${esc(t.startAddr || '?')} → ${esc(t.endAddr || '?')}` : ''}</p>
+      ${t.hint && AUTO_HINTS[t.hint] ? `<div class="note">${icon('info')}<span>${esc(AUTO_HINTS[t.hint])}</span></div>` : ''}
+      ${t.recoveredKm > 0.05 ? `<p class="faint" style="font-size:12.5px">Inclui cerca de ${num(t.recoveredKm, 1)} km do começo, antes de o Ride perceber o movimento.</p>` : ''}
+      <div class="auto-veh">${d.vehicles.map(v => `<button class="btn ${g && v.id === g.id ? 'btn-primary' : ''}" data-v="${v.id}">${icon(v.id === (g && g.id) ? 'check' : 'car')}Foi com ${esc(vName(v))}</button>`).join('')}</div>
+      <label class="check" style="margin-top:4px"><span class="switch"><input type="checkbox" id="au-count" checked><span></span></span>Somar os km ao odômetro</label>
+      <p class="faint" style="font-size:12px">Fica nesta lista por mais ${this.daysLeft(t)} ${this.daysLeft(t) === 1 ? 'dia' : 'dias'}. Depois some sozinha.</p>`,
+      foot: `<button class="btn btn-ghost" data-close>Decidir depois</button><button class="btn btn-danger" data-no>${icon('trash')}Não fui eu</button>`,
+      onMount: (sh, close) => {
+        $$('[data-v]', sh).forEach(b => b.addEventListener('click', () => { const r = Auto.confirm(t.id, b.dataset.v, $('#au-count', sh).checked); close(); if (r) toast(r.added ? `+${num(r.distance, 1)} km no odômetro` : 'Viagem guardada no histórico', 'check'); rerender(); }));
+        $('[data-no]', sh).addEventListener('click', () => { Auto.discard(t.id); close(); toast('Viagem descartada. O odômetro não mudou.', 'info'); rerender(); });
+      } });
+  },
+  /** Demo for browsers and for testing: makes a trip as if the phone had detected it. */
+  simulate(opts = {}) {
+    const d = App.data, g = this.guess(); if (!g) { toast('Adicione um veículo primeiro', 'alert'); return; }
+    let lat = -23.5614, lng = -46.6559, hd = 2.2 + Math.random() * 0.8; const path = [[lat, lng]];
+    for (let i = 0; i < 34; i++) { hd += (Math.random() - 0.5) * 0.4; lat += Math.cos(hd) * 0.0022; lng += Math.sin(hd) * 0.0022 / Math.cos(lat * Math.PI / 180); path.push([+lat.toFixed(5), +lng.toFixed(5)]); }
+    let km = 0; for (let i = 1; i < path.length; i++) km += haversine({ lat: path[i - 1][0], lng: path[i - 1][1] }, { lat: path[i][0], lng: path[i][1] }) / 1000;
+    const dur = 1560, end = new Date(Date.now() - 4 * 60000), start = new Date(end.getTime() - dur * 1000);
+    this.add({ id: uid(), vehicleId: g.id, start: start.toISOString(), end: end.toISOString(), distance: km, duration: dur, maxSpeed: 74, avgSpeed: km / (dur / 3600), path, source: 'sim', trigger: 'auto', auto: true, recoveredKm: 1.3, hint: opts.hint === false ? '' : 'unknown-radio', odoStart: g.odometer || 0 });
+    toast('Viagem simulada criada para você confirmar', 'route'); rerender();
+  },
+};
+function pendingCardHTML() {
+  const L = Auto.list(); if (!L.length) return '';
+  return `<div class="card pend-card" id="pend-card">
+    <div class="card-h"><h3><span class="card-ic">${icon('alert')}</span>Viagens para confirmar</h3><span class="pill warn">${L.length}</span></div>
+    <p class="muted" style="margin:-4px 0 10px;font-size:13px">O Ride percebeu que você estava em movimento. Só entram no odômetro depois que você responder.</p>
+    <div class="list">${L.map(t => { const s = new Date(t.start), dl = Auto.daysLeft(t); return `<button class="li" data-act="auto-open" data-id="${t.id}"><span class="ic" style="--cc:var(--warn)">${icon('route')}</span><span class="meta"><b>${num(t.distance, 1)} km · ${fmtDur(t.duration)}</b><small>${esc(fmtDay(isoDate(s)))}, ${pad2(s.getHours())}:${pad2(s.getMinutes())} · some em ${dl} ${dl === 1 ? 'dia' : 'dias'}${t.hint ? ' · possível carona' : ''}${t.source === 'sim' ? ' · simulada' : ''}</small></span><span class="pill accent">Responder</span></button>`; }).join('')}</div>
+  </div>`;
+}
+function autoLiveHTML() {
+  const T = Tracker, t = T.trip; if (T.state === 'idle' || !t || !t.auto || t.confirmed) return '';
+  const g = Auto.guess(t);
+  return `<div class="card pend-card"><div class="card-h"><h3><span class="card-ic">${icon('route')}</span>Movimento detectado</h3></div>
+    <p class="muted" style="margin:-4px 0 10px;font-size:13px">O Ride está gravando esta viagem. Foi com um dos seus veículos?${t.hint && AUTO_HINTS[t.hint] ? ' ' + esc(AUTO_HINTS[t.hint]) : ''}</p>
+    <div class="auto-veh">${App.data.vehicles.map(v => `<button class="btn ${g && v.id === g.id ? 'btn-primary' : ''}" data-act="auto-live" data-v="${v.id}">Foi com ${esc(vName(v))}</button>`).join('')}<button class="btn btn-danger" data-act="auto-live" data-v="no">Não fui eu</button></div></div>`;
 }
 
 /* ---------- LEMBRETES ---------- */
@@ -3701,10 +3774,12 @@ function pageLembretes() {
 }
 function openReminderSheet(rem) {
   const v = App.veh(); const odo = Math.round((v && v.odometer) || 0);
-  const s = getVehicleSpecs(v), defKm = (s && s.oil && s.oil.intervalKm) || 10000;
+  const s = getVehicleSpecs(v), defKm = (s && s.oil && s.oil.intervalKm) || (isMoto(v) ? 4000 : 10000);
   const r = rem ? Object.assign({}, rem) : { id: null, vehicleId: v.id, title: '', icon: 'wrench', dueKm: odo + defKm, intervalKm: defKm, dueDate: '', intervalMonths: 0 };
   const initHint = specHintForText(r.title, v);
-  const quickKms = [[5000, '5.000 km (Uso severo)'], [7500, '7.500 km'], [10000, '10.000 km (Uso normal)']];
+  const quickKms = isMoto(v)
+    ? [[3000, '3.000 km'], [5000, '5.000 km'], [10000, '10.000 km']]
+    : [[5000, '5.000 km (Uso severo)'], [7500, '7.500 km'], [10000, '10.000 km (Uso normal)']];
   const body = `<label class="field"><span>O que fazer</span><input class="input" id="r-title" maxlength="50" value="${esc(r.title)}" placeholder="Ex.: Troca de óleo e filtro" list="r-sugg"><datalist id="r-sugg">${MAINT_TYPES.concat(['Renovar seguro', 'Licenciamento anual', 'Pagar IPVA', 'Calibrar pneus']).map(t => `<option value="${t}">`).join('')}</datalist></label>
     <div class="rem-spec" id="r-spec" ${initHint ? '' : 'hidden'}>${icon('doc')}<span>${initHint}</span></div>
     <p class="label">Por quilometragem</p>
@@ -3759,34 +3834,43 @@ function pageAjustes() {
     </div>
     <div class="card">
       <div class="card-h"><h3><span class="card-ic">${icon('user')}</span>Conta</h3>${a.demo ? '<span class="pill accent">Exemplo</span>' : '<span class="pill neutral">Offline</span>'}</div>
-      <div class="row" style="margin-bottom:6px"><span class="avatar lg" style="background:${a.color}">${esc(a.name.slice(0, 1).toUpperCase())}</span><div style="min-width:0"><b style="font-size:17px">${esc(a.name)}</b><p class="muted">@${esc(a.user)} · criada em ${fmtDate(a.createdAt.slice(0, 10))}</p></div></div>
-      <div class="set-row"><div class="meta"><b>Nome</b><small>Como você aparece no Ride</small></div><button class="btn btn-sm" data-act="acc-rename">${icon('edit')}Alterar</button></div>
-      <div class="set-row"><div class="meta"><b>Senha</b><small>${a.hash ? 'Protege sua conta neste aparelho' : 'Sem senha'}</small></div><button class="btn btn-sm" data-act="acc-pass">${icon('lock')}${a.hash ? 'Trocar' : 'Criar'}</button></div>
+      <div class="row" style="margin-bottom:6px"><span class="avatar lg" style="background:${a.color}">${esc(a.name.slice(0, 1).toUpperCase())}</span><div style="min-width:0"><b style="font-size:17px">${esc(a.name)}</b><p class="muted">${a.name === a.user ? 'Criada' : '@' + esc(a.user) + ' · criada'} em ${fmtDate(a.createdAt.slice(0, 10))}</p></div></div>
+      <div class="set-row"><div class="meta"><b>Nome de usuário</b><small>Como você aparece no Ride</small></div><button class="btn btn-sm" data-act="acc-rename">${icon('edit')}Alterar</button></div>
+      ${a.hash ? `<div class="set-row"><div class="meta"><b>Senha</b><small>Esta conta foi criada com senha. Você pode tirá-la.</small></div><button class="btn btn-sm" data-act="acc-pass">${icon('lock')}Remover</button></div>` : ''}
       <div class="set-row"><div class="meta"><b>Sair</b><small>Volta para a tela de contas</small></div><button class="btn btn-sm" data-act="logout">${icon('logout')}Sair</button></div>
     </div>
     <div class="card">
       <div class="card-h"><h3><span class="card-ic">${icon('device')}</span>Seus dados</h3></div>
       <div class="offline-note">${icon('device')}<span>Tudo fica salvo neste aparelho (${used ? num(used / 1024, 0) + ' KB' : 'menos de 1 KB'} usados). Nada vai para a internet. Faça um backup para guardar ou levar para o celular ou o computador.</span></div>
-      <div class="set-row"><div class="meta"><b>Exportar backup</b><small>Arquivo .json com conta, carros e gastos</small></div><button class="btn btn-sm" data-act="export">${icon('download')}Exportar</button></div>
+      <div class="set-row"><div class="meta"><b>Exportar backup</b><small>Arquivo .json com conta, veículos e gastos</small></div><button class="btn btn-sm" data-act="export">${icon('download')}Exportar</button></div>
       <div class="set-row"><div class="meta"><b>Importar backup</b><small>Restaura um arquivo exportado pelo Ride</small></div><label class="btn btn-sm" style="position:relative;overflow:hidden">${icon('upload')}Importar<input type="file" id="import-file" accept="application/json,.json" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label></div>
       <div class="set-row"><div class="meta"><b>Apagar conta</b><small>Remove a conta e todos os dados deste aparelho</small></div><button class="btn btn-sm btn-danger" data-act="acc-delete">${icon('trash')}Apagar</button></div>
     </div>
     <div class="card">
       <div class="card-h"><h3><span class="card-ic">${icon('pin')}</span>GPS e odômetro</h3></div>
-      <div class="set-row"><div class="meta"><b>Somar viagens ao odômetro</b><small>A distância medida pelo GPS entra no odômetro do carro em uso</small></div><span class="switch"><input type="checkbox" id="set-auto" ${d.settings.autoOdo ? 'checked' : ''} aria-label="Somar viagens ao odômetro"><span></span></span></div>
+      <div class="set-row"><div class="meta"><b>Somar viagens ao odômetro</b><small>A distância medida pelo GPS entra no odômetro do veículo em uso</small></div><span class="switch"><input type="checkbox" id="set-auto" ${d.settings.autoOdo ? 'checked' : ''} aria-label="Somar viagens ao odômetro"><span></span></span></div>
       <div class="set-row"><div class="meta"><b>Precisão mínima</b><small>Pontos menos precisos são ignorados para não inflar os km</small></div><select class="input" id="set-acc" style="width:auto;min-height:36px">${[[20, 'Alta (20 m)'], [35, 'Normal (35 m)'], [60, 'Tolerante (60 m)']].map(([k, n]) => `<option value="${k}" ${d.settings.minAcc === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
       <div class="set-row"><div class="meta"><b>Situação do GPS</b><small>${esc(gpsStatus()[1])}</small></div></div>
     </div>
     <div class="card">
+      <div class="card-h"><h3><span class="card-ic">${icon('route')}</span>Viagem automática</h3>${RN() ? '' : '<span class="pill neutral">Só no app instalado</span>'}</div>
+      <div class="set-row"><div class="meta"><b>Detectar viagem em movimento</b><small>Se você esquecer de iniciar, o Ride percebe que está em movimento, grava e pergunta se era o seu veículo</small></div><span class="switch"><input type="checkbox" id="set-adet" ${d.settings.autoDetect ? 'checked' : ''} aria-label="Detectar viagem em movimento"><span></span></span></div>
+      <div class="set-row"><div class="meta"><b>Velocidade que dispara</b><small>Abaixo disso não conta (bicicleta, a pé)</small></div><select class="input" id="set-athr" style="width:auto;min-height:36px">${[20, 30, 40, 50, 60].map(k => `<option value="${k}" ${(d.settings.autoThr || 30) === k ? 'selected' : ''}>${k} km/h</option>`).join('')}</select></div>
+      <div class="set-row"><div class="meta"><b>Por quanto tempo seguido</b><small>Evita disparar em uma arrancada rápida</small></div><select class="input" id="set-adur" style="width:auto;min-height:36px">${[10, 15, 30, 60].map(k => `<option value="${k}" ${(d.settings.autoDur || 15) === k ? 'selected' : ''}>${k} segundos</option>`).join('')}</select></div>
+      <div class="set-row"><div class="meta"><b>Viagem sem resposta fica</b><small>Aparece em Viagens como "para confirmar" e depois some</small></div><select class="input" id="set-adays" style="width:auto;min-height:36px">${[3, 7, 14].map(k => `<option value="${k}" ${(d.settings.pendingDays || 7) === k ? 'selected' : ''}>${k} dias</option>`).join('')}</select></div>
+      <div class="note" style="margin-top:12px">${icon('info')}<span>Nada entra no odômetro sozinho. Você recebe um aviso silencioso quando a gravação começa e uma pergunta quando você para por 5 minutos. Se estiver de carona, responda <b>Não fui eu</b>.</span></div>
+      <div class="set-row"><div class="meta"><b>Ver como funciona</b><small>Cria uma viagem de teste para você confirmar</small></div><button class="btn btn-sm" data-act="auto-sim">${icon('play')}Simular</button></div>
+    </div>
+    <div class="card">
       <div class="card-h"><h3><span class="card-ic">${icon('nav')}</span>Viagens e navegação</h3></div>
-      ${[['askNote', 'Perguntar o destino ao encerrar', 'Anote para onde foi e o motivo (trabalho, pessoal…)', true], ['map', 'Mostrar o mapa no percurso', 'Baixa o mapa da internet (OpenStreetMap). Sem internet, só o traçado aparece', true], ['geocode', 'Mostrar o nome das ruas', 'Saída e chegada de cada viagem. Usa a internet (OpenStreetMap)', true], ['navOnStart', 'Abrir o Google Maps ao começar pelo rádio', 'Quando a viagem começa sozinha, o Google Maps abre para você escolher a rota', false], ['carModeAuto', 'Abrir o modo carro ao começar', 'Tela grande com velocidade e distância, para o celular no suporte', false]].map(([k, n, sub, def]) => `<div class="set-row"><div class="meta"><b>${n}</b><small>${sub}</small></div><span class="switch"><input type="checkbox" data-set="${k}" ${(d.settings[k] ?? def) ? 'checked' : ''} aria-label="${n}"><span></span></span></div>`).join('')}
+      ${[['askNote', 'Perguntar o destino ao encerrar', 'Anote para onde foi e o motivo (trabalho, pessoal…)', true], ['map', 'Mostrar o mapa no percurso', 'Baixa o mapa da internet (OpenStreetMap). Sem internet, só o traçado aparece', true], ['geocode', 'Mostrar o nome das ruas', 'Saída e chegada de cada viagem. Usa a internet (OpenStreetMap)', true], ['navOnStart', 'Abrir o Google Maps ao começar pelo rádio', 'Quando a viagem começa sozinha, o Google Maps abre para você escolher a rota', false], ['carModeAuto', 'Abrir o modo veículo ao começar', 'Tela grande com velocidade e distância, para o celular no suporte', false]].map(([k, n, sub, def]) => `<div class="set-row"><div class="meta"><b>${n}</b><small>${sub}</small></div><span class="switch"><input type="checkbox" data-set="${k}" ${(d.settings[k] ?? def) ? 'checked' : ''} aria-label="${n}"><span></span></span></div>`).join('')}
       <div class="set-row"><div class="meta"><b>Lugares salvos</b><small>${places().filter(p => p.q || p.lat != null).length} com endereço</small></div><button class="btn btn-sm" data-act="maps">${icon('nav')}Abrir</button></div>
     </div>
     <div class="card" style="grid-column:1/-1">
       <div class="card-h"><h3><span class="card-ic">${icon('download')}</span>Instalar o Ride</h3>${standalone ? '<span class="pill good">' + icon('check') + 'Instalado</span>' : ''}</div>
       <div class="set-grid" style="gap:20px">
         <div><p class="label" style="margin-bottom:8px">iPhone e iPad</p><ol class="steps"><li>Abra o endereço do Ride no <b>Safari</b>.</li><li>Toque em <b>Compartilhar</b> e depois em <b>Adicionar à Tela de Início</b>.</li><li>Abra o Ride pelo ícone. Ele funciona offline e pede acesso à localização na primeira viagem.</li></ol></div>
-        <div><p class="label" style="margin-bottom:8px">Android e computador</p><ol class="steps"><li>Abra o endereço do Ride no <b>Chrome</b> ou no <b>Edge</b>.</li><li>Toque em <b>Instalar app</b> no menu (ou no botão abaixo).</li><li>No Android e no computador, o Bluetooth do carro funciona direto no app instalado.</li></ol>
+        <div><p class="label" style="margin-bottom:8px">Android e computador</p><ol class="steps"><li>Abra o endereço do Ride no <b>Chrome</b> ou no <b>Edge</b>.</li><li>Toque em <b>Instalar app</b> no menu (ou no botão abaixo).</li><li>No Android e no computador, o Bluetooth do veículo funciona direto no app instalado.</li></ol>
           ${_installEvt ? `<button class="btn btn-primary" data-act="install" style="margin-top:12px">${icon('download')}Instalar agora</button>` : ''}</div>
       </div>
     </div>
@@ -3796,6 +3880,12 @@ function pageAjustes() {
 function afterAjustes() {
   const d = App.data;
   const sa = $('#set-auto'); if (sa) sa.addEventListener('change', () => { d.settings.autoOdo = sa.checked; App.save(); toast('Preferência salva'); });
+  const sad = $('#set-adet'); if (sad) sad.addEventListener('change', () => {
+    d.settings.autoDetect = sad.checked; App.save(); NativeBridge.syncSoon();
+    if (sad.checked) { if (RN()) NativeBridge.setup({ auto: true }); else toast('Funciona no app instalado (Android e iPhone). Use Simular para ver como é.', 'info'); }
+    else toast('Detecção desligada');
+  });
+  [['#set-athr', 'autoThr'], ['#set-adur', 'autoDur'], ['#set-adays', 'pendingDays']].forEach(([q, k]) => { const el = $(q); if (el) el.addEventListener('change', () => { d.settings[k] = +el.value; App.save(); NativeBridge.syncSoon(); toast('Preferência salva'); }); });
   const sc = $('#set-acc'); if (sc) sc.addEventListener('change', () => { d.settings.minAcc = +sc.value; App.save(); toast('Precisão do GPS ajustada', 'pin'); });
   const fi = $('#import-file'); if (fi) fi.addEventListener('change', () => { const f = fi.files[0]; if (f) importBackup(f); fi.value = ''; });
 }
@@ -3853,13 +3943,17 @@ const WAITS = [[0, 'Na hora'], [1, '1 min'], [2, '2 min'], [5, '5 min'], [10, '1
 function linkDevice(v, dev) {
   const id = dev.id || 'name:' + normName(dev.name);
   App.data.vehicles.forEach(x => { if (x.id !== v.id && x.bt && (x.bt.id === id || normName(x.bt.name) === normName(dev.name))) x.bt = null; });
-  v.bt = { id, name: String(dev.name || 'Rádio do carro').slice(0, 60), at: new Date().toISOString(), kind: dev.kind || 'radio' };
+  v.bt = { id, name: String(dev.name || 'Rádio do veículo').slice(0, 60), at: new Date().toISOString(), kind: dev.kind || 'radio' };
   if (dev.sim) v.bt.sim = true;
   if (!v.auto) v.auto = { start: true, stop: true, wait: 2 };
   App.save();
 }
 
 function endTripWithToast(t) {
+  if (t && t.auto && !t.confirmed) { // movement detection: ask before it touches the odometer
+    if (t.distance > 0.02) { toast(`Viagem de ${num(t.distance, 1)} km para confirmar`, 'route'); if (App.data) { rerender(); if (!document.hidden) setTimeout(() => { if (!_sheet) Auto.openSheet(t.id); }, 450); } }
+    return;
+  }
   if (t && t.distance > 0.02) toast(`Viagem salva: ${num(t.distance, 1)} km${t.added ? ' somados ao odômetro' : ''}`, 'check');
   else if (t) toast('Viagem curta demais, não foi salva', 'info');
   if (!App.data) return;
@@ -3950,10 +4044,10 @@ const CarLink = {
     const d = App.data, n = normName(dev.name);
     if (!n || opts.quiet || (d.settings.btIgnore || []).includes(n)) return;
     if (opts.via === 'native' && dev.isCar === false) return; // headphones, speakers, watches
-    if (!d.vehicles.length) { toast(`${dev.name} conectado. Adicione o carro na Garagem para usar o início automático`, 'bt'); return; }
-    openSheet({ title: 'Bluetooth novo conectado', body: `<p class="muted">O celular conectou em <b>${esc(dev.name)}</b>. Esse é o rádio de qual carro? A partir de agora o Ride escolhe o perfil e começa a viagem sempre que conectar.</p>
+    if (!d.vehicles.length) { toast(`${dev.name} conectado. Adicione o veículo na Garagem para usar o início automático`, 'bt'); return; }
+    openSheet({ title: 'Bluetooth novo conectado', body: `<p class="muted">O celular conectou em <b>${esc(dev.name)}</b>. Esse é o rádio de qual veículo? A partir de agora o Ride escolhe o perfil e começa a viagem sempre que conectar.</p>
       <div class="list">${d.vehicles.map(v => `<button class="li" data-link-v="${v.id}" style="grid-template-columns:72px minmax(0,1fr) auto"><span class="li-thumb">${carArt(v)}</span><span class="meta"><b>${esc(vName(v))}</b><small>${v.bt ? 'Hoje: ' + esc(v.bt.name) : 'Sem rádio cadastrado'}</small></span>${icon('chevR', 'faint')}</button>`).join('')}</div>`,
-      foot: `<button class="btn btn-ghost" data-ign>Não é de carro</button><button class="btn" data-close>Agora não</button>`,
+      foot: `<button class="btn btn-ghost" data-ign>Não é de veículo</button><button class="btn" data-close>Agora não</button>`,
       onMount: (sh, close) => {
         sh.addEventListener('click', e => {
           const b = e.target.closest('[data-link-v]');
@@ -4006,11 +4100,11 @@ function handleRideLink(u) {
   return true;
 }
 function rideLinkFor(v, state) {
-  const dev = encodeURIComponent((v.bt && v.bt.name) || 'Rádio do carro');
+  const dev = encodeURIComponent((v.bt && v.bt.name) || 'Rádio do veículo');
   return `ride://bt?state=${state}&dev=${dev}`;
 }
 function webLinkFor(v, state) {
-  const dev = encodeURIComponent((v.bt && v.bt.name) || 'Rádio do carro');
+  const dev = encodeURIComponent((v.bt && v.bt.name) || 'Rádio do veículo');
   let base = '';
   try { if (/^https?:$/.test(location.protocol) && !/claude|anthropic|usercontent/.test(location.host)) base = location.origin + location.pathname; } catch (e) {}
   return base ? `${base}?bt=${state}&dev=${dev}` : '';
@@ -4019,7 +4113,7 @@ function webLinkFor(v, state) {
 /* ---------- native bridge (Android Auto, CarPlay, Bluetooth and GPS in background) ---------- */
 const NativeBridge = {
   /* Asks Android/iOS for Bluetooth, location "always" and notification permissions; without them the car cannot start trips by itself. */
-  setup() { const P = RN(); if (P && P.requestSetup) Promise.resolve(P.requestSetup()).catch(() => {}); },
+  setup(opts) { const P = RN(); if (P && P.requestSetup) Promise.resolve(P.requestSetup(opts || {})).catch(() => {}); },
   wired: false, carTimer: 0, syncTimer: 0, handles: [],
   has() { return !!RN(); },
   async wire() {
@@ -4030,10 +4124,12 @@ const NativeBridge = {
     L('tripStarted', e => this.adopt(e));
     L('tripEnded', async e => { if (Tracker.trip && Tracker.trip.id === e.tripId) { await this.catchUp(); if (Tracker.trip && Tracker.trip.id === e.tripId) endTripWithToast(Tracker.stop()); } this.importPending(); });
     L('carAction', e => this.carAction(e));
+    L('autoAnswer', () => this.applyAnswers());
+    L('tripDiscarded', e => { if (Tracker.trip && Tracker.trip.id === e.tripId) { Tracker.discard(); rerender(); } });
     const A = CapP().App;
     if (A) {
       Promise.resolve(A.addListener('appUrlOpen', e => handleRideLink(e.url))).catch(() => {});
-      Promise.resolve(A.addListener('resume', () => { this.catchUp(); this.importPending(); })).catch(() => {});
+      Promise.resolve(A.addListener('resume', () => { this.catchUp(); this.importPending(); Auto.purge(); })).catch(() => {});
       try { const r = await A.getLaunchUrl(); if (r && r.url) handleRideLink(r.url); } catch (e) {}
     }
   },
@@ -4054,6 +4150,7 @@ const NativeBridge = {
   profiles() {
     const d = App.data;
     return { accountId: App.acc.id, minAcc: d.settings.minAcc || 35, autoOdo: !!d.settings.autoOdo, activeVehicleId: d.activeVehicleId,
+      autoDetect: { on: !!d.settings.autoDetect, thrKmh: d.settings.autoThr || 30, durSec: d.settings.autoDur || 15, pendingDays: d.settings.pendingDays || 7 },
       vehicles: d.vehicles.map(v => { const c = autoCfg(v); return { id: v.id, name: vName(v), plate: fmtPlate(v.plate), odometer: v.odometer || 0, btId: v.bt ? v.bt.id : '', btName: v.bt ? v.bt.name : '', autoStart: !!(v.bt && c.start), autoStop: !!(v.bt && c.stop), stopDelaySec: c.wait * 60 }; }) };
   },
   async sync() { const P = RN(); if (!P || !App.data) return; try { await P.setProfiles(this.profiles()); } catch (e) {} },
@@ -4075,13 +4172,16 @@ const NativeBridge = {
   async adopt(e) {
     if (!App.data || !e || (e.accountId && e.accountId !== App.acc.id)) return;
     if (Tracker.state !== 'idle') { if (Tracker.trip && Tracker.trip.id === e.tripId) return; Tracker.stop(); }
-    const v = App.data.vehicles.find(x => x.id === e.vehicleId) || App.veh(); if (!v) return;
+    const isAuto = e.trigger === 'auto';
+    const v = App.data.vehicles.find(x => x.id === e.vehicleId) || (isAuto ? Auto.guess() : null) || App.veh(); if (!v) return;
     const cur = App.data.currentTrip;
     const resume = cur && cur.id === e.tripId ? Object.assign({}, cur) : { id: e.tripId, vehicleId: v.id, start: e.start || new Date().toISOString(), distance: 0, duration: e.start ? Math.max(0, (Date.now() - Date.parse(e.start)) / 1000) : 0, maxSpeed: 0, path: [], source: 'gps', trigger: e.trigger || 'bt', device: e.device || null, odoStart: v.odometer || 0, added: !!App.data.settings.autoOdo, seq: 0 };
     delete resume.sim;
-    if (App.data.activeVehicleId !== v.id) App.data.activeVehicleId = v.id;
+    if (isAuto) { const ok = !!(e.confirmed && e.vehicleId); Object.assign(resume, { auto: true, confirmed: ok, added: ok, hint: e.hint || resume.hint || '', detectedAt: e.detectedAt || resume.detectedAt || null }); }
+    else if (App.data.activeVehicleId !== v.id) App.data.activeVehicleId = v.id;
     await Tracker.start(v, { resume });
-    toast(e.trigger === 'car' ? `Viagem iniciada pela tela do carro · ${vName(v)}` : `Viagem em andamento · ${vName(v)}`, 'route');
+    if (isAuto) { toast(resume.confirmed ? `Viagem em andamento · ${vName(v)}` : 'Movimento detectado. Gravando a viagem. Depois você confirma.', 'route'); rerender(); return; }
+    toast(e.trigger === 'car' ? `Viagem iniciada pela tela do veículo · ${vName(v)}` : `Viagem em andamento · ${vName(v)}`, 'route');
     rerender();
     if (e.fresh) afterAutoStart();
   },
@@ -4089,13 +4189,15 @@ const NativeBridge = {
   async importPending() {
     const P = RN(); if (!P || !App.data) return;
     let r; try { r = await P.getPendingTrips({ accountId: App.acc.id }); } catch (e) { return; }
-    const list = (r && r.trips) || []; if (!list.length) return;
-    const d = App.data, done = []; let added = 0, n = 0;
+    const list = (r && r.trips) || []; if (!list.length) { this.applyAnswers(); return; }
+    let ans = {}; try { const ra = await P.getAutoAnswers(); ans = (ra && ra.answers) || {}; } catch (e) {}
+    const d = App.data, done = []; let added = 0, n = 0, waiting = 0;
     for (const nt of list) {
       if (nt.accountId && nt.accountId !== App.acc.id) continue;
       done.push(nt.tripId);
       if (d.trips.some(x => x.id === nt.tripId)) continue;
-      const v = d.vehicles.find(x => x.id === nt.vehicleId); if (!v) continue;
+      const isAuto = nt.trigger === 'auto';
+      let v = d.vehicles.find(x => x.id === nt.vehicleId) || (isAuto ? Auto.guess() : null); if (!v) continue;
       const cur = d.currentTrip && d.currentTrip.id === nt.tripId ? d.currentTrip : null;
       const fixes = (nt.fixes || []).filter(f => !cur || f.seq > (cur.seq || 0));
       const m = measureFixes(fixes, d.settings.minAcc || 35, cur ? cur.path.slice() : []);
@@ -4106,14 +4208,41 @@ const NativeBridge = {
       t.avgSpeed = t.duration ? t.distance / (t.duration / 3600) : 0; t.background = true;
       if (cur) d.currentTrip = null;
       if (t.distance <= 0.02) continue;
+      if (isAuto) {
+        const answer = ans[nt.tripId], split = nt.detectedAt ? Date.parse(nt.detectedAt) : 0;
+        Object.assign(t, { auto: true, hint: nt.hint || '', detectedAt: nt.detectedAt || null });
+        if (split) t.recoveredKm = measureFixes(fixes.filter(f => f.t < split), d.settings.minAcc || 35).km;
+        if (answer === 'no') continue; // not theirs: nothing is kept
+        const yes = nt.confirmed && nt.vehicleId ? nt.vehicleId : (answer && answer !== 'no' ? answer : null);
+        if (!yes) { Auto.add(t); waiting++; continue; } // nobody answered yet
+        const vv = d.vehicles.find(x => x.id === yes); if (!vv) { Auto.add(t); waiting++; continue; }
+        t.vehicleId = vv.id; t.confirmed = true; t.pending = false; t.added = true; vv.odometer = (vv.odometer || 0) + t.distance;
+        d.trips.unshift(t); n++; added += t.distance; continue;
+      }
       if (t.added) v.odometer = (v.odometer || 0) + m.km;
       d.trips.unshift(t); n++; added += t.distance;
     }
     d.trips.sort((a, b) => b.start.localeCompare(a.start));
     App.save();
     try { await P.clearPendingTrips({ tripIds: done }); } catch (e) {}
+    try { if (Object.keys(ans).length) await P.clearAutoAnswers({ tripIds: done }); } catch (e) {}
+    if (waiting) { toast(waiting === 1 ? 'Há uma viagem para você confirmar' : `Há ${waiting} viagens para você confirmar`, 'route'); refreshChrome(); rerender(); }
     if (n) { toast(n === 1 ? `Viagem gravada em segundo plano: ${num(added, 1)} km` : `${n} viagens gravadas em segundo plano: ${num(added, 1)} km`, 'route'); rerender(); }
   },
+  /** The notification buttons were pressed while Ride was closed (or open): apply those answers here. */
+  async applyAnswers() {
+    const P = RN(); if (!P || !App.data) return;
+    let ans = {}; try { const r = await P.getAutoAnswers(); ans = (r && r.answers) || {}; } catch (e) { return; }
+    const ids = [];
+    for (const id of Object.keys(ans)) {
+      const a = ans[id], live = Tracker.trip && Tracker.trip.id === id;
+      if (live) { Auto.answerLive(a, true); ids.push(id); }
+      else if (App.data.pendingTrips.some(x => x.id === id)) { if (a === 'no') Auto.discard(id); else Auto.confirm(id, a, true); ids.push(id); }
+    }
+    if (ids.length) { try { await P.clearAutoAnswers({ tripIds: ids }); } catch (e) {} rerender(); }
+  },
+  /** Tells the native side what the person answered about a trip it is still recording. */
+  answerNative(tripId, answer) { const P = RN(); if (P && P.answerAutoTrip) Promise.resolve(P.answerAutoTrip({ tripId, answer })).catch(() => {}); },
   /* Buttons pressed on the car's screen (Android Auto / CarPlay) while Ride is open. */
   carAction(e) {
     const a = e && e.action;
@@ -4307,7 +4436,7 @@ async function addAddresses(t) {
 let _carEl = null;
 function openCarMode() {
   if (_carEl) return;
-  _carEl = document.createElement('div'); _carEl.className = 'carmode'; _carEl.setAttribute('role', 'dialog'); _carEl.setAttribute('aria-label', 'Modo carro');
+  _carEl = document.createElement('div'); _carEl.className = 'carmode'; _carEl.setAttribute('role', 'dialog'); _carEl.setAttribute('aria-label', 'Modo veículo');
   document.body.appendChild(_carEl);
   renderCarMode();
   try { if (document.documentElement.requestFullscreen && window.innerWidth < 900) document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {}
@@ -4336,7 +4465,7 @@ function renderCarMode() {
     : btn('start', 'play', gpsUsable() ? 'Iniciar viagem' : 'Simular viagem', 'primary');
   const pend = CarLink.stopAt && t && t.vehicleId === v.id;
   const h = `
-    <div class="cm-top"><span class="cm-veh">${conn ? '<span class="led on"></span>' : icon('car')}<b>${esc(vName(v))}</b>${conn ? `<small>${esc(v.bt.name)}</small>` : ''}</span><span class="cm-gps"><span class="led ${st[0]}"></span>${esc(st[1])}</span><button class="icon-btn" data-cm="close" aria-label="Sair do modo carro">${icon('close')}</button></div>
+    <div class="cm-top"><span class="cm-veh">${conn ? '<span class="led on"></span>' : icon('car')}<b>${esc(vName(v))}</b>${conn ? `<small>${esc(v.bt.name)}</small>` : ''}</span><span class="cm-gps"><span class="led ${st[0]}"></span>${esc(st[1])}</span><button class="icon-btn" data-cm="close" aria-label="Sair do modo veículo">${icon('close')}</button></div>
     <div class="cm-main">
       <div class="cm-speed"><span class="num">${Math.round(T.speed || 0)}</span><small>km/h</small></div>
       <div class="cm-stats">
@@ -4384,38 +4513,39 @@ const ACTIONS = {
   },
   'veh-delete': async el => {
     const d = App.data, v = d.vehicles.find(x => x.id === el.dataset.id);
-    if (!(await confirmBox(`Remover ${vName(v)}?`, 'O carro sai da garagem junto com os gastos, viagens e lembretes dele. Isso não pode ser desfeito.', 'Remover', true))) return;
+    if (!(await confirmBox(`Remover ${vName(v)}?`, 'O veículo sai da garagem junto com os gastos, viagens e lembretes dele. Isso não pode ser desfeito.', 'Remover', true))) return;
     if (Tracker.state !== 'idle' && Tracker.trip && Tracker.trip.vehicleId === v.id) Tracker.stop();
     CarLink.reset(v.id); Photos.del(v.id);
     d.vehicles = d.vehicles.filter(x => x.id !== v.id); d.expenses = d.expenses.filter(x => x.vehicleId !== v.id); d.trips = d.trips.filter(x => x.vehicleId !== v.id); d.reminders = d.reminders.filter(x => x.vehicleId !== v.id);
     if (d.activeVehicleId === v.id) d.activeVehicleId = d.vehicles[0] ? d.vehicles[0].id : null;
-    App.ui.edit = null; App.save(); toast('Carro removido', 'trash'); rerender();
+    App.ui.edit = null; App.save(); toast('Veículo removido', 'trash'); rerender();
   },
   'bt-register': el => openRegisterRadio(App.data.vehicles.find(x => x.id === el.dataset.id)),
   'bt-identify': async () => {
     const vs = App.data.vehicles.filter(x => x.bt);
     if (vs.some(x => x.bt.sim) && !(BT.kind() && policyAllows('bluetooth'))) {
-      openSheet({ title: 'Identificando carro', body: `<div class="empty"><span class="led on"></span><p>Procurando o sinal dos carros cadastrados…</p></div>`, onMount: (sh, close) => {
+      openSheet({ title: 'Identificando veículo', body: `<div class="empty"><span class="led on"></span><p>Procurando o sinal dos veículos cadastrados…</p></div>`, onMount: (sh, close) => {
         setTimeout(() => { close(); const v = vs[Math.floor(Math.random() * vs.length)]; selectVehicle(v.id, true); toast(`Simulação: ${vName(v)} identificado pelo Bluetooth`, 'bt'); }, 1600);
       } });
       return;
     }
     try {
-      if (BT.canAuto()) { toast('Procurando o sinal do carro…', 'bt'); const v = await BT.scan(vs, 10000); if (v) { selectVehicle(v.id, true); toast(`${vName(v)} identificado`, 'bt'); return; } }
+      if (BT.canAuto()) { toast('Procurando o sinal do veículo…', 'bt'); const v = await BT.scan(vs, 10000); if (v) { selectVehicle(v.id, true); toast(`${vName(v)} identificado`, 'bt'); return; } }
       const r = await BT.identifyByPick(vs);
-      if (r && r.unknown) toast(`${r.unknown.name} não está cadastrado em nenhum carro`, 'alert');
+      if (r && r.unknown) toast(`${r.unknown.name} não está cadastrado em nenhum veículo`, 'alert');
       else if (r) { selectVehicle(r.id, true); toast(`${vName(r)} identificado`, 'bt'); }
     } catch (e) { if (e && (e.name === 'NotFoundError' || e.name === 'AbortError')) return; toast('Não foi possível usar o Bluetooth', 'alert'); }
   },
-  'bt-remove': el => { const v = App.data.vehicles.find(x => x.id === el.dataset.id); if (CarLink.isConnected(v)) CarLink.connected = null; v.bt = null; App.save(); toast('Rádio removido · o carro voltou ao modo manual'); rerender(); },
+  'bt-remove': el => { const v = App.data.vehicles.find(x => x.id === el.dataset.id); if (CarLink.isConnected(v)) CarLink.connected = null; v.bt = null; App.save(); toast('Rádio removido · o veículo voltou ao modo manual'); rerender(); },
   'link-sim': el => CarLink.simulate(App.data.vehicles.find(x => x.id === el.dataset.id)),
   'link-keep': () => CarLink.cancelStop(),
   'link-stop-now': () => CarLink.finishNow(),
   'auto-on': el => { const v = App.data.vehicles.find(x => x.id === el.dataset.id); v.auto = Object.assign(autoCfg(v), { start: true }); App.save(); toast('Início automático ligado', 'bt'); rerender(); },
   'auto-wait': el => { const v = editVeh() || App.veh(); v.auto = Object.assign(autoCfg(v), { wait: +el.dataset.v }); App.save(); $$('[data-act="auto-wait"]').forEach(b => b.setAttribute('aria-pressed', String(b === el))); },
   copy: async el => {
-    const txt = el.dataset.v, msg = el.dataset.msg || 'Link copiado';
-    try { await navigator.clipboard.writeText(txt); toast(msg, 'check'); }
+    const txt = el.dataset.v;
+    const okMsg = el.dataset.msg || 'Link copiado';
+    try { await navigator.clipboard.writeText(txt); toast(okMsg, 'check'); }
     catch (e) { const inp = el.parentElement.querySelector('input'); if (inp) { inp.focus(); inp.select(); } toast('Texto selecionado. Copie com o menu do celular', 'info'); }
   },
   'trip-start': async () => { const v = App.veh(); if (v && await Tracker.start(v)) toast('Viagem iniciada · boa estrada', 'route'); },
@@ -4424,6 +4554,9 @@ const ACTIONS = {
   maps: () => openNavSheet(),
   'maps-again': () => { const t = Tracker.trip; if (t && t.dest) openNav(t.dest); else openNavSheet(); },
   'trip-maps': el => { const t = App.data.trips.find(x => x.id === el.dataset.id); if (t && t.dest) goWithNav(App.data.vehicles.find(x => x.id === t.vehicleId) || App.veh(), t.dest, t.purpose); },
+  'auto-open': el => Auto.openSheet(el.dataset.id),
+  'auto-live': el => Auto.answerLive(el.dataset.v),
+  'auto-sim': () => Auto.simulate(),
   'trip-note': el => openTripNote(App.data.trips.find(x => x.id === el.dataset.id)),
   'car-mode': () => openCarMode(),
   'trip-resume': () => Tracker.resume(),
@@ -4468,26 +4601,27 @@ const ACTIONS = {
   export: () => exportBackup(),
   install: async () => { if (!_installEvt) return; _installEvt.prompt(); try { await _installEvt.userChoice; } catch (e) {} _installEvt = null; rerender(); },
   'acc-rename': () => {
-    openSheet({ title: 'Alterar nome', body: `<label class="field"><span>Nome</span><input class="input" id="rn-v" maxlength="40" value="${esc(App.acc.name)}"></label>`, foot: `<button class="btn btn-ghost" data-close>Cancelar</button><button class="btn btn-primary" id="rn-ok">Salvar</button>`, onMount: (el, close) => {
-      $('#rn-ok', el).addEventListener('click', () => { const n = $('#rn-v', el).value.trim(); if (!n) return; App.acc.name = n; Accounts.update(App.acc); close(); renderShell(); renderView(); toast('Nome alterado'); });
+    openSheet({ title: 'Alterar nome de usuário', body: `<label class="field"><span>Nome de usuário</span><input class="input" id="rn-v" maxlength="30" value="${esc(App.acc.user)}" autocapitalize="none" autocorrect="off" spellcheck="false"></label><p class="err" id="rn-err"></p>`, foot: `<button class="btn btn-ghost" data-close>Cancelar</button><button class="btn btn-primary" id="rn-ok">Salvar</button>`, onMount: (el, close) => {
+      $('#rn-ok', el).addEventListener('click', () => {
+        const n = $('#rn-v', el).value.trim().replace(/^@+/, ''); const err = $('#rn-err', el);
+        if (!n) { err.textContent = 'Escolha um nome de usuário.'; return; }
+        if (Accounts.list().some(x => x.id !== App.acc.id && x.user.toLowerCase() === n.toLowerCase())) { err.textContent = 'Já existe uma conta com esse usuário neste aparelho.'; return; }
+        App.acc.name = n; App.acc.user = n; Accounts.update(App.acc); close(); renderShell(); renderView(); toast('Nome de usuário alterado');
+      });
     } });
   },
   'acc-pass': () => {
-    const has = !!App.acc.hash;
-    openSheet({ title: has ? 'Trocar senha' : 'Criar senha', body: `${has ? '<label class="field"><span>Senha atual</span><input class="input" type="password" id="pw-old" autocomplete="current-password"></label>' : ''}<div class="form-grid"><label class="field"><span>Nova senha</span><input class="input" type="password" id="pw-new" autocomplete="new-password" minlength="4"></label><label class="field"><span>Confirmar</span><input class="input" type="password" id="pw-new2" autocomplete="new-password"></label></div><p class="err" id="pw-err"></p>`,
-      foot: `<button class="btn btn-ghost" data-close>Cancelar</button><button class="btn btn-primary" id="pw-ok">Salvar</button>`, onMount: (el, close) => {
+    if (!App.acc.hash) return;
+    openSheet({ title: 'Remover senha', body: `<p class="muted" style="margin-bottom:12px">Depois disso, a conta abre direto, sem pedir senha neste aparelho.</p><label class="field"><span>Senha atual</span><input class="input" type="password" id="pw-old" autocomplete="current-password"></label><p class="err" id="pw-err"></p>`,
+      foot: `<button class="btn btn-ghost" data-close>Cancelar</button><button class="btn btn-primary" id="pw-ok">Remover senha</button>`, onMount: (el, close) => {
         $('#pw-ok', el).addEventListener('click', async () => {
-          const err = $('#pw-err', el);
-          if (has && !(await checkPassword(App.acc, $('#pw-old', el).value))) { err.textContent = 'A senha atual não confere.'; return; }
-          const a = $('#pw-new', el).value, b = $('#pw-new2', el).value;
-          if (a.length < 4) { err.textContent = 'Use pelo menos 4 caracteres.'; return; }
-          if (a !== b) { err.textContent = 'As senhas não são iguais.'; return; }
-          App.acc.salt = uid() + uid(); App.acc.hash = await hashPassword(a, App.acc.salt); Accounts.update(App.acc); close(); toast('Senha salva', 'lock'); rerender();
+          if (!(await checkPassword(App.acc, $('#pw-old', el).value))) { $('#pw-err', el).textContent = 'A senha atual não confere.'; return; }
+          App.acc.hash = ''; App.acc.salt = ''; Accounts.update(App.acc); close(); toast('Senha removida', 'lock'); rerender();
         });
       } });
   },
   'acc-delete': async () => {
-    if (!(await confirmBox('Apagar conta?', `A conta ${App.acc.name}, os carros, gastos e viagens serão apagados deste aparelho. Faça um backup antes se quiser guardar.`, 'Apagar tudo', true))) return;
+    if (!(await confirmBox('Apagar conta?', `A conta ${App.acc.name}, os veículos, gastos e viagens serão apagados deste aparelho. Faça um backup antes se quiser guardar.`, 'Apagar tudo', true))) return;
     const id = App.acc.id; logout(); Accounts.remove(id); renderAuth('pick'); toast('Conta apagada', 'trash');
   },
 };
@@ -4504,7 +4638,7 @@ document.addEventListener('change', e => {
     const v = App.data.vehicles.find(x => x.id === e.target.dataset.id); if (!v) return;
     v.auto = Object.assign(autoCfg(v), { [ak]: e.target.checked }); App.save();
     if (ak === 'stop') { const w = $('#wait-f'); if (w) w.hidden = !e.target.checked; }
-    toast(ak === 'start' ? (e.target.checked ? 'A viagem vai começar ao conectar no rádio' : 'Modo manual: o rádio só escolhe o carro') : (e.target.checked ? 'A viagem vai encerrar ao desconectar' : 'Encerre a viagem manualmente'), 'bt');
+    toast(ak === 'start' ? (e.target.checked ? 'A viagem vai começar ao conectar no rádio' : 'Modo manual: o rádio só escolhe o veículo') : (e.target.checked ? 'A viagem vai encerrar ao desconectar' : 'Encerre a viagem manualmente'), 'bt');
     if (ak === 'start' && e.target.checked) NativeBridge.setup();
     if (ak === 'start') { const t = $('#tab-body'); if (t) t.innerHTML = tabBody(v); }
   }
@@ -4517,20 +4651,34 @@ new MutationObserver(() => { if (App.data) refreshChrome(); }).observe(document.
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Tracker.state === 'tracking') Tracker.requestWake(); });
 
 /* ---------- intro & boot ---------- */
+/* Opening mark: neon line drawn from the tip of the R by a spark, then the fill arrives (white, then orange). No frame. */
+function introMark() {
+  const id = 'im' + (++_logoN);
+  const W = 'M 221,848 L 231,855 L 355,855 L 365,851 L 374,843 L 381,831 L 523,456 L 532,443 L 538,440 L 859,440 L 863,443 L 864,450 L 857,457 L 736,548 L 737,552 L 813,627 L 820,627 L 998,494 L 1009,483 L 1022,462 L 1029,436 L 1029,408 L 1021,382 L 1011,367 L 993,351 L 961,340 L 452,340 L 430,347 L 410,364 L 402,377 L 219,837 Z';
+  const O = 'M 528,555 L 524,566 L 524,580 L 528,589 L 793,853 L 797,855 L 1004,855 L 1007,852 L 1007,849 L 808,659 L 694,547 L 687,545 L 544,545 L 535,548 Z';
+  return `<svg class="mark" viewBox="190 310 870 580" role="img" aria-label="Ride">
+  <defs>
+    <linearGradient id="${id}w" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#F0F0F0"/></linearGradient>
+    <linearGradient id="${id}o" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF8500"/><stop offset="1" stop-color="#FF6500"/></linearGradient>
+  </defs>
+  <path class="m-fw" d="${W}" fill="url(#${id}w)"/><path class="m-fo" d="${O}" fill="url(#${id}o)"/>
+  <g class="glow"><path class="m-lw" pathLength="1" d="${W}"/><path class="m-hw" pathLength="1" d="${W}"/></g>
+  <g class="glow or"><path class="m-lo" pathLength="1" d="${O}"/><path class="m-ho" pathLength="1" d="${O}"/></g>
+</svg>`;
+}
 function boot() {
   applyTheme(getPrefs().theme);
   const intro = document.createElement('div');
   intro.className = 'intro'; intro.setAttribute('aria-label', 'Abrindo o Ride');
-  intro.innerHTML = `<div class="intro-stack">${logoSVG({ cls: 'badge' })}<div class="wordmark" aria-hidden="true">${'RIDE'.split('').map((c, i) => `<span style="animation-delay:${1.2 + i * 0.09}s">${c}</span>`).join('')}</div><div class="intro-tag">Controle total do seu carro</div></div><div class="intro-skip">Toque para pular</div>`;
+  intro.innerHTML = `<div class="intro-stack">${introMark()}<div class="wordmark" aria-hidden="true">${'RIDE'.split('').map((c, i) => `<span style="animation-delay:${2.5 + i * 0.09}s">${c}</span>`).join('')}</div></div><div class="intro-skip">Toque para pular</div>`;
   document.body.appendChild(intro);
-  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let done = false;
+    let done = false;
   const finish = () => { if (done) return; done = true; intro.classList.add('out'); setTimeout(() => intro.remove(), 600); };
   intro.addEventListener('click', finish);
   // build the app underneath while the intro plays
   const s = Store.get(K.session); const acc = s && Accounts.get(s.id);
   if (acc) enterApp(acc, true); else renderAuth('pick');
-  setTimeout(finish, reduce ? 700 : 2900);
+  setTimeout(finish, 3700);
   if ('storage' in navigator && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
