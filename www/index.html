@@ -1333,6 +1333,82 @@ button.li:hover::before, button.li:hover + .li::before { opacity: 0; }
 @media (hover: none) {
   .kpis .kpi:hover, .veh-card:hover, .acc:hover { transform: none; }
 }
+/* ---------- Ofertas & Afiliados ---------- */
+.rem-offer-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.offer-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 28px; padding: 0 11px; border-radius: 999px;
+  font-size: 12px; font-weight: 650; letter-spacing: -.01em;
+  background: var(--surface-2); border: 1px solid var(--line-2); color: var(--fg);
+  transition: transform .15s var(--ease), border-color .15s, background .15s;
+}
+.offer-chip:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-ink); }
+.offer-chip.hot {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--line));
+  color: var(--accent-ink);
+}
+.offer-chip svg.i { width: 13px; height: 13px; flex: none; }
+.offer-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 13px 15px; border-radius: 14px; margin-bottom: 12px;
+  background: radial-gradient(120% 160% at 100% 0%, var(--accent-soft), transparent 62%), var(--surface-2);
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--line));
+}
+.offer-banner .meta { display: grid; gap: 3px; min-width: 0; flex: 1; }
+.offer-banner .meta b { font-size: 13.5px; font-weight: 700; color: var(--fg); display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.offer-banner .meta small { font-size: 12px; color: var(--fg-2); line-height: 1.4; }
+.spec-offer-btn { min-height: 28px; height: 28px; padding: 0 10px; font-size: 12px; }
+.spec-offer-btn svg.i { width: 13px; height: 13px; }
+.offers-summary {
+  display: grid; gap: 4px; padding: 12px 14px; border-radius: 13px; margin-bottom: 12px;
+  background: radial-gradient(110% 150% at 100% 0%, var(--accent-soft), transparent 65%), var(--surface-2);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
+}
+.offers-summary b { font-size: 14px; font-weight: 700; color: var(--fg); }
+.offers-summary small { font-size: 12px; color: var(--fg-2); font-family: var(--f-data); }
+.offers-list { display: grid; gap: 10px; margin-top: 12px; }
+.offer-card {
+  display: grid; gap: 10px; padding: 14px; border-radius: 14px;
+  background: var(--surface-2); border: 1px solid var(--line);
+  transition: border-color .18s, transform .18s var(--ease);
+}
+.offer-card:hover { border-color: var(--line-2); }
+.offer-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.offer-store {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11px; font-weight: 750; letter-spacing: .01em;
+  padding: 3px 9px; border-radius: 999px;
+}
+.offer-store.ml { background: rgba(255, 214, 10, .18); color: #d49b00; border: 1px solid rgba(255, 214, 10, .35); }
+[data-theme="dark"] .offer-store.ml { color: #ffe159; }
+.offer-store.amz { background: rgba(255, 153, 0, .14); color: #c77400; border: 1px solid rgba(255, 153, 0, .3); }
+[data-theme="dark"] .offer-store.amz { color: #ffb84d; }
+.offer-card h4 { font-size: 14px; font-weight: 700; letter-spacing: -.015em; line-height: 1.3; color: var(--fg); }
+.offer-card p { font-size: 12.5px; color: var(--fg-2); line-height: 1.45; }
+.offer-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding-top: 2px; }
+.offer-price { font-family: var(--f-data); font-size: 12.5px; font-weight: 650; color: var(--fg-2); }
+.offer-acts { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.btn-ml {
+  background: linear-gradient(180deg, #ffe600, #f5ce00);
+  color: #16181d; border: 1px solid rgba(0, 0, 0, .14); font-weight: 700;
+}
+.btn-ml:hover { filter: brightness(.96); }
+.btn-ml svg.i { color: #16181d; }
+.offer-disclosure {
+  display: flex; align-items: flex-start; gap: 8px; margin-top: 14px;
+  padding: 10px 12px; border-radius: 11px;
+  background: var(--surface-2); border: 1px solid var(--line);
+  font-size: 11.5px; color: var(--fg-3); line-height: 1.45;
+}
+.offer-disclosure svg.i { width: 14px; height: 14px; flex: none; margin-top: 2px; color: var(--fg-3); }
+.offer-click-log { display: grid; gap: 6px; max-height: 180px; overflow: auto; }
+.offer-click-item {
+  display: grid; gap: 2px; padding: 8px 10px; border-radius: 10px;
+  background: var(--surface-2); border: 1px solid var(--line); font-size: 11.5px;
+}
+.offer-click-item code { font-family: var(--f-data); font-size: 11px; color: var(--fg-2); word-break: break-all; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01s !important; animation-duration: .01s !important; animation-delay: 0s !important; }
 }
@@ -1342,6 +1418,7 @@ button.li:hover::before, button.li:hover + .li::before { opacity: 0; }
 <div id="app"></div>
 <script src="vehicles-database-v3.js"></script>
 <script src="motos-database.js"></script>
+<script src="offers-catalog.js"></script>
 <script>
 /* ===== Ride — logo & icons ===== */
 const ICONS = {
@@ -1403,6 +1480,8 @@ const ICONS = {
   target: '<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
   wifiOff: '<path d="M3 3l18 18"/><path d="M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 4-2.3M19 13a10 10 0 0 0-3.3-2.1M2 9.5a15 15 0 0 1 5-3M22 9.5A15 15 0 0 0 12 5.5"/><circle cx="12" cy="20" r=".6"/>',
   device: '<rect x="3" y="4.5" width="13" height="10" rx="1.5"/><path d="M7 19h5M9.5 14.5V19"/><rect x="16.5" y="9" width="5" height="10.5" rx="1.2"/>',
+  bag: '<path d="M6 8h12l-1 12.5H7z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>',
+  ext: '<path d="M14 4.5h5.5V10"/><path d="M10 14 19.5 4.5"/><path d="M18.5 13.5v5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4.5 18.5v-11A1.5 1.5 0 0 1 6 6h5"/>',
   camera: '<path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.4-2h6.2l1.4 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.4"/>',
   image: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.2"/><circle cx="9" cy="10" r="1.7"/><path d="m4 17 4.5-4.5 3.5 3.5 3-3 5 5"/>',
   history: '<path d="M4 12a8 8 0 1 0 2.3-5.7"/><path d="M4 4.5V9h4.5M12 8v4.5l3 2"/>',
@@ -1534,6 +1613,188 @@ function specHintForText(text, v) {
   return '';
 }
 function specHintForReminder(rem, v) { return rem ? specHintForText(rem.title, v) : ''; }
+
+/* ---------- Ofertas & Afiliados (helpers de UI) ---------- */
+function offersEnabled() {
+  return typeof RideOffers !== 'undefined' && RideOffers.getConfig().enabled;
+}
+function offerTopicForReminder(rem) {
+  if (!offersEnabled() || !rem) return 'none';
+  return RideOffers.detectTopic(rem.title);
+}
+function dueOfferBannerHTML(v, rems) {
+  if (!offersEnabled() || !v || !rems || !rems.length) return '';
+  const urgent = rems.find(x => (x.s.st === 'bad' || x.s.st === 'warn') && offerTopicForReminder(x.r) !== 'none');
+  if (!urgent) return '';
+  const topic = offerTopicForReminder(urgent.r);
+  const hint = specHintForReminder(urgent.r, v);
+  const stTxt = urgent.s.st === 'bad' ? 'Atrasado' : 'Em breve';
+  return `<div class="offer-banner">
+    <div class="meta">
+      <b><span class="pill ${urgent.s.st}">${stTxt}</span>${esc(urgent.r.title)}</b>
+      <small>${hint ? hint.replace(/<\/?b>/g, '') : `Peças e produtos recomendados para o seu ${esc(vName(v))}.`}</small>
+    </div>
+    <button type="button" class="btn btn-sm btn-ml" data-act="offers-open" data-id="${v.id}" data-topic="${topic}" data-ctx="${esc(urgent.r.title)}">${icon('bag')}Ver ofertas</button>
+  </div>`;
+}
+function openOffersSheet(v, initialTopic, contextTitle) {
+  if (!v || typeof RideOffers === 'undefined') return;
+  const specs = getVehicleSpecs(v);
+  const moto = isMoto(v) || (specs && specs.kind === 'moto');
+  const ev = !!(specs && (specs.isElectric || v.fuel === 'eletrico' || !specs.oil));
+  const cfg = RideOffers.getConfig();
+  const hasTag = RideOffers.hasAffiliateTag(cfg);
+  let activeTopic = initialTopic && initialTopic !== 'none' ? initialTopic : 'all';
+
+  const topicChips = [
+    ['all', 'Recomendados'],
+    !ev ? ['oil', 'Óleo e filtros'] : null,
+    ['filters', 'Filtros'],
+    ['tires', 'Pneus'],
+    ['brake', 'Freios'],
+    moto ? ['chain', 'Corrente/Relação'] : null,
+    !ev ? ['spark', 'Velas'] : null,
+    ['battery', 'Bateria'],
+  ].filter(Boolean);
+
+  const renderBody = topic => {
+    const res = RideOffers.getOffersForVehicle(v, specs, topic);
+    const itemsHTML = res.items.length
+      ? res.items.map((it, idx) => `
+        <article class="offer-card">
+          <div class="offer-card-top">
+            <span class="offer-store ${it.primaryStore === 'ml' ? 'ml' : 'amz'}">${it.primaryStore === 'ml' ? 'Mercado Livre' : 'Amazon Brasil'}</span>
+            ${it.badge ? `<span class="pill neutral">${esc(it.badge)}</span>` : ''}
+          </div>
+          <div>
+            <h4>${esc(it.title)}</h4>
+            <p>${esc(it.subtitle || it.brand || '')}</p>
+          </div>
+          <div class="offer-card-foot">
+            <span class="offer-price">${esc(it.priceHint || 'Ver preço na loja')}</span>
+            <div class="offer-acts">
+              ${it.mlUrl ? `<button type="button" class="btn btn-sm btn-ml" data-offer-idx="${idx}" data-store="ml">${icon('ext')}Mercado Livre</button>` : ''}
+              ${it.amzUrl ? `<button type="button" class="btn btn-sm" data-offer-idx="${idx}" data-store="amazon">${icon('ext')}Amazon</button>` : ''}
+            </div>
+          </div>
+        </article>`).join('')
+      : `<div class="empty">${icon('bag')}<b>Nenhuma oferta para esta categoria</b><p>Tente escolher outra categoria acima ou ative Mercado Livre / Amazon em Ajustes.</p></div>`;
+
+    return {
+      res,
+      html: `
+        <div class="offers-summary">
+          <b>${esc(vFull(v))}${contextTitle ? ` · ${esc(contextTitle)}` : ''}</b>
+          <small>${esc(res.specSummary || 'Especificações da Ficha Técnica do seu veículo')}</small>
+        </div>
+        <div class="chips-scroll" role="group" aria-label="Filtrar ofertas por categoria">
+          ${topicChips.map(([k, lbl]) => `<button type="button" class="chip" data-ot="${k}" aria-pressed="${topic === k}">${lbl}</button>`).join('')}
+        </div>
+        <div class="offers-list">${itemsHTML}</div>
+        <div class="offer-disclosure">
+          ${icon('info')}
+          <span>Links de parceiros afiliados: o Ride pode receber uma comissão sem custo extra para você. Sempre confirme a compatibilidade com o ano/chassi do veículo antes da compra.${hasTag ? '' : ' <b>(Modo teste: configure suas tags em Ajustes → Ofertas e parceiros)</b>'}</span>
+        </div>`,
+    };
+  };
+
+  let currentItems = [];
+  const init = renderBody(activeTopic);
+  currentItems = init.res.items;
+
+  openSheet({
+    title: contextTitle ? `Ofertas · ${contextTitle}` : `Ofertas para ${vName(v)}`,
+    wide: true,
+    body: `<div id="offers-root">${init.html}</div>`,
+    foot: `<button type="button" class="btn btn-ghost" data-act="offers-config" style="margin-right:auto">${icon('sliders')}Tags de afiliado</button><button type="button" class="btn btn-primary" data-close>Fechar</button>`,
+    onMount: el => {
+      const root = $('#offers-root', el);
+      const wire = () => {
+        $$('[data-ot]', root).forEach(b => b.addEventListener('click', () => {
+          activeTopic = b.dataset.ot;
+          const next = renderBody(activeTopic);
+          currentItems = next.res.items;
+          root.innerHTML = next.html;
+          wire();
+        }));
+        $$('[data-offer-idx]', root).forEach(b => b.addEventListener('click', () => {
+          const item = currentItems[+b.dataset.offerIdx];
+          if (!item) return;
+          const store = b.dataset.store;
+          const url = store === 'amazon' ? item.amzUrl : item.mlUrl;
+          if (!url) return;
+          RideOffers.trackClick({ id: item.id, title: item.title, store, vehicle: vFull(v), url });
+          openExternal(url);
+        }));
+      };
+      wire();
+    },
+  });
+}
+function openAffiliateConfigSheet() {
+  if (typeof RideOffers === 'undefined') return;
+  const cfg = RideOffers.getConfig();
+  const sampleUrl = RideOffers.buildMlSearchUrl('kit troca de oleo 5w30 dexos1', cfg);
+  const clicks = RideOffers.getClickLog();
+  const clicksHTML = clicks.length
+    ? clicks.slice(0, 8).map(c => `<div class="offer-click-item"><b>${esc(c.store === 'amazon' ? 'Amazon' : 'Mercado Livre')} · ${esc(c.title)}</b><code>${esc(c.url)}</code></div>`).join('')
+    : '<p class="muted" style="font-size:12px">Nenhum clique registrado ainda. Abra uma oferta de um lembrete para testar o link gerado.</p>';
+
+  const body = `
+    <p class="muted" style="margin-bottom:12px">Configure aqui seus códigos de afiliado para testar os links rastreados no celular ou navegador antes de publicar.</p>
+    <div class="form-grid">
+      <p class="label full">Mercado Livre Afiliados</p>
+      <label class="field"><span>Etiqueta (matt_word)</span><input class="input num" id="af-mlw" maxlength="60" value="${esc(cfg.ml.matt_word || '')}" placeholder="ex.: rideapp"></label>
+      <label class="field"><span>Ferramenta (matt_tool)</span><input class="input num" id="af-mlt" maxlength="40" value="${esc(cfg.ml.matt_tool || '')}" placeholder="ex.: 12345678"></label>
+      <label class="field full" style="flex-direction:row;align-items:center;justify-content:space-between"><span>Exibir ofertas do Mercado Livre</span><span class="switch"><input type="checkbox" id="af-ml-on" ${cfg.ml.enabled ? 'checked' : ''}><span></span></span></label>
+      <p class="label full" style="margin-top:4px">Amazon Associados Brasil</p>
+      <label class="field full"><span>Tag de associado (-20)</span><input class="input num" id="af-amz" maxlength="50" value="${esc(cfg.amazon.tag || '')}" placeholder="ex.: rideapp-20"></label>
+      <label class="field full" style="flex-direction:row;align-items:center;justify-content:space-between"><span>Exibir ofertas da Amazon</span><span class="switch"><input type="checkbox" id="af-amz-on" ${cfg.amazon.enabled ? 'checked' : ''}><span></span></span></label>
+      <p class="label full" style="margin-top:4px">Catálogo remoto (Nível 2 · opcional)</p>
+      <label class="field full"><span>URL do offers.json</span><input class="input num" id="af-rem" maxlength="240" value="${esc(cfg.remoteCatalogUrl || '')}" placeholder="https://seusite.github.io/ride/offers.json"><small>Permite trocar ofertas e links curtos meli.la sem gerar novo APK.</small></label>
+      <div class="field full">
+        <span>Prévia do link gerado (Mercado Livre)</span>
+        <div class="offer-click-item"><code id="af-preview">${esc(sampleUrl)}</code></div>
+      </div>
+      <div class="field full">
+        <div class="row" style="justify-content:space-between"><span>Últimos cliques de teste (${clicks.length})</span>${clicks.length ? '<button type="button" class="btn btn-ghost btn-sm" id="af-clear-log">Limpar</button>' : ''}</div>
+        <div class="offer-click-log" id="af-log">${clicksHTML}</div>
+      </div>
+    </div>`;
+  const foot = `<button type="button" class="btn btn-ghost" id="af-sync" style="margin-right:auto">${icon('rotate')}Sincronizar JSON</button><button type="button" class="btn btn-ghost" data-close>Cancelar</button><button type="button" class="btn btn-primary" id="af-save">${icon('check')}Salvar</button>`;
+  openSheet({
+    title: 'Configurar afiliados',
+    wide: true,
+    body,
+    foot,
+    onMount: (el, close) => {
+      const updPreview = () => {
+        const tmp = { ml: { enabled: true, matt_word: $('#af-mlw', el).value.trim(), matt_tool: $('#af-mlt', el).value.trim() } };
+        $('#af-preview', el).textContent = RideOffers.buildMlSearchUrl('kit troca de oleo 5w30 dexos1', tmp);
+      };
+      $('#af-mlw', el).addEventListener('input', updPreview);
+      $('#af-mlt', el).addEventListener('input', updPreview);
+      const clr = $('#af-clear-log', el);
+      if (clr) clr.addEventListener('click', () => { RideOffers.clearClickLog(); $('#af-log', el).innerHTML = '<p class="muted" style="font-size:12px">Log limpo.</p>'; clr.remove(); });
+      $('#af-sync', el).addEventListener('click', async () => {
+        RideOffers.saveConfig({ remoteCatalogUrl: $('#af-rem', el).value.trim() });
+        const r = await RideOffers.syncRemote(true);
+        if (r.ok) toast(`Catálogo sincronizado (${r.count} itens)`, 'check');
+        else toast(r.reason === 'no-url' ? 'Informe a URL do offers.json primeiro' : 'Não foi possível baixar o catálogo remoto', 'alert');
+      });
+      $('#af-save', el).addEventListener('click', () => {
+        RideOffers.saveConfig({
+          ml: { enabled: $('#af-ml-on', el).checked, matt_word: $('#af-mlw', el).value.trim(), matt_tool: $('#af-mlt', el).value.trim() },
+          amazon: { enabled: $('#af-amz-on', el).checked, tag: $('#af-amz', el).value.trim() },
+          remoteCatalogUrl: $('#af-rem', el).value.trim(),
+        });
+        close();
+        toast('Configuração de afiliados salva', 'check');
+        rerender();
+      });
+    },
+  });
+}
 
 /* ---------- utils ---------- */
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -2759,6 +3020,7 @@ function pagePainel() {
     </div>
     <div class="card span-6">
       <div class="card-h"><h3><span class="card-ic">${icon('bell')}</span>Lembretes</h3><button class="btn btn-ghost btn-sm" data-act="nav" data-r="lembretes">Ver todos${icon('chevR')}</button></div>
+      ${dueOfferBannerHTML(v, rems)}
       ${rems.length ? `<div>${rems.slice(0, 4).map(x => remHTML(x.r, x.s, true)).join('')}</div>` : `<div class="empty">${icon('bell')}<p>Nenhum lembrete para este veículo.</p><button class="btn btn-sm" data-act="rem-add">${icon('plus')}Criar lembrete</button></div>`}
     </div>
     <div class="card span-6">
@@ -2829,7 +3091,10 @@ function expRowHTML(e, noDate) {
 function remHTML(r, s, compact) {
   const v = App.data ? App.data.vehicles.find(x => x.id === r.vehicleId) || App.veh() : null;
   const hint = specHintForReminder(r, v);
-  return `<div class="rem ${s.st}"><span class="ic">${icon(r.icon || 'wrench')}</span><div class="meta"><div class="row" style="justify-content:space-between;gap:8px"><b>${esc(r.title)}</b><span class="pill ${s.st}">${icon(s.st === 'good' ? 'check' : 'alert')}${s.label}</span></div><div class="bar"><i style="width:${Math.round(s.prog * 100)}%"></i></div><small>${esc(s.text)}${r.dueKm ? ` · aos ${kmFmt(r.dueKm)} km` : ''}${r.dueDate ? ` · ${fmtDate(r.dueDate)}` : ''}</small>${hint ? `<div class="rem-spec">${icon('doc')}<span>${hint}</span></div>` : ''}</div>
+  const topic = offerTopicForReminder(r);
+  const hot = s.st === 'bad' || s.st === 'warn';
+  const showOffer = v && topic !== 'none' && (!compact || hot);
+  return `<div class="rem ${s.st}"><span class="ic">${icon(r.icon || 'wrench')}</span><div class="meta"><div class="row" style="justify-content:space-between;gap:8px"><b>${esc(r.title)}</b><span class="pill ${s.st}">${icon(s.st === 'good' ? 'check' : 'alert')}${s.label}</span></div><div class="bar"><i style="width:${Math.round(s.prog * 100)}%"></i></div><small>${esc(s.text)}${r.dueKm ? ` · aos ${kmFmt(r.dueKm)} km` : ''}${r.dueDate ? ` · ${fmtDate(r.dueDate)}` : ''}</small>${hint ? `<div class="rem-spec">${icon('doc')}<span>${hint}</span></div>` : ''}${showOffer ? `<div class="rem-offer-row"><button type="button" class="offer-chip${hot ? ' hot' : ''}" data-act="offers-open" data-id="${v.id}" data-topic="${topic}" data-ctx="${esc(r.title)}">${icon('bag')}${hot ? 'Ver ofertas para esta troca' : 'Ver ofertas'}</button></div>` : ''}</div>
     ${compact ? '' : `<div class="side-actions"><button class="btn btn-sm" data-act="rem-done" data-id="${r.id}">${icon('check')}Feito</button><button class="icon-btn" data-act="rem-edit" data-id="${r.id}" aria-label="Editar lembrete">${icon('edit')}</button></div>`}</div>`;
 }
 
@@ -3047,9 +3312,11 @@ function specsTabHTML(v) {
   const evKm = s.evServiceKm || (s.electric && s.electric.batteryCheckKm) || 20000;
   const redKm = s.reducerKm || (s.electric && s.electric.reducerFluidKm) || 40000;
   const fRow = (lbl, code) => code ? `<div class="filter-row"><div class="meta"><small>${lbl}</small><b>${esc(code)}</b></div><button type="button" class="btn btn-sm" data-act="copy" data-v="${esc(code)}" data-msg="Código copiado">${icon('copy')}Copiar</button></div>` : '';
+  const offOn = offersEnabled();
+  const offBtn = (topic, ctx, lbl = 'Ofertas') => offOn ? `<button type="button" class="btn btn-sm spec-offer-btn" data-act="offers-open" data-id="${v.id}" data-topic="${topic}" data-ctx="${esc(ctx)}">${icon('bag')}${lbl}</button>` : '';
   const oilCard = ev
     ? `<div class="spec-card">
-        <div class="spec-card-h"><h4>${icon('gauge')}Sistema Elétrico e Redutor</h4><span class="pill good">100% Elétrico</span></div>
+        <div class="spec-card-h"><h4>${icon('gauge')}Sistema Elétrico e Redutor</h4><div class="row" style="gap:6px"><span class="pill good">100% Elétrico</span>${offBtn('review', 'Acessórios EV')}</div></div>
         <div class="spec-hero">
           <div class="spec-metric accent"><span class="label">Revisão elétrica</span><b>${kmFmt(evKm)}<small>km</small></b></div>
           <div class="spec-metric"><span class="label">Óleo do redutor</span><b>${kmFmt(redKm)}<small>km</small></b></div>
@@ -3057,7 +3324,7 @@ function specsTabHTML(v) {
         <p class="muted" style="font-size:12.5px">${esc(s.notes || 'Este veículo não utiliza óleo de motor nem velas de ignição. Foque na inspeção da bateria, fluido de freio e calibragem.')}</p>
       </div>`
     : `<div class="spec-card">
-        <div class="spec-card-h"><h4>${icon('drop')}Óleo do Motor</h4><span class="pill neutral">${kmFmt(s.oil.intervalKm || (moto ? 4000 : 10000))} km · ${s.oil.intervalMonths || (moto ? 6 : 12)} meses</span></div>
+        <div class="spec-card-h"><h4>${icon('drop')}Óleo do Motor</h4><div class="row" style="gap:6px"><span class="pill neutral">${kmFmt(s.oil.intervalKm || (moto ? 4000 : 10000))} km · ${s.oil.intervalMonths || (moto ? 6 : 12)} meses</span>${offBtn('oil', 'Óleo e filtros')}</div></div>
         <div class="spec-hero">
           <div class="spec-metric accent"><span class="label">Capacidade (c/ filtro)</span><b>${num(s.oil.liters, s.oil.liters % 1 && Math.round(s.oil.liters * 100) % 10 ? 2 : 1)}<small>L</small></b></div>
           <div class="spec-metric"><span class="label">Viscosidade</span><b>${esc(s.oil.viscosity)}</b></div>
@@ -3090,15 +3357,15 @@ function specsTabHTML(v) {
     </div>
     ${oilCard}
     <div class="spec-card">
-      <div class="spec-card-h"><h4>${icon('wheel')}Pneus e Calibragem</h4><span class="pill neutral num">${esc(s.tires.size)}</span></div>
+      <div class="spec-card-h"><h4>${icon('wheel')}Pneus e Calibragem</h4><div class="row" style="gap:6px"><span class="pill neutral num">${esc(s.tires.size)}</span>${offBtn('tires', 'Pneus e calibragem')}</div></div>
       <div class="tire-grid">
         <div class="tire-box"><span class="label">${frontLbl}${s.tires.frontSize ? ` · ${esc(s.tires.frontSize)}` : ''}</span><div class="tire-psi"><b>${esc(s.tires.psiFront)}</b><span>${normLbl}</span></div><small>${loadLbl}: <b>${esc(s.tires.psiLoadedFront)} PSI</b></small></div>
         <div class="tire-box"><span class="label">${rearLbl}${s.tires.rearSize ? ` · ${esc(s.tires.rearSize)}` : ''}</span><div class="tire-psi"><b>${esc(s.tires.psiRear)}</b><span>${normLbl}</span></div><small>${loadLbl}: <b>${esc(s.tires.psiLoadedRear)} PSI</b></small></div>
       </div>
     </div>
-    ${fltRows ? `<div class="spec-card"><div class="spec-card-h"><h4>${icon('box')}Filtros e Elementos</h4><span class="label">${moto ? 'Motopeças' : 'Autopeças'}</span></div><div class="filter-list">${fltRows}</div></div>` : ''}
+    ${fltRows ? `<div class="spec-card"><div class="spec-card-h"><h4>${icon('box')}Filtros e Elementos</h4><div class="row" style="gap:6px"><span class="label">${moto ? 'Motopeças' : 'Autopeças'}</span>${offBtn('filters', 'Filtros')}</div></div><div class="filter-list">${fltRows}</div></div>` : ''}
     <div class="spec-card">
-      <div class="spec-card-h"><h4>${icon('wrench')}Fluidos e Itens Periódicos</h4></div>
+      <div class="spec-card-h"><h4>${icon('wrench')}Fluidos e Itens Periódicos</h4>${offBtn(moto ? 'chain' : 'brake', 'Fluidos e peças')}</div>
       <div class="fluid-grid">
         <div class="fluid-item"><span class="label">Fluido de freio</span><b>${esc(s.fluids.brake || 'DOT 4')}</b><small>Troca a cada ${(s.intervals && s.intervals.brakeFluidMonths) || 24} meses</small></div>
         <div class="fluid-item"><span class="label">Arrefecimento</span><b>${esc(s.fluids.coolant || (moto ? 'Refrigerado a ar' : 'Aditivo orgânico'))}</b><small>${ev ? 'Sistema da bateria' : /ar\b/i.test(String(s.fluids.coolant || '')) ? 'Sem líquido radiador' : 'Proporção recomendada'}</small></div>
@@ -3107,6 +3374,7 @@ function specsTabHTML(v) {
         <div class="fluid-item"><span class="label">${moto ? 'Comando / Transmissão' : 'Comando'}</span><b>${esc((s.intervals && s.intervals.beltType) || 'Consultar manual')}</b><small>${s.intervals && s.intervals.beltKm ? `Troca / revisão prevista aos ${kmFmt(s.intervals.beltKm)} km` : ev ? 'Sem troca periódica' : 'Verificação preventiva'}</small></div>
       </div>
     </div>
+    ${offOn ? `<div class="offer-banner" style="margin-bottom:0"><div class="meta"><b>${icon('bag')}Peças certas para o seu ${esc(vName(v))}</b><small>Veja óleo, filtros, pneus e fluidos compatíveis no Mercado Livre e Amazon.</small></div><button type="button" class="btn btn-sm btn-ml" data-act="offers-open" data-id="${v.id}" data-topic="all">${icon('bag')}Ver ofertas</button></div>` : ''}
     <p class="spec-disclaimer">Valores de referência para a versão mais comum deste modelo. Sempre confirme no manual do proprietário do seu veículo.</p>
   </div>`;
 }
@@ -3770,6 +4038,7 @@ function pageLembretes() {
     <div class="kpi"><span class="label">Em breve</span><span class="v">${cnt('warn')}</span><span class="foot"><span class="pill warn">${icon('alert')}Até 1.000 km ou 30 dias</span></span></div>
     <div class="kpi"><span class="label">Em dia</span><span class="v">${cnt('good')}</span><span class="foot"><span class="pill good">${icon('check')}Tudo certo</span></span></div>
   </div>
+  ${dueOfferBannerHTML(v, rems)}
   <div class="card">${rems.length ? rems.map(x => remHTML(x.r, x.s, false)).join('') : `<div class="empty">${icon('bell')}<b>Nenhum lembrete</b><p>Crie lembretes de troca de óleo, revisão, pneus, seguro e licenciamento.</p></div>`}</div>`;
 }
 function openReminderSheet(rem) {
@@ -3866,6 +4135,12 @@ function pageAjustes() {
       ${[['askNote', 'Perguntar o destino ao encerrar', 'Anote para onde foi e o motivo (trabalho, pessoal…)', true], ['map', 'Mostrar o mapa no percurso', 'Baixa o mapa da internet (OpenStreetMap). Sem internet, só o traçado aparece', true], ['geocode', 'Mostrar o nome das ruas', 'Saída e chegada de cada viagem. Usa a internet (OpenStreetMap)', true], ['navOnStart', 'Abrir o Google Maps ao começar pelo rádio', 'Quando a viagem começa sozinha, o Google Maps abre para você escolher a rota', false], ['carModeAuto', 'Abrir o modo veículo ao começar', 'Tela grande com velocidade e distância, para o celular no suporte', false]].map(([k, n, sub, def]) => `<div class="set-row"><div class="meta"><b>${n}</b><small>${sub}</small></div><span class="switch"><input type="checkbox" data-set="${k}" ${(d.settings[k] ?? def) ? 'checked' : ''} aria-label="${n}"><span></span></span></div>`).join('')}
       <div class="set-row"><div class="meta"><b>Lugares salvos</b><small>${places().filter(p => p.q || p.lat != null).length} com endereço</small></div><button class="btn btn-sm" data-act="maps">${icon('nav')}Abrir</button></div>
     </div>
+    <div class="card">
+      <div class="card-h"><h3><span class="card-ic">${icon('bag')}</span>Ofertas e parceiros</h3>${typeof RideOffers !== 'undefined' && RideOffers.hasAffiliateTag() ? '<span class="pill good">Afiliado ativo</span>' : '<span class="pill neutral">Modo teste</span>'}</div>
+      <div class="set-row"><div class="meta"><b>Mostrar ofertas nos lembretes e ficha</b><small>Sugere óleo, filtros, pneus e fluidos compatíveis com o seu veículo</small></div><span class="switch"><input type="checkbox" id="set-offers" ${offersEnabled() ? 'checked' : ''} aria-label="Mostrar ofertas"><span></span></span></div>
+      <div class="set-row"><div class="meta"><b>Tags de afiliado (ML / Amazon)</b><small>Configure matt_word, matt_tool, tag da Amazon e veja os cliques de teste</small></div><button class="btn btn-sm" data-act="offers-config">${icon('sliders')}Configurar</button></div>
+      ${App.veh() ? `<div class="set-row"><div class="meta"><b>Testar vitrine de ofertas</b><small>Abre as ofertas geradas para ${esc(vName(App.veh()))}</small></div><button class="btn btn-sm btn-ml" data-act="offers-open" data-id="${App.veh().id}" data-topic="all">${icon('bag')}Abrir</button></div>` : ''}
+    </div>
     <div class="card" style="grid-column:1/-1">
       <div class="card-h"><h3><span class="card-ic">${icon('download')}</span>Instalar o Ride</h3>${standalone ? '<span class="pill good">' + icon('check') + 'Instalado</span>' : ''}</div>
       <div class="set-grid" style="gap:20px">
@@ -3887,6 +4162,7 @@ function afterAjustes() {
   });
   [['#set-athr', 'autoThr'], ['#set-adur', 'autoDur'], ['#set-adays', 'pendingDays']].forEach(([q, k]) => { const el = $(q); if (el) el.addEventListener('change', () => { d.settings[k] = +el.value; App.save(); NativeBridge.syncSoon(); toast('Preferência salva'); }); });
   const sc = $('#set-acc'); if (sc) sc.addEventListener('change', () => { d.settings.minAcc = +sc.value; App.save(); toast('Precisão do GPS ajustada', 'pin'); });
+  const so = $('#set-offers'); if (so && typeof RideOffers !== 'undefined') so.addEventListener('change', () => { RideOffers.saveConfig({ enabled: so.checked }); toast(so.checked ? 'Ofertas ativadas' : 'Ofertas ocultadas', 'bag'); rerender(); });
   const fi = $('#import-file'); if (fi) fi.addEventListener('change', () => { const f = fi.files[0]; if (f) importBackup(f); fi.value = ''; });
 }
 async function exportBackup() {
@@ -4499,6 +4775,8 @@ const ACTIONS = {
   'select-vehicle': el => selectVehicle(el.dataset.id),
   'open-editor': el => { App.ui.edit = el.dataset.id; App.ui.tab = el.dataset.tab || 'specs'; closeSheet(true); if (App.route === 'garagem') rerender(); else go('garagem'); },
   'specs-edit': el => { const v = App.data.vehicles.find(x => x.id === el.dataset.id) || editVeh(); if (v) openSpecsSheet(v); },
+  'offers-open': el => { const v = (el.dataset.id && App.data && App.data.vehicles.find(x => x.id === el.dataset.id)) || editVeh() || App.veh(); if (v) openOffersSheet(v, el.dataset.topic || 'all', el.dataset.ctx || ''); },
+  'offers-config': () => openAffiliateConfigSheet(),
   'garage-back': () => { App.ui.edit = null; rerender(); },
   'add-vehicle': () => openAddVehicle(),
   'editor-tab': el => { App.ui.tab = el.dataset.t; $$('.tabs [role=tab]').forEach(b => b.setAttribute('aria-selected', String(b === el))); const v = editVeh(); $('#tab-body').innerHTML = tabBody(v); const f = $('#f-veh'); if (f) f.addEventListener('submit', e => { e.preventDefault(); saveVehData(v); }); },
@@ -4678,6 +4956,7 @@ function boot() {
   // build the app underneath while the intro plays
   const s = Store.get(K.session); const acc = s && Accounts.get(s.id);
   if (acc) enterApp(acc, true); else renderAuth('pick');
+  if (typeof RideOffers !== 'undefined') RideOffers.syncRemote();
   setTimeout(finish, 3700);
   if ('storage' in navigator && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 }
