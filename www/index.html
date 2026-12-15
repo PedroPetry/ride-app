@@ -1419,6 +1419,7 @@ button.li:hover::before, button.li:hover + .li::before { opacity: 0; }
 <script src="vehicles-database-v3.js"></script>
 <script src="motos-database.js"></script>
 <script src="offers-catalog.js"></script>
+<script src="storage-idb.js"></script>
 <script>
 /* ===== Ride — logo & icons ===== */
 const ICONS = {
@@ -1821,21 +1822,40 @@ const fmtDur = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const AVATAR_COLORS = ['#E06A00', '#2F6FE4', '#11803A', '#9B3FD1', '#C42F2F', '#0F8A8A', '#B7791F'];
 
-/* ---------- storage (on this device only) ---------- */
+/* ---------- storage (on this device only — IndexedDB via RideDB, com fallback localStorage) ---------- */
 const Store = {
   mem: {}, ok: true,
   get(k, def = null) {
+    if (typeof RideDB !== 'undefined') {
+      const v = RideDB.getKV(k, undefined);
+      if (v !== undefined) return v;
+    }
     try { const v = localStorage.getItem(k); if (v != null) return JSON.parse(v); } catch (e) { this.ok = false; }
     return k in this.mem ? this.mem[k] : def;
   },
   set(k, v) {
     this.mem[k] = v;
+    if (typeof RideDB !== 'undefined' && RideDB.ready) {
+      const ok = RideDB.setKV(k, v);
+      if (!ok) this.ok = false;
+      return ok;
+    }
     try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { this.ok = false; return false; }
   },
-  del(k) { delete this.mem[k]; try { localStorage.removeItem(k); } catch (e) {} },
-  usage() { try { let n = 0; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('ride:')) n += (localStorage.getItem(k) || '').length; } return n * 2; } catch (e) { return 0; } },
+  del(k) {
+    delete this.mem[k];
+    if (typeof RideDB !== 'undefined') RideDB.delKV(k);
+    try { localStorage.removeItem(k); } catch (e) {}
+  },
+  usage() {
+    if (typeof RideDB !== 'undefined' && RideDB.ready) return RideDB.stats().totalBytes;
+    try { let n = 0; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('ride:')) n += (localStorage.getItem(k) || '').length; } return n * 2; } catch (e) { return 0; }
+  },
+  stats() {
+    if (typeof RideDB !== 'undefined') return RideDB.stats();
+    return { mode: 'localStorage', totalBytes: this.usage(), photoCount: 0, tripPathCount: 0, quotaBytes: 0, persisted: false };
+  },
 };
-try { localStorage.setItem('ride:probe', '1'); localStorage.removeItem('ride:probe'); } catch (e) { Store.ok = false; }
 const K = { accounts: 'ride:v1:accounts', session: 'ride:v1:session', data: id => 'ride:v1:data:' + id, prefs: 'ride:v1:prefs' };
 
 /* ---------- password hashing (PBKDF2, with SHA-256 fallback) ---------- */
@@ -2067,12 +2087,13 @@ function makeDemoData() {
   return d;
 }
 
-/* ---------- Car photos: the user's own picture of each car, stored on this device ---------- */
+/* ---------- Car photos: the user's own picture of each car, stored on this device (Blob in IndexedDB) ---------- */
 const Photos = {
   mem: {}, MAX: 1280, QUALITY: 0.82,
   key: id => 'ride:v1:photo:' + id,
   get(id) {
     if (!id) return null;
+    if (typeof RideDB !== 'undefined' && RideDB.ready) return RideDB.getPhoto(id);
     if (id in this.mem) return this.mem[id];
     let v = null;
     try { v = localStorage.getItem(this.key(id)); } catch (e) {}
@@ -2082,12 +2103,21 @@ const Photos = {
   has(id) { return !!this.get(id); },
   /** Returns false when the browser has no room left (the photo then lives only until the app is closed). */
   set(id, url) {
+    if (typeof RideDB !== 'undefined' && RideDB.ready) return RideDB.setPhoto(id, url);
     this.mem[id] = url;
     try { localStorage.setItem(this.key(id), url); return true; } catch (e) { return false; }
   },
-  del(id) { delete this.mem[id]; try { localStorage.removeItem(this.key(id)); } catch (e) {} },
+  del(id) {
+    delete this.mem[id];
+    if (typeof RideDB !== 'undefined') RideDB.delPhoto(id);
+    try { localStorage.removeItem(this.key(id)); } catch (e) {}
+  },
   /** Everything stored for the given vehicles: { vehicleId: dataURL } (used by the backup). */
-  collect(vehicles) { const o = {}; vehicles.forEach(v => { const p = this.get(v.id); if (p) o[v.id] = p; }); return o; },
+  collect(vehicles) { const o = {}; vehicles.forEach(v => { const p = this.get(v.id); if (p && p.startsWith('data:image/')) o[v.id] = p; }); return o; },
+  async collectAsync(vehicles) {
+    if (typeof RideDB !== 'undefined' && RideDB.ready) return RideDB.collectPhotosAsync(vehicles);
+    return this.collect(vehicles);
+  },
   restore(map, validIds) {
     let ok = true;
     Object.keys(map || {}).forEach(id => {
@@ -4092,7 +4122,13 @@ let _installEvt = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); _installEvt = e; if (App.route === 'ajustes') rerender(); });
 function pageAjustes() {
   const d = App.data, a = App.acc, mode = d.settings.theme || 'auto';
-  const used = Store.usage();
+  const st = Store.stats();
+  const fmtBytes = b => !b ? 'menos de 1 KB' : b >= 1048576 ? num(b / 1048576, 1) + ' MB' : num(Math.max(1, b / 1024), 0) + ' KB';
+  const isIdb = st.mode === 'indexeddb';
+  const quotaTxt = isIdb && st.quotaBytes ? ` · espaço livre amplo (${st.quotaBytes >= 1073741824 ? num(st.quotaBytes / 1073741824, 1) + ' GB' : num(st.quotaBytes / 1048576, 0) + ' MB'} disponíveis)` : '';
+  const detailBits = [];
+  if (st.photoCount) detailBits.push(`${st.photoCount} ${st.photoCount === 1 ? 'foto' : 'fotos'}`);
+  if (st.tripPathCount) detailBits.push(`${st.tripPathCount} ${st.tripPathCount === 1 ? 'trajeto GPS' : 'trajetos GPS'}`);
   const standalone = window.matchMedia && matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   return `
   <div class="set-grid">
@@ -4109,8 +4145,8 @@ function pageAjustes() {
       <div class="set-row"><div class="meta"><b>Sair</b><small>Volta para a tela de contas</small></div><button class="btn btn-sm" data-act="logout">${icon('logout')}Sair</button></div>
     </div>
     <div class="card">
-      <div class="card-h"><h3><span class="card-ic">${icon('device')}</span>Seus dados</h3></div>
-      <div class="offline-note">${icon('device')}<span>Tudo fica salvo neste aparelho (${used ? num(used / 1024, 0) + ' KB' : 'menos de 1 KB'} usados). Nada vai para a internet. Faça um backup para guardar ou levar para o celular ou o computador.</span></div>
+      <div class="card-h"><h3><span class="card-ic">${icon('device')}</span>Seus dados</h3><span class="pill ${isIdb ? 'good' : 'neutral'}">${isIdb ? 'IndexedDB offline' : 'Modo básico'}</span></div>
+      <div class="offline-note">${icon('device')}<span>Tudo fica salvo no banco offline deste aparelho (${fmtBytes(st.totalBytes)} usados${detailBits.length ? ' · ' + detailBits.join(', ') : ''}${quotaTxt}). Nada vai para a internet. Faça um backup para guardar ou levar para outro aparelho.</span></div>
       <div class="set-row"><div class="meta"><b>Exportar backup</b><small>Arquivo .json com conta, veículos e gastos</small></div><button class="btn btn-sm" data-act="export">${icon('download')}Exportar</button></div>
       <div class="set-row"><div class="meta"><b>Importar backup</b><small>Restaura um arquivo exportado pelo Ride</small></div><label class="btn btn-sm" style="position:relative;overflow:hidden">${icon('upload')}Importar<input type="file" id="import-file" accept="application/json,.json" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label></div>
       <div class="set-row"><div class="meta"><b>Apagar conta</b><small>Remove a conta e todos os dados deste aparelho</small></div><button class="btn btn-sm btn-danger" data-act="acc-delete">${icon('trash')}Apagar</button></div>
@@ -4166,7 +4202,8 @@ function afterAjustes() {
   const fi = $('#import-file'); if (fi) fi.addEventListener('change', () => { const f = fi.files[0]; if (f) importBackup(f); fi.value = ''; });
 }
 async function exportBackup() {
-  const payload = { app: 'Ride', format: 2, exportedAt: new Date().toISOString(), account: App.acc, data: App.data, photos: Photos.collect(App.data.vehicles) };
+  const photos = await Photos.collectAsync(App.data.vehicles);
+  const payload = { app: 'Ride', format: 2, exportedAt: new Date().toISOString(), account: App.acc, data: App.data, photos };
   const json = JSON.stringify(payload, null, 1), name = `ride-backup-${todayISO()}.json`;
   try {
     if (window.claude && window.claude.use) {
@@ -4944,18 +4981,25 @@ function introMark() {
   <g class="glow or"><path class="m-lo" pathLength="1" d="${O}"/><path class="m-ho" pathLength="1" d="${O}"/></g>
 </svg>`;
 }
-function boot() {
+async function boot() {
   applyTheme(getPrefs().theme);
   const intro = document.createElement('div');
   intro.className = 'intro'; intro.setAttribute('aria-label', 'Abrindo o Ride');
   intro.innerHTML = `<div class="intro-stack">${introMark()}<div class="wordmark" aria-hidden="true">${'RIDE'.split('').map((c, i) => `<span style="animation-delay:${2.5 + i * 0.09}s">${c}</span>`).join('')}</div></div><div class="intro-skip">Toque para pular</div>`;
   document.body.appendChild(intro);
-    let done = false;
+  let done = false;
   const finish = () => { if (done) return; done = true; intro.classList.add('out'); setTimeout(() => intro.remove(), 600); };
   intro.addEventListener('click', finish);
+  // inicializa o banco offline IndexedDB (e migra dados antigos do localStorage automaticamente)
+  const dbInfo = typeof RideDB !== 'undefined' ? await RideDB.init() : null;
+  if (dbInfo && dbInfo.mode === 'memory') Store.ok = false;
+  applyTheme(getPrefs().theme);
   // build the app underneath while the intro plays
   const s = Store.get(K.session); const acc = s && Accounts.get(s.id);
   if (acc) enterApp(acc, true); else renderAuth('pick');
+  if (dbInfo && dbInfo.migrated && (dbInfo.migrated.keys || dbInfo.migrated.photos)) {
+    setTimeout(() => toast('Dados migrados para o banco offline IndexedDB', 'check'), 900);
+  }
   if (typeof RideOffers !== 'undefined') RideOffers.syncRemote();
   setTimeout(finish, 3700);
   if ('storage' in navigator && navigator.storage.persist) navigator.storage.persist().catch(() => {});
