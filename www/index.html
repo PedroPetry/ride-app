@@ -1104,7 +1104,7 @@ button.li:hover::before, button.li:hover + .li::before { opacity: 0; }
 }
 .scrim.on { opacity: 1; }
 .sheet {
-  width: 100%; max-width: 560px; max-height: calc(100% - 32px); overflow-y: auto; overscroll-behavior: contain;
+  width: 100%; max-width: 560px; max-height: calc(100% - 32px); overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
   background: var(--surface); border-radius: 22px; border: 1px solid var(--line);
   box-shadow: var(--shadow-pop), inset 0 1px 0 var(--hl);
   transform: translateY(16px) scale(.975); opacity: .6;
@@ -1118,10 +1118,11 @@ button.li:hover::before, button.li:hover + .li::before { opacity: 0; }
   background: color-mix(in srgb, var(--surface) 88%, transparent);
   backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
 }
-.sheet-h h2 { font-size: 17px; font-weight: 700; letter-spacing: -.025em; }
-.sheet-h .icon-btn { width: 34px; height: 34px; background: var(--surface-2); border-radius: 50%; }
+.sheet-h h2 { font-size: 17px; font-weight: 700; letter-spacing: -.025em; min-width: 0; overflow-wrap: anywhere; }
+.sheet-h .icon-btn { width: 34px; height: 34px; background: var(--surface-2); border-radius: 50%; flex: none; }
 .sheet-h .icon-btn svg.i { width: 16px; height: 16px; }
-.sheet-b { padding: 4px 22px 22px; display: grid; gap: 16px; }
+.sheet-b { padding: 4px 22px 22px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.sheet-b > * { min-width: 0; max-width: 100%; }
 .sheet-b > p.muted:first-child { font-size: 14px; line-height: 1.55; }
 .sheet-f {
   position: sticky; bottom: 0; display: flex; gap: 8px; justify-content: flex-end;
@@ -1360,19 +1361,24 @@ button.li:hover::before, button.li:hover + .li::before { opacity: 0; }
 .offer-banner .meta small { font-size: 12px; color: var(--fg-2); line-height: 1.4; }
 .spec-offer-btn { min-height: 28px; height: 28px; padding: 0 10px; font-size: 12px; }
 .spec-offer-btn svg.i { width: 13px; height: 13px; }
+#offers-root { min-width: 0; max-width: 100%; overflow: hidden; }
+#offers-root .chips-scroll { max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .offers-summary {
-  display: grid; gap: 4px; padding: 12px 14px; border-radius: 13px; margin-bottom: 12px;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 12px 14px; border-radius: 13px; margin-bottom: 12px;
   background: radial-gradient(110% 150% at 100% 0%, var(--accent-soft), transparent 65%), var(--surface-2);
   border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
+  min-width: 0; max-width: 100%;
 }
-.offers-summary b { font-size: 14px; font-weight: 700; color: var(--fg); }
-.offers-summary small { font-size: 12px; color: var(--fg-2); font-family: var(--f-data); }
-.offers-list { display: grid; gap: 10px; margin-top: 12px; }
+.offers-summary b { font-size: 14px; font-weight: 700; color: var(--fg); overflow-wrap: anywhere; }
+.offers-summary small { font-size: 12px; color: var(--fg-2); font-family: var(--f-data); overflow-wrap: anywhere; }
+.offers-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 12px; min-width: 0; max-width: 100%; }
 .offer-card {
-  display: grid; gap: 10px; padding: 14px; border-radius: 14px;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 14px; border-radius: 14px;
   background: var(--surface-2); border: 1px solid var(--line);
   transition: border-color .18s, transform .18s var(--ease);
+  min-width: 0; max-width: 100%;
 }
+.offer-card > * { min-width: 0; }
 .offer-card:hover { border-color: var(--line-2); }
 .offer-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .offer-store {
@@ -1384,11 +1390,11 @@ button.li:hover::before, button.li:hover + .li::before { opacity: 0; }
 [data-theme="dark"] .offer-store.ml { color: #ffe159; }
 .offer-store.amz { background: rgba(255, 153, 0, .14); color: #c77400; border: 1px solid rgba(255, 153, 0, .3); }
 [data-theme="dark"] .offer-store.amz { color: #ffb84d; }
-.offer-card h4 { font-size: 14px; font-weight: 700; letter-spacing: -.015em; line-height: 1.3; color: var(--fg); }
-.offer-card p { font-size: 12.5px; color: var(--fg-2); line-height: 1.45; }
+.offer-card h4 { font-size: 14px; font-weight: 700; letter-spacing: -.015em; line-height: 1.35; color: var(--fg); overflow-wrap: anywhere; }
+.offer-card p { font-size: 12.5px; color: var(--fg-2); line-height: 1.45; overflow-wrap: anywhere; }
 .offer-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding-top: 2px; }
 .offer-price { font-family: var(--f-data); font-size: 12.5px; font-weight: 650; color: var(--fg-2); }
-.offer-acts { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.offer-acts { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; max-width: 100%; }
 .btn-ml {
   background: linear-gradient(180deg, #ffe600, #f5ce00);
   color: #16181d; border: 1px solid rgba(0, 0, 0, .14); font-weight: 700;
@@ -1399,8 +1405,9 @@ button.li:hover::before, button.li:hover + .li::before { opacity: 0; }
   display: flex; align-items: flex-start; gap: 8px; margin-top: 14px;
   padding: 10px 12px; border-radius: 11px;
   background: var(--surface-2); border: 1px solid var(--line);
-  font-size: 11.5px; color: var(--fg-3); line-height: 1.45;
+  font-size: 11.5px; color: var(--fg-3); line-height: 1.45; min-width: 0; max-width: 100%;
 }
+.offer-disclosure span { min-width: 0; overflow-wrap: anywhere; }
 .offer-disclosure svg.i { width: 14px; height: 14px; flex: none; margin-top: 2px; color: var(--fg-3); }
 .offer-click-log { display: grid; gap: 6px; max-height: 180px; overflow: auto; }
 .offer-click-item {
@@ -2082,6 +2089,21 @@ const Photos = {
     return ok;
   },
   /** Reads a picture chosen by the user, fixes its orientation, shrinks it and returns a JPEG data URL. */
+  async takeNativePhoto() {
+    const s = this.st, P = RN(); if (!s || !P || !P.takePhoto) return;
+    s.err = '';
+    try {
+      const r = await P.takePhoto();
+      if (!r || !r.dataUrl) return;
+      s.img = r.dataUrl;
+      this.run(s.img);
+    } catch (e) {
+      const code = (e && (e.code || e.message)) || '';
+      if (/cancel/i.test(String(code))) return;
+      s.err = (e && e.message) || 'Não foi possível abrir a câmera.';
+      this.paint();
+    }
+  },
   async fromFile(file) {
     if (!file || !/^image\//.test(file.type || 'image/')) throw new Error('Esse arquivo não é uma imagem.');
     if (file.size > 40 * 1024 * 1024) throw new Error('A imagem é grande demais. Escolha uma de até 40 MB.');
@@ -3324,12 +3346,19 @@ const OS = {
     const err = s.err ? `<div class="note warn">${icon('alert')}<span>${esc(s.err)}</span></div>` : '';
     if (s.busy) { b.innerHTML = `${s.img ? `<img src="${s.img}" alt="Foto da ordem de serviço" style="max-height:180px;border-radius:12px;display:block;margin:0 auto 12px">` : ''}<div class="empty"><span class="led on"></span><p>${esc(s.busy)}</p></div>`; return; }
     if (!r) {
+      const hasNativeCam = !!(RN() && window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'android');
       b.innerHTML = `${err}<p class="muted" style="margin-bottom:12px">Fotografe a ordem de serviço bem iluminada e revise os itens antes de lançar.</p>
-        <div class="row" style="gap:10px;flex-wrap:wrap"><label class="btn btn-primary" style="cursor:pointer">${icon('camera')}Tirar foto<input type="file" accept="image/*" capture="environment" id="os-cam" hidden></label>
+        <div class="row" style="gap:10px;flex-wrap:wrap">${hasNativeCam
+          ? `<button type="button" class="btn btn-primary" data-os="cam-native">${icon('camera')}Tirar foto</button>`
+          : `<label class="btn btn-primary" style="cursor:pointer">${icon('camera')}Tirar foto<input type="file" accept="image/*" capture="environment" id="os-cam" hidden></label>`}
         <label class="btn" style="cursor:pointer">${icon('image')}Escolher da galeria<input type="file" accept="image/*" id="os-gal" hidden></label></div>
         <details style="margin-top:14px"><summary class="muted" style="cursor:pointer">Colar texto da ordem</summary><textarea class="input" id="os-txt" rows="5" style="width:100%;margin-top:8px" placeholder="Cole aqui o texto da ordem"></textarea><button type="button" class="btn btn-sm" data-os="text" style="margin-top:8px">Ler texto</button></details>`;
       const on = e => { const f = e.target.files && e.target.files[0]; if (f) this.fromFile(f); };
-      $('#os-cam', b).addEventListener('change', on); $('#os-gal', b).addEventListener('change', on);
+      const camBtn = $('[data-os="cam-native"]', b);
+      if (camBtn) camBtn.addEventListener('click', () => this.takeNativePhoto());
+      const camInp = $('#os-cam', b);
+      if (camInp) camInp.addEventListener('change', on);
+      $('#os-gal', b).addEventListener('change', on);
       $('[data-os="text"]', b).addEventListener('click', () => { const t = $('#os-txt', b).value; if (!t.trim()) return; s.res = this.parse(t); s.via = 'texto'; this.paint(); });
       return;
     }
@@ -3362,6 +3391,21 @@ const OS = {
       else if (a === 'restart') { s.res = null; s.img = ''; s.err = ''; this.paint(); }
       else if (a === 'save') this.save(b);
     });
+  },
+  async takeNativePhoto() {
+    const s = this.st, P = RN(); if (!s || !P || !P.takePhoto) return;
+    s.err = '';
+    try {
+      const r = await P.takePhoto();
+      if (!r || !r.dataUrl) return;
+      s.img = r.dataUrl;
+      this.run(s.img);
+    } catch (e) {
+      const code = (e && (e.code || e.message)) || '';
+      if (/cancel/i.test(String(code))) return;
+      s.err = (e && e.message) || 'Não foi possível abrir a câmera.';
+      this.paint();
+    }
   },
   async fromFile(file) {
     const s = this.st; if (!s) return; s.err = '';

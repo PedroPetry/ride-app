@@ -2,27 +2,39 @@ package app.ride.nativebridge;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothManager;
 import android.bluetooth.BluetoothProfile;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Matrix;
+import android.media.ExifInterface;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.PowerManager;
+import android.provider.MediaStore;
 import android.provider.Settings;
+import android.util.Base64;
+import androidx.activity.result.ActivityResult;
+import androidx.core.content.FileProvider;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.PermissionState;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.util.HashSet;
 import java.util.Set;
 import org.json.JSONArray;
@@ -36,11 +48,13 @@ import org.json.JSONObject;
         @Permission(alias = "background", strings = { "android.permission.ACCESS_BACKGROUND_LOCATION" }),
         @Permission(alias = "bluetooth", strings = { "android.permission.BLUETOOTH_CONNECT" }),
         @Permission(alias = "notifications", strings = { "android.permission.POST_NOTIFICATIONS" }),
-        @Permission(alias = "activity", strings = { "android.permission.ACTIVITY_RECOGNITION" })
+        @Permission(alias = "activity", strings = { "android.permission.ACTIVITY_RECOGNITION" }),
+        @Permission(alias = "camera", strings = { Manifest.permission.CAMERA })
     }
 )
 public class RideNativePlugin extends Plugin {
     private static volatile RideNativePlugin instance;
+    private File pendingPhotoFile;
 
     @Override
     public void load() {
@@ -87,6 +101,100 @@ public class RideNativePlugin extends Plugin {
     // ---------- car radio ----------
     private boolean needsBtPermission() {
         return Build.VERSION.SDK_INT >= 31 && getPermissionState("bluetooth") != PermissionState.GRANTED;
+    }
+
+    /** Opens the native Android camera directly and returns a resized JPEG dataUrl (fixes WebView opening gallery). */
+    @PluginMethod
+    public void takePhoto(PluginCall call) {
+        if (getPermissionState("camera") != PermissionState.GRANTED) {
+            requestPermissionForAlias("camera", call, "cameraPermCallback");
+            return;
+        }
+        launchCamera(call);
+    }
+
+    @PermissionCallback
+    private void cameraPermCallback(PluginCall call) {
+        if (getPermissionState("camera") != PermissionState.GRANTED) {
+            call.reject("Permissão de câmera negada", "denied");
+            return;
+        }
+        launchCamera(call);
+    }
+
+    private void launchCamera(PluginCall call) {
+        try {
+            Intent intent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+            if (intent.resolveActivity(getContext().getPackageManager()) == null) {
+                call.reject("Nenhuma câmera disponível neste aparelho", "unavailable");
+                return;
+            }
+            File f = File.createTempFile("ride_os_", ".jpg", getContext().getCacheDir());
+            Uri uri = FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", f);
+            intent.putExtra(MediaStore.EXTRA_OUTPUT, uri);
+            intent.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            pendingPhotoFile = f;
+            startActivityForResult(call, intent, "cameraResult");
+        } catch (Exception e) {
+            call.reject("Não foi possível abrir a câmera: " + e.getMessage());
+        }
+    }
+
+    @ActivityCallback
+    private void cameraResult(PluginCall call, ActivityResult result) {
+        File f = pendingPhotoFile;
+        pendingPhotoFile = null;
+        if (result == null || result.getResultCode() != Activity.RESULT_OK || f == null || !f.exists() || f.length() == 0) {
+            if (f != null) f.delete();
+            call.reject("cancelado", "canceled");
+            return;
+        }
+        try {
+            BitmapFactory.Options bounds = new BitmapFactory.Options();
+            bounds.inJustDecodeBounds = true;
+            BitmapFactory.decodeFile(f.getAbsolutePath(), bounds);
+            int maxDim = 1800;
+            int sample = 1;
+            int largest = Math.max(bounds.outWidth, bounds.outHeight);
+            while (largest / sample > maxDim * 2) sample *= 2;
+
+            BitmapFactory.Options opts = new BitmapFactory.Options();
+            opts.inSampleSize = sample;
+            Bitmap bmp = BitmapFactory.decodeFile(f.getAbsolutePath(), opts);
+            if (bmp == null) { call.reject("Não foi possível ler a foto"); return; }
+
+            // Apply EXIF rotation so OCR reads upright text
+            int rot = 0;
+            try {
+                ExifInterface exif = new ExifInterface(f.getAbsolutePath());
+                int ori = exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL);
+                if (ori == ExifInterface.ORIENTATION_ROTATE_90) rot = 90;
+                else if (ori == ExifInterface.ORIENTATION_ROTATE_180) rot = 180;
+                else if (ori == ExifInterface.ORIENTATION_ROTATE_270) rot = 270;
+            } catch (Exception ignored) {}
+
+            int w = bmp.getWidth(), h = bmp.getHeight();
+            float scale = Math.min(1f, (float) maxDim / Math.max(w, h));
+            if (rot != 0 || scale < 1f) {
+                Matrix mx = new Matrix();
+                if (scale < 1f) mx.postScale(scale, scale);
+                if (rot != 0) mx.postRotate(rot);
+                Bitmap next = Bitmap.createBitmap(bmp, 0, 0, w, h, mx, true);
+                if (next != bmp) { bmp.recycle(); bmp = next; }
+            }
+
+            ByteArrayOutputStream baos = new ByteArrayOutputStream();
+            bmp.compress(Bitmap.CompressFormat.JPEG, 86, baos);
+            bmp.recycle();
+            String dataUrl = "data:image/jpeg;base64," + Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP);
+            JSObject out = new JSObject();
+            out.put("dataUrl", dataUrl);
+            call.resolve(out);
+        } catch (Exception e) {
+            call.reject("Erro ao processar a foto: " + e.getMessage());
+        } finally {
+            f.delete();
+        }
     }
 
     /** Reads the text of a photo (service order) on the device with ML Kit (bundled model, works offline). */

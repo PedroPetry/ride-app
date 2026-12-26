@@ -106,6 +106,15 @@ if (fs.existsSync(manPath)) {
     else warn('Não achei a <activity> principal para adicionar os links ride://');
   } else ok('Links ride:// já configurados');
   ok('Bluetooth, GPS em segundo plano e Android Auto entram pelo plugin (manifest mesclado automaticamente)');
+  const fpPath = path.join(root, 'android/app/src/main/res/xml/file_paths.xml');
+  if (fs.existsSync(fpPath)) {
+    let fp = fs.readFileSync(fpPath, 'utf8');
+    if (!fp.includes('<cache-path')) {
+      fp = fp.replace('</paths>', '    <cache-path name="my_cache_images" path="." />\n</paths>');
+      fs.writeFileSync(fpPath, fp);
+      ok('file_paths.xml: cache-path adicionado para câmera nativa');
+    }
+  }
 } else warn('Pasta android não encontrada (rode "npx cap add android").');
 
 console.log('\nPronto. Agora rode: npx cap sync');
