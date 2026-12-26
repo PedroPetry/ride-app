@@ -1408,6 +1408,13 @@ button.li:hover::before, button.li:hover + .li::before { opacity: 0; }
   font-size: 11.5px; color: var(--fg-3); line-height: 1.45; min-width: 0; max-width: 100%;
 }
 .offer-disclosure span { min-width: 0; overflow-wrap: anywhere; }
+.btn-google {
+  background: #ffffff; color: #1f2328; border: 1px solid rgba(0, 0, 0, .14);
+  font-weight: 650; min-height: 46px; box-shadow: 0 2px 8px rgba(0, 0, 0, .12);
+}
+.btn-google:hover { background: #f5f7fa; }
+.btn-google svg { width: 18px; height: 18px; flex: none; }
+.avatar-img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; }
 .offer-disclosure svg.i { width: 14px; height: 14px; flex: none; margin-top: 2px; color: var(--fg-3); }
 .offer-click-log { display: grid; gap: 6px; max-height: 180px; overflow: auto; }
 .offer-click-item {
@@ -1439,6 +1446,7 @@ button.li:hover::before, button.li:hover + .li::before { opacity: 0; }
 <script src="motos-database.js"></script>
 <script src="offers-catalog.js"></script>
 <script src="storage-idb.js"></script>
+<script src="cloud-auth.js"></script>
 <script>
 /* ===== Ride — logo & icons ===== */
 const ICONS = {
@@ -1865,11 +1873,20 @@ const Accounts = {
   list() { return Store.get(K.accounts, []) || []; },
   save(list) { Store.set(K.accounts, list); },
   get(id) { return this.list().find(a => a.id === id); },
-  async create({ name, user, pass, demo }) {
+  async create({ name, user, pass, demo, cloudId, email, avatar }) {
     const list = this.list();
-    if (list.some(a => a.user.toLowerCase() === user.toLowerCase())) throw new Error('Já existe uma conta com esse usuário neste aparelho.');
+    let finalUser = user;
+    if (cloudId) {
+      let n = 1;
+      while (list.some(a => a.user.toLowerCase() === finalUser.toLowerCase())) finalUser = user + (++n);
+    } else if (list.some(a => a.user.toLowerCase() === finalUser.toLowerCase())) {
+      throw new Error('Já existe uma conta com esse usuário neste aparelho.');
+    }
     const salt = uid() + uid();
-    const acc = { id: uid(), name, user, salt, hash: pass ? await hashPassword(pass, salt) : '', color: AVATAR_COLORS[list.length % AVATAR_COLORS.length], createdAt: new Date().toISOString(), demo: !!demo };
+    const acc = { id: uid(), name, user: finalUser, salt, hash: pass ? await hashPassword(pass, salt) : '', color: AVATAR_COLORS[list.length % AVATAR_COLORS.length], createdAt: new Date().toISOString(), demo: !!demo };
+    if (cloudId) acc.cloudId = cloudId;
+    if (email) acc.email = email;
+    if (avatar) acc.avatar = avatar;
     list.push(acc); this.save(list);
     Store.set(K.data(acc.id), demo ? makeDemoData() : emptyData());
     return acc;
@@ -2613,7 +2630,14 @@ const TAB_ROUTES = ['painel', 'gastos', 'viagens', 'garagem'];
 const App = {
   acc: null, data: null, route: 'painel',
   ui: { expMonth: monthKey(todayISO()), expCat: 'all', edit: null, tab: 'specs', libBody: 'all', libQ: '' },
-  save() { if (this.acc) { const ok = Store.set(K.data(this.acc.id), this.data); if (!ok) showStorageWarning(); if (typeof NativeBridge !== 'undefined') NativeBridge.syncSoon(); } },
+  save() {
+    if (this.acc) {
+      const ok = Store.set(K.data(this.acc.id), this.data);
+      if (!ok) showStorageWarning();
+      if (typeof NativeBridge !== 'undefined') NativeBridge.syncSoon();
+      if (typeof RideCloud !== 'undefined' && this.acc.cloudId) RideCloud.schedulePush(this.acc, this.data);
+    }
+  },
   veh() { const d = this.data; if (!d || !d.vehicles.length) return null; return d.vehicles.find(v => v.id === d.activeVehicleId) || d.vehicles[0]; },
 };
 const vName = v => v ? (v.nickname || `${v.brand} ${v.model}`.trim()) : '';
@@ -2709,15 +2733,69 @@ function authHero() {
     <div class="auth-art" aria-hidden="true">${authArtSVG()}<div class="auth-art-cards"><span><small>Gasto no mês</small><b>R$ 1.240,00</b></span><span><small>Próxima revisão</small><b>em 1.200 km</b></span></div></div>
   </section>`;
 }
+const GOOGLE_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.5 5.5 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.2 0-5.8-2.1-6.8-5H1.2v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.2 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.2a12 12 0 0 0 0 10.8l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.4.6 4.6 1.8l3.5-3.5A11.9 11.9 0 0 0 12 0 12 12 0 0 0 1.2 6.6l4 3.1c1-2.9 3.6-4.9 6.8-4.9z"/></svg>';
+function googleBtnHTML(label = 'Continuar com Google', act = 'auth-google', extraCls = 'btn-block') {
+  return typeof RideCloud !== 'undefined' ? `<button type="button" class="btn btn-google ${extraCls}" data-act="${act}">${GOOGLE_SVG}<span>${esc(label)}</span></button>` : '';
+}
+async function completeGoogleAuth(rawUrl) {
+  if (typeof RideCloud === 'undefined' || !RideCloud.isAuthCallbackUrl(rawUrl)) return false;
+  toast('Conectando com o Google…', 'info');
+  const res = await RideCloud.handleAuthUrl(rawUrl);
+  if (!res) return false;
+  if (!res.ok) { toast(res.error || 'Não foi possível entrar com o Google', 'alert'); return true; }
+  const u = res.user;
+  if (res.linkAccountId) {
+    const acc = Accounts.get(res.linkAccountId) || App.acc;
+    if (acc) {
+      acc.cloudId = u.id; acc.email = u.email; acc.avatar = u.avatar;
+      Accounts.update(acc);
+      const localData = Store.get(K.data(acc.id)) || App.data || emptyData();
+      const cloud = await RideCloud.pullCloudData().catch(() => null);
+      if (cloud && cloud.payload && Array.isArray(cloud.payload.vehicles) && cloud.payload.vehicles.length && !(localData.vehicles && localData.vehicles.length)) {
+        const restored = migrateData(Object.assign(emptyData(), cloud.payload));
+        Store.set(K.data(acc.id), restored);
+        if (App.acc && App.acc.id === acc.id) App.data = restored;
+      } else {
+        await RideCloud.pushCloudData(acc, localData);
+      }
+      toast('Conta conectada ao Google', 'check');
+      if (App.acc && App.acc.id === acc.id) { App.acc = acc; renderShell(); renderView(); } else enterApp(acc, true);
+      return true;
+    }
+  }
+  let acc = Accounts.list().find(a => a.cloudId === u.id || (a.email && u.email && a.email.toLowerCase() === u.email.toLowerCase()));
+  let isNew = false;
+  if (!acc) {
+    const baseUser = (u.email ? u.email.split('@')[0] : u.name).replace(/[^a-zA-Z0-9._-]/g, '').slice(0, 24) || 'motorista';
+    acc = await Accounts.create({ name: u.name || baseUser, user: baseUser, pass: '', cloudId: u.id, email: u.email, avatar: u.avatar });
+    isNew = true;
+  } else {
+    acc.cloudId = u.id; acc.email = u.email; if (u.avatar) acc.avatar = u.avatar;
+    Accounts.update(acc);
+  }
+  const cloud = await RideCloud.pullCloudData().catch(() => null);
+  const localData = Store.get(K.data(acc.id)) || emptyData();
+  if (cloud && cloud.payload && Array.isArray(cloud.payload.vehicles) && cloud.payload.vehicles.length) {
+    const localHas = Array.isArray(localData.vehicles) && localData.vehicles.length > 0;
+    if (isNew || !localHas) {
+      Store.set(K.data(acc.id), migrateData(Object.assign(emptyData(), cloud.payload)));
+      isNew = false;
+    }
+  }
+  enterApp(acc, true, isNew);
+  toast(isNew ? `Bem-vindo, ${acc.name.split(' ')[0]}` : 'Dados sincronizados com sua conta Google', 'check');
+  return true;
+}
 function renderAuth(mode = 'pick', accId) {
   const root = $('#app'); const accs = Accounts.list();
   if (mode === 'pick' && !accs.length) mode = 'create';
   let card = '';
-  const note = `<div class="offline-note">${icon('lock')}<span>Seus dados ficam salvos neste aparelho.</span></div>`;
+  const note = `<div class="offline-note">${icon('lock')}<span>Funciona offline. Com Google, seus dados sincronizam automaticamente na nuvem.</span></div>`;
   if (mode === 'pick') {
     card = `<h2>Entrar</h2>
-      <div class="acc-list">${accs.map(a => `<button class="acc" data-act="auth-login" data-id="${a.id}"><span class="avatar" style="background:${a.color}">${esc(a.name.slice(0, 1).toUpperCase())}</span><span class="meta"><b>${esc(a.name)}</b><small>${a.name === a.user ? 'Neste aparelho' : '@' + esc(a.user)}</small></span>${a.hash ? icon('lock', 'faint') : icon('chevR', 'faint')}</button>`).join('')}</div>
-      <button class="btn btn-primary btn-block" data-act="auth-create">${icon('plus')}Criar nova conta</button>
+      <div class="acc-list">${accs.map(a => `<button class="acc" data-act="auth-login" data-id="${a.id}"><span class="avatar" style="background:${a.color}">${esc(a.name.slice(0, 1).toUpperCase())}</span><span class="meta"><b>${esc(a.name)}</b><small>${a.email ? esc(a.email) : a.name === a.user ? 'Neste aparelho' : '@' + esc(a.user)}</small></span>${a.hash ? icon('lock', 'faint') : icon('chevR', 'faint')}</button>`).join('')}</div>
+      ${googleBtnHTML('Continuar com Google', 'auth-google')}
+      <button class="btn btn-block" data-act="auth-create">${icon('plus')}Criar conta local</button>
       ${note}`;
   } else if (mode === 'login') {
     const a = Accounts.get(accId);
@@ -2732,11 +2810,13 @@ function renderAuth(mode = 'pick', accId) {
       </form>`;
   } else {
     card = `${accs.length ? `<button class="btn btn-ghost btn-sm" data-act="auth-pick" style="justify-self:start">${icon('chevL')}Voltar</button>` : ''}
-      <div><h2>${accs.length ? 'Nova conta' : 'Crie sua conta'}</h2><p class="muted" style="margin-top:4px">Escolha um nome para começar.</p></div>
+      <div><h2>${accs.length ? 'Nova conta' : 'Crie sua conta'}</h2><p class="muted" style="margin-top:4px">Entre com o Google para backup automático ou crie uma conta local.</p></div>
+      ${googleBtnHTML('Continuar com Google', 'auth-google')}
+      <div class="divider">ou</div>
       <form id="f-create" class="auth-card" style="gap:14px" autocomplete="on">
-        <label class="field"><span>Nome de usuário</span><input class="input" id="c-user" autocomplete="username" required maxlength="30" placeholder="Ex.: lucas" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+        <label class="field"><span>Nome de usuário (local)</span><input class="input" id="c-user" autocomplete="username" required maxlength="30" placeholder="Ex.: lucas" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
         <p class="err" id="c-err"></p>
-        <button class="btn btn-primary btn-block" type="submit">Criar conta e entrar</button>
+        <button class="btn btn-primary btn-block" type="submit">Criar conta local</button>
       </form>
       ${note}`;
   }
@@ -2789,13 +2869,20 @@ function enterApp(acc, keep, justCreated = false) {
     let link = App.pendingLink; App.pendingLink = null;
     try { if (!link && /[?&](bt|trip)=/.test(location.search)) { link = location.href; history.replaceState(null, '', location.pathname + location.hash); } } catch (e) {}
     if (link) handleRideLink(link);
+    // Sincronização silenciosa na nuvem para contas Google
+    if (typeof RideCloud !== 'undefined' && App.acc && App.acc.cloudId) {
+      const cst = RideCloud.status(App.acc);
+      if (cst.connected && cst.dirty) RideCloud.pushCloudData(App.acc, App.data);
+    }
   }, 600);
   setTimeout(autoIdentify, 1500);
 }
 function logout() {
+  const wasCloud = !!(App.acc && App.acc.cloudId);
   if (Tracker.state !== 'idle') Tracker.stop();
   CarLink.reset();
   Store.del(K.session); App.acc = null; App.data = null; App.ui.edit = null;
+  if (wasCloud && typeof RideCloud !== 'undefined') RideCloud.signOut();
   try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
   renderAuth('pick');
 }
@@ -4502,8 +4589,17 @@ function pageAjustes() {
       <div class="seg" role="group" aria-label="Tema" style="width:100%">${[['auto', 'Automático', 'auto'], ['light', 'Diurno', 'sun'], ['dark', 'Noturno', 'moon']].map(([k, n, ic]) => `<button style="flex:1;justify-content:center" data-act="theme" data-m="${k}" aria-pressed="${mode === k}">${icon(ic)}${n}</button>`).join('')}</div>
     </div>
     <div class="card">
-      <div class="card-h"><h3><span class="card-ic">${icon('user')}</span>Conta</h3></div>
-      <div class="row" style="margin-bottom:6px"><span class="avatar lg" style="background:${a.color}">${esc(a.name.slice(0, 1).toUpperCase())}</span><div style="min-width:0"><b style="font-size:17px">${esc(a.name)}</b><p class="muted">${a.name === a.user ? 'Desde' : '@' + esc(a.user) + ' · desde'} ${fmtDate(a.createdAt.slice(0, 10))}</p></div></div>
+      <div class="card-h"><h3><span class="card-ic">${icon('user')}</span>Conta</h3>${a.cloudId ? '<span class="pill good">Google</span>' : ''}</div>
+      <div class="row" style="margin-bottom:6px"><span class="avatar lg" style="background:${a.color}">${esc(a.name.slice(0, 1).toUpperCase())}</span><div style="min-width:0"><b style="font-size:17px">${esc(a.name)}</b><p class="muted">${a.email ? esc(a.email) : (a.name === a.user ? 'Desde ' : '@' + esc(a.user) + ' · desde ') + fmtDate(a.createdAt.slice(0, 10))}</p></div></div>
+      ${(() => {
+        if (typeof RideCloud === 'undefined') return '';
+        const cs = RideCloud.status(a);
+        if (cs.connected) {
+          const syncLbl = cs.syncing ? 'Sincronizando…' : cs.dirty ? 'Aguardando conexão' : cs.lastSyncAt ? 'Sincronizado às ' + new Date(cs.lastSyncAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : 'Conectado à nuvem';
+          return `<div class="set-row"><div class="meta"><b>Backup na nuvem</b><small>${esc(syncLbl)}</small></div><button class="btn btn-sm" data-act="cloud-sync">${icon('rotate')}Sincronizar</button></div>`;
+        }
+        return `<div class="set-row"><div class="meta"><b>Backup automático na nuvem</b><small>Conecte o Google para salvar seus dados</small></div><button class="btn btn-sm" data-act="auth-google-link">${GOOGLE_SVG}<span>Conectar</span></button></div>`;
+      })()}
       <div class="set-row"><div class="meta"><b>Nome de usuário</b></div><button class="btn btn-sm" data-act="acc-rename">${icon('edit')}Alterar</button></div>
       ${a.hash ? `<div class="set-row"><div class="meta"><b>Senha</b></div><button class="btn btn-sm" data-act="acc-pass">${icon('lock')}Remover</button></div>` : ''}
       <div class="set-row"><div class="meta"><b>Sair da conta</b></div><button class="btn btn-sm" data-act="logout">${icon('logout')}Sair</button></div>
@@ -4539,7 +4635,7 @@ function pageAjustes() {
       <div class="set-row"><div class="meta"><b>Mostrar ofertas nos lembretes e ficha</b><small>Peças e fluidos compatíveis com o veículo</small></div><span class="switch"><input type="checkbox" id="set-offers" ${offersEnabled() ? 'checked' : ''} aria-label="Mostrar ofertas"><span></span></span></div>
     </div>` : ''}
   </div>
-  <p class="foot-note">Ride 1.12.1</p>`;
+  <p class="foot-note">Ride 1.13.0</p>`;
 }
 function afterAjustes() {
   const d = App.data;
@@ -4745,6 +4841,7 @@ function parseRideLink(u) {
   } catch (e) { return {}; }
 }
 function handleRideLink(u) {
+  if (typeof RideCloud !== 'undefined' && RideCloud.isAuthCallbackUrl(u)) { completeGoogleAuth(u); return true; }
   const L = parseRideLink(u); if (!L.bt && !L.trip) return false;
   if (!App.data) { App.pendingLink = u; return true; }
   const on = /^(on|1|connect|conectado|true)$/i.test(L.bt || ''), off = /^(off|0|disconnect|desconectado|false)$/i.test(L.bt || '');
@@ -4764,7 +4861,7 @@ function rideLinkFor(v, state) {
 function webLinkFor(v, state) {
   const dev = encodeURIComponent((v.bt && v.bt.name) || 'Rádio do veículo');
   let base = '';
-  try { if (/^https?:$/.test(location.protocol) && !/claude|anthropic|usercontent/.test(location.host)) base = location.origin + location.pathname; } catch (e) {}
+  try { if (/^https?:$/.test(location.protocol)) base = location.origin + location.pathname; } catch (e) {}
   return base ? `${base}?bt=${state}&dev=${dev}` : '';
 }
 
@@ -5147,6 +5244,15 @@ const ACTIONS = {
   'auth-login': el => { const a = Accounts.get(el.dataset.id); if (!a) return; if (!a.hash) enterApp(a, true); else renderAuth('login', a.id); },
   'auth-create': () => renderAuth('create'),
   'auth-pick': () => renderAuth('pick'),
+  'auth-google': () => { if (typeof RideCloud !== 'undefined') RideCloud.startGoogleLogin().catch(e => toast(e.message || 'Erro ao abrir login Google', 'alert')); },
+  'auth-google-link': () => { if (typeof RideCloud !== 'undefined' && App.acc) RideCloud.startGoogleLogin({ linkAccountId: App.acc.id }).catch(e => toast(e.message || 'Erro ao conectar Google', 'alert')); },
+  'cloud-sync': async () => {
+    if (typeof RideCloud === 'undefined' || !App.acc || !App.data) return;
+    toast('Sincronizando…', 'rotate');
+    const ok = await RideCloud.pushCloudData(App.acc, App.data);
+    toast(ok ? 'Dados sincronizados na nuvem' : 'Sem conexão para sincronizar agora', ok ? 'check' : 'alert');
+    if (App.route === 'ajustes') rerender();
+  },
   nav: el => { closeSheet(true); go(el.dataset.r); },
   theme: el => setTheme(el.dataset.m),
   'theme-toggle': () => setTheme(isDarkTheme() ? 'light' : 'dark'),
@@ -5283,8 +5389,11 @@ const ACTIONS = {
       } });
   },
   'acc-delete': async () => {
-    if (!(await confirmBox('Apagar conta?', `A conta ${App.acc.name}, os veículos, gastos e viagens serão apagados deste aparelho. Faça um backup antes se quiser guardar.`, 'Apagar tudo', true))) return;
-    const id = App.acc.id; logout(); Accounts.remove(id); renderAuth('pick'); toast('Conta apagada', 'trash');
+    const cloudMsg = App.acc && App.acc.cloudId ? ' e da sua nuvem' : '';
+    if (!(await confirmBox('Apagar conta?', `A conta ${App.acc.name}, os veículos, gastos e viagens serão apagados deste aparelho${cloudMsg}. Faça um backup antes se quiser guardar.`, 'Apagar tudo', true))) return;
+    const id = App.acc.id;
+    if (App.acc.cloudId && typeof RideCloud !== 'undefined') await RideCloud.deleteCloudData().catch(() => {});
+    logout(); Accounts.remove(id); renderAuth('pick'); toast('Conta apagada', 'trash');
   },
 };
 document.addEventListener('click', e => {
@@ -5341,9 +5450,36 @@ async function boot() {
   const dbInfo = typeof RideDB !== 'undefined' ? await RideDB.init() : null;
   if (dbInfo && dbInfo.mode === 'memory') Store.ok = false;
   applyTheme(getPrefs().theme);
+  // Listener antecipado para deep link de retorno do Login Google (ride://auth-callback) mesmo antes de logar
+  try {
+    const CapApp = CapP().App;
+    if (CapApp && CapApp.addListener) {
+      Promise.resolve(CapApp.addListener('appUrlOpen', e => {
+        if (e && e.url && typeof RideCloud !== 'undefined' && RideCloud.isAuthCallbackUrl(e.url)) completeGoogleAuth(e.url);
+      })).catch(() => {});
+    }
+  } catch (e) {}
+  window.addEventListener('online', () => {
+    if (typeof RideCloud !== 'undefined' && App.acc && App.acc.cloudId && RideCloud.status(App.acc).dirty) {
+      RideCloud.pushCloudData(App.acc, App.data);
+    }
+  });
+  // Verifica se o app abriu a partir de um retorno OAuth do Google (web ?code= ou nativo ride://auth-callback)
+  let handledAuth = false;
+  try {
+    if (typeof RideCloud !== 'undefined') {
+      if (RideCloud.isAuthCallbackUrl(location.href)) handledAuth = await completeGoogleAuth(location.href);
+      if (!handledAuth && CapP().App && CapP().App.getLaunchUrl) {
+        const launch = await CapP().App.getLaunchUrl().catch(() => null);
+        if (launch && launch.url && RideCloud.isAuthCallbackUrl(launch.url)) handledAuth = await completeGoogleAuth(launch.url);
+      }
+    }
+  } catch (e) {}
   // build the app underneath while the intro plays
-  const s = Store.get(K.session); const acc = s && Accounts.get(s.id);
-  if (acc) enterApp(acc, true); else renderAuth('pick');
+  if (!handledAuth) {
+    const s = Store.get(K.session); const acc = s && Accounts.get(s.id);
+    if (acc) enterApp(acc, true); else renderAuth('pick');
+  }
   if (typeof RideOffers !== 'undefined') RideOffers.syncRemote();
   setTimeout(finish, 3700);
   if ('storage' in navigator && navigator.storage.persist) navigator.storage.persist().catch(() => {});

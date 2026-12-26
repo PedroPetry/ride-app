@@ -193,3 +193,40 @@ on conflict (id) do nothing;
 --   ('seu-email@gmail.com', 'Pedro'),
 --   ('email-do-amigo@gmail.com', 'Sócio')
 -- on conflict (email) do nothing;
+
+
+-- ============================================================================
+-- 5. SINCRONIZAÇÃO EM NUVEM POR USUÁRIO (LOGIN GOOGLE / SUPABASE AUTH)
+-- ============================================================================
+create table if not exists public.user_cloud_data (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  email text not null default '',
+  display_name text not null default '',
+  payload jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.user_cloud_data enable row level security;
+
+drop policy if exists "users_select_own_cloud_data" on public.user_cloud_data;
+create policy "users_select_own_cloud_data" on public.user_cloud_data
+  for select to authenticated
+  using ((select auth.uid()) = user_id);
+
+drop policy if exists "users_insert_own_cloud_data" on public.user_cloud_data;
+create policy "users_insert_own_cloud_data" on public.user_cloud_data
+  for insert to authenticated
+  with check ((select auth.uid()) = user_id);
+
+drop policy if exists "users_update_own_cloud_data" on public.user_cloud_data;
+create policy "users_update_own_cloud_data" on public.user_cloud_data
+  for update to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
+
+drop policy if exists "users_delete_own_cloud_data" on public.user_cloud_data;
+create policy "users_delete_own_cloud_data" on public.user_cloud_data
+  for delete to authenticated
+  using ((select auth.uid()) = user_id);
+
+grant select, insert, update, delete on public.user_cloud_data to authenticated;
