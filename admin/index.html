@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ride Admin · Painel de Ofertas, Afiliados e Métricas</title>
+<style>
+  :root {
+    --bg: #080a0f;
+    --bg-2: #0d1118;
+    --surface: #111620;
+    --surface-2: #171e2b;
+    --surface-3: #1e2636;
+    --line: rgba(255, 255, 255, .07);
+    --line-2: rgba(255, 255, 255, .14);
+    --hl: rgba(255, 255, 255, .04);
+    --fg: #f4f6fa;
+    --fg-2: #9ea9ba;
+    --fg-3: #6b7688;
+    --accent: #ff6500;
+    --accent-2: #ff8524;
+    --accent-soft: rgba(255, 101, 0, .14);
+    --good: #22c55e;
+    --good-soft: rgba(34, 197, 94, .13);
+    --warn: #f59e0b;
+    --warn-soft: rgba(245, 158, 11, .14);
+    --bad: #ef4444;
+    --bad-soft: rgba(239, 68, 68, .13);
+    --blue: #3b82f6;
+    --blue-soft: rgba(59, 130, 246, .14);
+    --ml: #ffe600;
+    --r: 14px;
+    --r-sm: 10px;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --shadow: 0 10px 30px rgba(0, 0, 0, .32);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: var(--font);
+    background:
+      radial-gradient(920px 520px at 88% -8%, rgba(255, 101, 0, .11), transparent 62%),
+      radial-gradient(640px 420px at 12% 108%, rgba(59, 130, 246, .06), transparent 60%),
+      var(--bg);
+    color: var(--fg);
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  a { color: inherit; text-decoration: none; }
+  svg.ic { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .num { font-variant-numeric: tabular-nums; font-family: var(--mono); }
+
+  /* ---------- App Shell (Sidebar + Main) ---------- */
+  .shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
+  .sidebar {
+    position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 16px;
+    padding: 18px 14px; background: var(--bg-2); border-right: 1px solid var(--line);
+  }
+  .brand { display: flex; align-items: center; gap: 11px; padding: 4px 6px; }
+  .brand-mark {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent-2), var(--accent));
+    display: grid; place-items: center; font-weight: 900; font-size: 18px; color: #fff;
+    box-shadow: 0 8px 22px rgba(255, 101, 0, .3);
+  }
+  .brand h1 { font-size: 15.5px; font-weight: 800; letter-spacing: -.025em; display: flex; align-items: center; gap: 6px; }
+  .brand small { display: block; font-size: 11.5px; color: var(--fg-3); }
+  .status-box {
+    display: grid; gap: 6px; padding: 10px 12px; border-radius: 12px;
+    background: var(--surface); border: 1px solid var(--line); font-size: 12px;
+  }
+  .status-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .dot { width: 8px; height: 8px; border-radius: 99px; background: var(--good); box-shadow: 0 0 0 3px var(--good-soft); display: inline-block; }
+  .dot.off { background: var(--bad); box-shadow: 0 0 0 3px var(--bad-soft); }
+  .nav { display: grid; gap: 4px; }
+  .nav-btn {
+    display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+    padding: 10px 12px; border-radius: 10px; border: 1px solid transparent;
+    background: transparent; color: var(--fg-2); font-size: 13.5px; font-weight: 600; transition: .15s;
+  }
+  .nav-btn:hover { background: rgba(255, 255, 255, .04); color: var(--fg); }
+  .nav-btn.active {
+    background: var(--accent-soft); border-color: rgba(255, 101, 0, .32); color: #fff;
+  }
+  .nav-btn.active svg.ic { color: var(--accent-2); }
+  .nav-cnt {
+    margin-left: auto; font-size: 11px; font-family: var(--mono); font-weight: 700;
+    padding: 2px 7px; border-radius: 99px; background: var(--surface-2); color: var(--fg-2);
+  }
+  .nav-btn.active .nav-cnt { background: rgba(255, 101, 0, .28); color: #ffd4b3; }
+  .side-foot {
+    margin-top: auto; display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line);
+  }
+  .me-card { display: flex; align-items: center; gap: 10px; padding: 6px; }
+  .avatar {
+    width: 32px; height: 32px; border-radius: 9px; flex: none;
+    background: var(--surface-3); border: 1px solid var(--line-2);
+    display: grid; place-items: center; font-weight: 800; font-size: 13px; color: var(--accent-2);
+  }
+  .me-card .meta { min-width: 0; }
+  .me-card b { display: block; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .me-card small { display: block; font-size: 11px; color: var(--fg-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .main { display: flex; flex-direction: column; min-width: 0; }
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    padding: 14px 24px; background: rgba(8, 10, 15, .82); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-title h2 { font-size: 18px; font-weight: 750; letter-spacing: -.025em; }
+  .topbar-title small { font-size: 12px; color: var(--fg-3); }
+  .content { max-width: 1200px; width: 100%; margin: 0 auto; padding: 22px 24px 56px; }
+
+  /* ---------- Primitives ---------- */
+  .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--r);
+    padding: 18px; margin-bottom: 16px; box-shadow: inset 0 1px 0 var(--hl);
+  }
+  .card-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .card-h h3 { font-size: 14.5px; font-weight: 700; letter-spacing: -.015em; display: flex; align-items: center; gap: 8px; }
+  .card-h h3 svg.ic { color: var(--accent-2); }
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--r);
+    padding: 16px 18px; display: grid; gap: 6px; box-shadow: inset 0 1px 0 var(--hl);
+    position: relative; overflow: hidden;
+  }
+  .kpi.accent {
+    background: radial-gradient(120% 140% at 100% 0%, rgba(255, 101, 0, .14), transparent 62%), var(--surface);
+    border-color: rgba(255, 101, 0, .26);
+  }
+  .kpi-top { display: flex; align-items: center; justify-content: space-between; color: var(--fg-3); font-size: 12px; font-weight: 600; }
+  .kpi-top svg.ic { width: 15px; height: 15px; color: var(--fg-3); }
+  .kpi.accent .kpi-top svg.ic { color: var(--accent-2); }
+  .kpi b { font-size: 27px; font-weight: 750; letter-spacing: -.035em; line-height: 1.1; }
+  .kpi small { font-size: 12px; color: var(--fg-2); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    min-height: 36px; padding: 0 13px; border-radius: var(--r-sm); font-size: 13px; font-weight: 650;
+    border: 1px solid var(--line-2); background: var(--surface-2); color: var(--fg); transition: .15s;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--surface-3); border-color: rgba(255, 255, 255, .24); }
+  .btn:disabled { opacity: .48; cursor: not-allowed; }
+  .btn-primary { background: linear-gradient(180deg, var(--accent-2), var(--accent)); border-color: transparent; color: #fff; box-shadow: 0 4px 14px rgba(255, 101, 0, .25); }
+  .btn-primary:hover { filter: brightness(1.07); background: linear-gradient(180deg, var(--accent-2), var(--accent)); }
+  .btn-ghost { background: transparent; border-color: transparent; color: var(--fg-2); }
+  .btn-ghost:hover { background: rgba(255, 255, 255, .05); color: var(--fg); border-color: transparent; }
+  .btn-danger { background: var(--bad-soft); border-color: rgba(239, 68, 68, .32); color: #fca5a5; }
+  .btn-danger:hover { background: rgba(239, 68, 68, .22); }
+  .btn-sm { min-height: 30px; padding: 0 10px; font-size: 12px; border-radius: 8px; }
+  .btn-sm svg.ic { width: 14px; height: 14px; }
+  .btn-ml { background: var(--ml); color: #16181d; border-color: transparent; font-weight: 750; }
+  .btn-ml:hover { filter: brightness(.95); background: var(--ml); }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700;
+    padding: 3px 8px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); color: var(--fg-2);
+    white-space: nowrap;
+  }
+  .pill.good { background: var(--good-soft); color: #86efac; border-color: rgba(34, 197, 94, .28); }
+  .pill.bad { background: var(--bad-soft); color: #fca5a5; border-color: rgba(239, 68, 68, .28); }
+  .pill.warn { background: var(--warn-soft); color: #fcd34d; border-color: rgba(245, 158, 11, .28); }
+  .pill.blue { background: var(--blue-soft); color: #93c5fd; border-color: rgba(59, 130, 246, .28); }
+  .pill.accent { background: var(--accent-soft); color: #ffb380; border-color: rgba(255, 101, 0, .3); }
+  .pill.ml { background: rgba(255, 230, 0, .14); color: #ffe666; border-color: rgba(255, 230, 0, .28); }
+  .pill.amz { background: rgba(255, 153, 0, .14); color: #ffb84d; border-color: rgba(255, 153, 0, .28); }
+
+  .seg { display: inline-flex; padding: 3px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line); gap: 2px; }
+  .seg button {
+    border: 0; background: transparent; color: var(--fg-2); font-size: 12px; font-weight: 650;
+    padding: 5px 10px; border-radius: 7px; transition: .15s;
+  }
+  .seg button:hover { color: var(--fg); }
+  .seg button.on { background: var(--accent); color: #fff; }
+
+  /* ---------- Inputs & Switches ---------- */
+  .field { display: grid; gap: 6px; margin-bottom: 12px; }
+  .field label { font-size: 12px; font-weight: 650; color: var(--fg-2); }
+  .field small { font-size: 11.5px; color: var(--fg-3); }
+  .input {
+    width: 100%; min-height: 38px; padding: 7px 12px; border-radius: 10px;
+    background: var(--surface-2); border: 1px solid var(--line-2); color: var(--fg); font-size: 13px;
+    transition: border-color .15s;
+  }
+  .input:focus { outline: none; border-color: var(--accent); }
+  .input.mono { font-family: var(--mono); font-size: 12px; }
+  .search-wrap { position: relative; flex: 1; min-width: 220px; }
+  .search-wrap svg.ic { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--fg-3); pointer-events: none; }
+  .search-wrap .input { padding-left: 34px; }
+  .form-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .full { grid-column: 1 / -1; }
+
+  .toggle { position: relative; display: inline-flex; width: 40px; height: 22px; flex: none; cursor: pointer; }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .toggle span {
+    position: absolute; inset: 0; border-radius: 99px; background: var(--surface-3); border: 1px solid var(--line-2);
+    transition: .2s;
+  }
+  .toggle span::after {
+    content: ""; position: absolute; width: 16px; height: 16px; left: 2px; top: 2px; border-radius: 99px;
+    background: #fff; transition: .2s; box-shadow: 0 2px 5px rgba(0, 0, 0, .35);
+  }
+  .toggle input:checked + span { background: var(--accent); border-color: var(--accent); }
+  .toggle input:checked + span::after { transform: translateX(18px); }
+
+  .switch-card {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    padding: 14px 16px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line);
+  }
+  .switch-card b { font-size: 13.5px; display: block; }
+  .switch-card small { font-size: 12px; color: var(--fg-3); }
+
+  /* ---------- Charts & Visual Bars ---------- */
+  .chart-box { position: relative; width: 100%; overflow: hidden; }
+  .chart-svg { width: 100%; height: 185px; display: block; }
+  .chart-tip {
+    position: absolute; pointer-events: none; transform: translate(-50%, -115%);
+    background: #0b0e14; border: 1px solid var(--line-2); border-radius: 8px;
+    padding: 6px 10px; font-size: 12px; white-space: nowrap; box-shadow: var(--shadow);
+  }
+  .split-wrap { display: grid; gap: 14px; }
+  .split-item { display: grid; gap: 6px; }
+  .split-labels { display: flex; justify-content: space-between; font-size: 12.5px; }
+  .split-bar { height: 10px; border-radius: 99px; overflow: hidden; display: flex; background: var(--surface-2); }
+  .split-bar i { display: block; height: 100%; transition: width .35s; }
+  .bar-list { display: grid; gap: 11px; }
+  .bar-row { display: grid; gap: 5px; }
+  .bar-row .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12.5px; }
+  .bar-row .top .lbl { color: var(--fg); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .bar-row .top b { font-family: var(--mono); color: var(--fg-2); flex: none; font-size: 12px; }
+  .track { height: 6px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+  .track i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+
+  /* ---------- Offers List ---------- */
+  .stat-strip { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .stat-chip {
+    display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 10px;
+    background: var(--surface-2); border: 1px solid var(--line); font-size: 12.5px; font-weight: 600; color: var(--fg-2);
+    transition: .15s;
+  }
+  .stat-chip:hover { border-color: var(--line-2); color: var(--fg); }
+  .stat-chip.on { background: var(--accent-soft); border-color: rgba(255, 101, 0, .4); color: #fff; }
+  .stat-chip b { font-family: var(--mono); font-size: 12px; }
+  .offer-item {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px;
+    padding: 14px 16px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line);
+    margin-bottom: 10px; transition: border-color .15s;
+  }
+  .offer-item:hover { border-color: var(--line-2); }
+  .offer-item.paused { opacity: .58; }
+  .offer-item .info { min-width: 0; display: grid; gap: 4px; }
+  .offer-item .info h4 { font-size: 14px; font-weight: 700; letter-spacing: -.01em; }
+  .offer-item .info p { font-size: 12.5px; color: var(--fg-2); }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 3px; }
+  .chip {
+    border: 1px solid var(--line-2); background: var(--surface); color: var(--fg-2);
+    border-radius: 999px; padding: 3px 9px; font-size: 11px; font-weight: 650; font-family: var(--mono);
+  }
+  .chip.on { background: var(--accent-soft); border-color: rgba(255, 101, 0, .5); color: #ffc299; }
+  .tag-group { display: grid; gap: 6px; padding: 10px 12px; border-radius: 10px; background: var(--bg-2); border: 1px solid var(--line); }
+  .tag-group small { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--fg-3); }
+
+  /* ---------- Tables, Code, Modals ---------- */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--line); }
+  th { color: var(--fg-3); font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
+  tr:hover td { background: rgba(255, 255, 255, .018); }
+  .code-box {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 9px 12px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line);
+    font-family: var(--mono); font-size: 11.5px; color: #cbd5e1; word-break: break-all;
+  }
+  .auth-wrap { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+  .auth-box { width: 100%; max-width: 430px; box-shadow: var(--shadow); }
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(4, 6, 10, .74); backdrop-filter: blur(5px);
+    display: grid; place-items: center; padding: 16px; z-index: 60;
+  }
+  .modal {
+    width: 100%; max-width: 680px; max-height: 92vh; overflow: auto;
+    background: var(--surface); border: 1px solid var(--line-2); border-radius: 18px; padding: 22px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .6);
+  }
+  .toast {
+    position: fixed; right: 20px; bottom: 20px; z-index: 99;
+    display: flex; align-items: center; gap: 8px;
+    padding: 11px 16px; border-radius: 12px; background: #18202c; border: 1px solid var(--line-2);
+    color: #fff; font-size: 13px; font-weight: 600; box-shadow: 0 14px 36px rgba(0, 0, 0, .5);
+  }
+  .toast.ok { border-color: rgba(34, 197, 94, .5); }
+  .toast.err { border-color: rgba(239, 68, 68, .55); background: #291318; }
+  .muted { color: var(--fg-2); font-size: 13px; }
+  .empty { text-align: center; padding: 30px 16px; color: var(--fg-3); font-size: 13px; }
+
+  @media (max-width: 960px) {
+    .shell { grid-template-columns: 1fr; }
+    .sidebar { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 12px 14px; gap: 10px; }
+    .nav { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    .nav-btn { flex-direction: column; gap: 4px; padding: 8px 6px; font-size: 11.5px; text-align: center; }
+    .nav-cnt, .side-foot, .status-box { display: none; }
+    .topbar { padding: 12px 16px; }
+    .content { padding: 16px 14px 48px; }
+    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-2, .grid-3, .form-2 { grid-template-columns: 1fr; }
+    .offer-item { grid-template-columns: 1fr; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const DEFAULT_SUPABASE = {
+    url: 'https://jambqljcidagcrlvolgs.supabase.co',
+    anonKey: 'sb_publishable_T9Uy7Oeoi9vCQ2gW_vwhww_TWnAtxOz',
+  };
+
+  const STORE_CONN = 'ride_admin_conn_v1';
+  const STORE_SESS = 'ride_admin_sess_v1';
+
+  const ICONS = {
+    dash: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+    tag: '<path d="M12 2H5a3 3 0 0 0-3 3v7l9.2 9.2a2.5 2.5 0 0 0 3.5 0l6.5-6.5a2.5 2.5 0 0 0 0-3.5z"/><circle cx="7.5" cy="7.5" r="1.3"/>',
+    sliders: '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
+    users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 19.5a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.5a5 5 0 0 1 5 5"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    refresh: '<path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4.5V9h-4.5"/>',
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
+    ext: '<path d="M14 4.5h5.5V10"/><path d="M10 14 19.5 4.5"/><path d="M18.5 13.5v5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4.5 18.5v-11A1.5 1.5 0 0 1 6 6h5"/>',
+    copy: '<rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/>',
+    edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+    trash: '<path d="M4 7h16M9.5 7V4.5h5V7M6 7l1 13h10l1-13"/>',
+    download: '<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>',
+    logout: '<path d="M9 20.5H5.5A1.5 1.5 0 0 1 4 19V5a1.5 1.5 0 0 1 1.5-1.5H9"/><path d="M15.5 16.5 20 12l-4.5-4.5M20 12H9"/>',
+    trend: '<path d="M3.5 17 9 11.5l3.5 3.5 8-8"/><path d="M15 7h5.5v5.5"/>',
+    bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+    shield: '<path d="M12 3.5 5 6v5.5c0 4.3 3 7.6 7 9 4-1.4 7-4.7 7-9V6z"/><path d="m9 12 2 2 4-4"/>',
+    car: '<path d="M4 15.5V12l1.8-4.2A2 2 0 0 1 7.6 6.5h8.8a2 2 0 0 1 1.8 1.3L20 12v3.5a1 1 0 0 1-1 1h-.5"/><circle cx="7.5" cy="16.5" r="2"/><circle cx="16.5" cy="16.5" r="2"/><path d="M4 12h16"/>',
+    bag: '<path d="M6 8h12l-1 12.5H7z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>',
+    check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  };
+  const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
+
+  const TOPICS = {
+    oil: 'Óleo e filtros',
+    filters: 'Filtros',
+    tires: 'Pneus e calibragem',
+    brake: 'Freios e fluidos',
+    coolant: 'Arrefecimento',
+    chain: 'Corrente e relação',
+    belt: 'Correia e comando',
+    spark: 'Velas e ignição',
+    battery: 'Bateria',
+    review: 'Revisão geral',
+  };
+
+  const TAG_GROUPS = [
+    { label: 'Óleo Carro', tags: ['oil:0W-20', 'oil:5W-30', 'oil:5W-40', 'oil:10W-40', 'oil:15W-40', 'oil:20W-50'] },
+    { label: 'Óleo Moto (4T)', tags: ['moto-oil:10W-30', 'moto-oil:10W-40', 'moto-oil:15W-50', 'moto-oil:20W-50'] },
+    { label: 'Fluidos e Manutenção', tags: ['fluid:DOT4', 'fluid:DOT5.1', 'fluid:coolant', 'moto:chain'] },
+    { label: 'Gerais e EV', tags: ['general:tires', 'general:wipers', 'ev:charger'] },
+  ];
+
+  const SIM_VEHICLES = [
+    { id: 'onix', label: 'Chevrolet Onix 1.0 Turbo (5W-30)', type: 'car', tags: ['oil:5W-30', 'fluid:DOT4', 'fluid:coolant', 'general:tires', 'general:wipers'] },
+    { id: 'corolla', label: 'Toyota Corolla 2.0 Flex (0W-20)', type: 'car', tags: ['oil:0W-20', 'fluid:DOT4', 'fluid:coolant', 'general:tires', 'general:wipers'] },
+    { id: 'jetta', label: 'VW Jetta 2.0 TSI EA888 (5W-40)', type: 'car', tags: ['oil:5W-40', 'fluid:DOT4', 'fluid:coolant', 'general:tires', 'general:wipers'] },
+    { id: 'chevette', label: 'Chevrolet Chevette 1.6 (20W-50)', type: 'car', tags: ['oil:20W-50', 'fluid:DOT4', 'fluid:coolant', 'general:tires', 'general:wipers'] },
+    { id: 'cg160', label: 'Honda CG 160 Titan (Moto 10W-30)', type: 'moto', tags: ['moto-oil:10W-30', 'fluid:DOT4', 'moto:chain', 'general:tires'] },
+    { id: 'mt03', label: 'Yamaha MT-03 321cc (Moto 10W-40)', type: 'moto', tags: ['moto-oil:10W-40', 'fluid:DOT4', 'fluid:coolant', 'moto:chain', 'general:tires'] },
+    { id: 'dolphin', label: 'BYD Dolphin (100% Elétrico)', type: 'car', tags: ['fluid:DOT4', 'fluid:coolant', 'general:tires', 'general:wipers', 'ev:charger'] },
+  ];
+
+  const state = {
+    conn: loadJson(STORE_CONN, { url: DEFAULT_SUPABASE.url, anonKey: DEFAULT_SUPABASE.anonKey }),
+    session: loadJson(STORE_SESS, null),
+    tab: 'dashboard',
+    days: 30,
+    config: null,
+    offers: [],
+    clicks: [],
+    admins: [],
+    lastSync: null,
+    loading: false,
+    // Filtros Ofertas
+    filterQ: '',
+    filterTopic: 'all',
+    filterStore: 'all',
+    filterPreset: 'all', // all | active | paused | direct | car | moto
+    sortBy: 'priority',  // priority | clicks | recent | title
+    // Filtros Cliques
+    clickQ: '',
+    clickStore: 'all',
+    // Simulador
+    simVeh: 'onix',
+    simTopic: 'oil',
+    modalOffer: null,
+  };
+
+  function loadJson(k, def) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch (e) { return def; } }
+  function saveJson(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  function cleanUrl(u) { return String(u || '').trim().replace(/\/+$/, ''); }
+  function slugifyML(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 90); }
+  function toast(msg, kind = 'ok') {
+    document.querySelectorAll('.toast').forEach(el => el.remove());
+    const d = document.createElement('div');
+    d.className = 'toast ' + kind;
+    d.innerHTML = (kind === 'ok' ? ic('check') : '') + `<span>${esc(msg)}</span>`;
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), 3400);
+  }
+  function copyText(txt, msg = 'Copiado!') {
+    navigator.clipboard.writeText(txt).then(() => toast(msg)).catch(() => toast('Não foi possível copiar', 'err'));
+  }
+
+  function buildPreviewUrl(store, query, rawUrl, cfg) {
+    const c = cfg || state.config || {};
+    if (rawUrl && /^https?:\/\//i.test(rawUrl)) {
+      if (store === 'ml' && !/meli\.la/i.test(rawUrl) && (c.ml_matt_word || c.ml_matt_tool)) {
+        try {
+          const u = new URL(rawUrl);
+          if (c.ml_matt_word) u.searchParams.set('matt_word', c.ml_matt_word);
+          if (c.ml_matt_tool) u.searchParams.set('matt_tool', c.ml_matt_tool);
+          return u.toString();
+        } catch (e) {}
+      }
+      return rawUrl;
+    }
+    if (store === 'amazon') {
+      const p = ['k=' + encodeURIComponent(query || 'oleo motor')];
+      if (c.amazon_tag) p.push('tag=' + encodeURIComponent(c.amazon_tag));
+      return 'https://www.amazon.com.br/s?' + p.join('&');
+    }
+    const base = 'https://lista.mercadolivre.com.br/' + (slugifyML(query) || 'oleo-motor');
+    const qs = [];
+    if (c.ml_matt_word) qs.push('matt_word=' + encodeURIComponent(c.ml_matt_word));
+    if (c.ml_matt_tool) qs.push('matt_tool=' + encodeURIComponent(c.ml_matt_tool));
+    return base + (qs.length ? '?' + qs.join('&') : '');
+  }
+
+  /* ---------- Supabase Auth & REST ---------- */
+  async function sbAuth(path, body) {
+    const res = await fetch(cleanUrl(state.conn.url) + '/auth/v1/' + path, {
+      method: 'POST',
+      headers: { 'apikey': state.conn.anonKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error_description || data.msg || data.message || 'E-mail ou senha inválidos');
+    return data;
+  }
+
+  async function ensureToken() {
+    if (!state.session) throw new Error('Sessão expirada');
+    const now = Math.floor(Date.now() / 1000);
+    if (state.session.expires_at && state.session.expires_at - now < 60 && state.session.refresh_token) {
+      const next = await sbAuth('token?grant_type=refresh_token', { refresh_token: state.session.refresh_token });
+      state.session = {
+        access_token: next.access_token,
+        refresh_token: next.refresh_token,
+        expires_at: next.expires_at || (now + (next.expires_in || 3600)),
+        email: (next.user && next.user.email) || state.session.email,
+      };
+      saveJson(STORE_SESS, state.session);
+    }
+    return state.session.access_token;
+  }
+
+  async function sbRest(path, opts = {}) {
+    const token = await ensureToken();
+    const res = await fetch(cleanUrl(state.conn.url) + '/rest/v1/' + path, {
+      method: opts.method || 'GET',
+      headers: Object.assign({
+        'apikey': state.conn.anonKey,
+        'Authorization': 'Bearer ' + token,
+        'Content-Type': 'application/json',
+      }, opts.headers || {}),
+      body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+    });
+    if (res.status === 401) { logout(false); throw new Error('Sessão expirada. Entre novamente.'); }
+    const text = await res.text();
+    const data = text ? JSON.parse(text) : null;
+    if (!res.ok) throw new Error((data && (data.message || data.hint || data.details)) || ('Erro HTTP ' + res.status));
+    return data;
+  }
+
+  async function login(url, anonKey, email, password) {
+    state.conn = { url: cleanUrl(url), anonKey: String(anonKey || '').trim() };
+    saveJson(STORE_CONN, state.conn);
+    const data = await sbAuth('token?grant_type=password', { email: email.trim(), password });
+    state.session = {
+      access_token: data.access_token,
+      refresh_token: data.refresh_token,
+      expires_at: data.expires_at || (Math.floor(Date.now() / 1000) + (data.expires_in || 3600)),
+      email: (data.user && data.user.email) || email.trim(),
+    };
+    saveJson(STORE_SESS, state.session);
+    const admins = await sbRest('admin_users?select=*');
+    if (!Array.isArray(admins) || !admins.some(a => String(a.email).toLowerCase() === state.session.email.toLowerCase())) {
+      logout(false);
+      throw new Error('Este e-mail não está autorizado na tabela admin_users.');
+    }
+    toast('Login realizado com sucesso!');
+    await loadAll();
+  }
+
+  function logout(showMsg = true) {
+    state.session = null; state.config = null; state.offers = []; state.clicks = []; state.admins = [];
+    saveJson(STORE_SESS, null);
+    if (showMsg) toast('Sessão encerrada');
+    render();
+  }
+
+  async function loadAll() {
+    state.loading = true;
+    render();
+    try {
+      const [cfgs, offers, clicks, admins] = await Promise.all([
+        sbRest('affiliate_config?id=eq.1&select=*'),
+        sbRest('offers?select=*&order=priority.asc,updated_at.desc'),
+        sbRest('offer_clicks?select=*&order=created_at.desc&limit=2000'),
+        sbRest('admin_users?select=*&order=created_at.asc'),
+      ]);
+      state.config = (cfgs && cfgs[0]) || { id: 1, enabled: true, ml_enabled: true, ml_matt_word: '', ml_matt_tool: '', amazon_enabled: true, amazon_tag: '', cache_hours: 6 };
+      state.offers = Array.isArray(offers) ? offers : [];
+      state.clicks = Array.isArray(clicks) ? clicks : [];
+      state.admins = Array.isArray(admins) ? admins : [];
+      state.lastSync = new Date();
+    } catch (e) {
+      toast(e.message || 'Erro ao sincronizar dados', 'err');
+    } finally {
+      state.loading = false;
+      render();
+    }
+  }
+
+  /* ---------- Analytics Helpers ---------- */
+  function clicksInWindow(days, offsetDays = 0) {
+    if (!days) return state.clicks;
+    const end = Date.now() - offsetDays * 86400000;
+    const start = end - days * 86400000;
+    return state.clicks.filter(c => {
+      const t = Date.parse(c.created_at);
+      return t >= start && t < end;
+    });
+  }
+  function countBy(arr, keyFn) {
+    const m = {};
+    arr.forEach(x => { const k = keyFn(x) || 'Outro'; m[k] = (m[k] || 0) + 1; });
+    return Object.entries(m).sort((a, b) => b[1] - a[1]);
+  }
+  function clicksByOfferId() {
+    const m = {};
+    state.clicks.forEach(c => { if (c.offer_id) m[c.offer_id] = (m[c.offer_id] || 0) + 1; });
+    return m;
+  }
+
+  function dailyChartSVG(clicks, days) {
+    const span = days === 1 ? 7 : (days > 0 ? Math.min(days, 30) : 14);
+    const buckets = [];
+    const now = new Date();
+    for (let i = span - 1; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+      const key = d.toISOString().slice(0, 10);
+      const lbl = String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
+      buckets.push({ key, lbl, count: 0 });
+    }
+    const map = Object.fromEntries(buckets.map(b => [b.key, b]));
+    clicks.forEach(c => {
+      const k = String(c.created_at || '').slice(0, 10);
+      if (map[k]) map[k].count++;
+    });
+    const W = 720, H = 185, padL = 32, padR = 12, padT = 18, padB = 26;
+    const pw = W - padL - padR, ph = H - padT - padB;
+    const max = Math.max(...buckets.map(b => b.count), 4);
+    const step = pw / buckets.length;
+    const bw = Math.min(26, Math.max(6, step * 0.56));
+    let grid = '';
+    for (let i = 0; i <= 3; i++) {
+      const v = Math.round(max * i / 3);
+      const y = padT + ph * (1 - i / 3);
+      grid += `<line x1="${padL}" x2="${W - padR}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,.06)" stroke-dasharray="${i ? '3 4' : ''}"/>`;
+      grid += `<text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#6b7688" font-size="10.5" font-family="ui-monospace,monospace">${v}</text>`;
+    }
+    const pts = [];
+    let bars = '';
+    const labelEvery = span > 16 ? 4 : span > 9 ? 2 : 1;
+    buckets.forEach((b, i) => {
+      const cx = padL + i * step + step / 2;
+      const h = b.count ? Math.max(3, ph * (b.count / max)) : 0;
+      const y = padT + ph - h;
+      pts.push(`${cx.toFixed(1)},${y.toFixed(1)}`);
+      bars += `<rect x="${(cx - bw / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="url(#gBar)" opacity="${b.count ? '.92' : '0'}"/>`;
+      bars += `<rect class="chart-hit" data-lbl="${b.lbl}" data-v="${b.count}" data-x="${(cx / W * 100).toFixed(2)}" data-y="${(y / H * 100).toFixed(2)}" x="${(padL + i * step).toFixed(1)}" y="${padT}" width="${step.toFixed(1)}" height="${ph}" fill="transparent" style="cursor:pointer"/>`;
+      if (i % labelEvery === 0 || i === buckets.length - 1) {
+        bars += `<text x="${cx.toFixed(1)}" y="${H - 7}" text-anchor="middle" fill="#6b7688" font-size="10.5" font-family="ui-monospace,monospace">${b.lbl}</text>`;
+      }
+    });
+    return `
+      <div class="chart-box" id="daily-chart">
+        <svg class="chart-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="gBar" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ff8524"/>
+              <stop offset="100%" stop-color="#ff6500" stop-opacity=".45"/>
+            </linearGradient>
+          </defs>
+          ${grid}${bars}
+        </svg>
+        <div class="chart-tip" id="chart-tip" hidden></div>
+      </div>`;
+  }
+
+  function barListHTML(entries, emptyMsg, extraBadgeFn) {
+    if (!entries.length) return `<div class="empty">${emptyMsg}</div>`;
+    const max = entries[0][1] || 1;
+    return `<div class="bar-list">${entries.slice(0, 7).map(([k, v]) => `
+      <div class="bar-row">
+        <div class="top">
+          <span class="lbl" title="${esc(k)}">${extraBadgeFn ? extraBadgeFn(k) : ''}<span>${esc(k)}</span></span>
+          <b>${v}</b>
+        </div>
+        <div class="track"><i style="width:${Math.max(5, v / max * 100).toFixed(1)}%"></i></div>
+      </div>`).join('')}</div>`;
+  }
+
+  /* ---------- Views ---------- */
+  const TAB_META = {
+    dashboard: { t: 'Visão Geral & Métricas', s: 'Acompanhe cliques por veículo, categoria e performance de lojas' },
+    offers: { t: 'Catálogo de Ofertas', s: 'Gerencie promoções, links curtos meli.la e prioridades em tempo real' },
+    config: { t: 'Afiliados & Simulador', s: 'Tags globais do Mercado Livre / Amazon e simulador de vitrine' },
+    admins: { t: 'Equipe ADM & Sistema', s: 'Controle de administradores autorizados e saúde do Supabase' },
+  };
+
+  function render() {
+    const root = document.getElementById('root');
+    if (!state.session) { root.innerHTML = renderLogin(); wireLogin(); return; }
+    const cfg = state.config || {};
+    const meta = TAB_META[state.tab] || TAB_META.dashboard;
+    const syncTime = state.lastSync ? state.lastSync.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '—';
+    const initial = (state.session.email || 'A').slice(0, 1).toUpperCase();
+
+    root.innerHTML = `
+      <div class="shell">
+        <aside class="sidebar">
+          <div class="brand">
+            <div class="brand-mark">R</div>
+            <div>
+              <h1>Ride <span class="pill accent" style="font-size:10px;padding:1px 6px">ADM</span></h1>
+              <small>Gestão Comercial</small>
+            </div>
+          </div>
+
+          <div class="status-box">
+            <div class="status-line">
+              <span class="row" style="gap:6px"><i class="dot"></i><b>Supabase SP</b></span>
+              <span class="num" style="color:var(--fg-3);font-size:11px">${syncTime}</span>
+            </div>
+            <div class="status-line">
+              <span style="color:var(--fg-2)">Ofertas no app</span>
+              <span class="pill ${cfg.enabled !== false ? 'good' : 'bad'}">${cfg.enabled !== false ? 'Ativas' : 'Pausadas'}</span>
+            </div>
+          </div>
+
+          <nav class="nav" aria-label="Navegação principal">
+            <button class="nav-btn ${state.tab === 'dashboard' ? 'active' : ''}" data-tab="dashboard">${ic('dash')}<span>Visão Geral</span><span class="nav-cnt">${state.clicks.length}</span></button>
+            <button class="nav-btn ${state.tab === 'offers' ? 'active' : ''}" data-tab="offers">${ic('tag')}<span>Ofertas</span><span class="nav-cnt">${state.offers.filter(o => o.active).length}/${state.offers.length}</span></button>
+            <button class="nav-btn ${state.tab === 'config' ? 'active' : ''}" data-tab="config">${ic('sliders')}<span>Afiliados</span></button>
+            <button class="nav-btn ${state.tab === 'admins' ? 'active' : ''}" data-tab="admins">${ic('users')}<span>Equipe ADM</span><span class="nav-cnt">${state.admins.length}</span></button>
+          </nav>
+
+          <div class="side-foot">
+            <div class="me-card">
+              <div class="avatar">${esc(initial)}</div>
+              <div class="meta">
+                <b>Administrador</b>
+                <small title="${esc(state.session.email)}">${esc(state.session.email)}</small>
+              </div>
+            </div>
+            <button class="btn btn-sm btn-ghost" style="justify-content:flex-start;color:#fca5a5" id="btn-logout">${ic('logout')}Sair da conta</button>
+          </div>
+        </aside>
+
+        <div class="main">
+          <header class="topbar">
+            <div class="topbar-title">
+              <h2>${meta.t}</h2>
+              <small>${meta.s}</small>
+            </div>
+            <div class="row">
+              <button class="btn btn-sm" id="btn-refresh" ${state.loading ? 'disabled' : ''}>${ic('refresh')}${state.loading ? 'Atualizando…' : 'Atualizar'}</button>
+              <button class="btn btn-sm btn-primary" id="btn-top-new">${ic('plus')}Nova oferta</button>
+            </div>
+          </header>
+
+          <main class="content">
+            ${state.tab === 'dashboard' ? renderDashboard() : ''}
+            ${state.tab === 'offers' ? renderOffers() : ''}
+            ${state.tab === 'config' ? renderConfig() : ''}
+            ${state.tab === 'admins' ? renderAdmins() : ''}
+          </main>
+        </div>
+      </div>
+      ${state.modalOffer ? renderOfferModal(state.modalOffer) : ''}
+    `;
+    wireApp();
+  }
+
+  function renderLogin() {
+    const prefilled = !!(DEFAULT_SUPABASE.url && DEFAULT_SUPABASE.anonKey);
+    return `
+      <div class="auth-wrap">
+        <div class="card auth-box">
+          <div class="brand" style="margin-bottom:20px;padding:0">
+            <div class="brand-mark">R</div>
+            <div>
+              <h1>Ride Admin</h1>
+              <small>Acesso restrito aos administradores do projeto</small>
+            </div>
+          </div>
+          <form id="f-login">
+            ${prefilled ? '' : `
+              <div class="field"><label>URL do Projeto Supabase</label><input class="input mono" id="l-url" required value="${esc(state.conn.url || '')}" placeholder="https://seuprojeto.supabase.co"></div>
+              <div class="field"><label>Chave Pública (publishable / anon)</label><input class="input mono" id="l-key" required value="${esc(state.conn.anonKey || '')}" placeholder="sb_publishable_..."></div>
+            `}
+            <div class="field"><label>E-mail</label><input class="input" id="l-email" type="email" required autocomplete="username" placeholder="petrypedroh@gmail.com"></div>
+            <div class="field"><label>Senha</label><input class="input" id="l-pass" type="password" required autocomplete="current-password" placeholder="••••••••"></div>
+            <button class="btn btn-primary" style="width:100%;margin-top:8px;min-height:42px" id="l-submit" type="submit">Entrar no Painel</button>
+          </form>
+          <p class="muted" style="margin-top:16px;font-size:12px;text-align:center">Protegido por Supabase Auth + Row Level Security.</p>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderDashboard() {
+    const cur = clicksInWindow(state.days);
+    const prev = state.days > 0 ? clicksInWindow(state.days, state.days) : [];
+    const delta = prev.length ? Math.round((cur.length - prev.length) / prev.length * 100) : null;
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const todayCount = state.clicks.filter(c => String(c.created_at || '').startsWith(todayStr)).length;
+    const activeOffers = state.offers.filter(o => o.active);
+    const directCount = activeOffers.filter(o => o.url).length;
+    const mlCount = cur.filter(c => c.store === 'ml').length;
+    const amzCount = cur.filter(c => c.store === 'amazon').length;
+    const carCount = cur.filter(c => c.vehicle_kind !== 'moto').length;
+    const motoCount = cur.filter(c => c.vehicle_kind === 'moto').length;
+    const mlPct = cur.length ? Math.round(mlCount / cur.length * 100) : 0;
+    const carPct = cur.length ? Math.round(carCount / cur.length * 100) : 0;
+    const leader = !cur.length ? '—' : mlCount >= amzCount ? `ML ${mlPct}%` : `Amazon ${100 - mlPct}%`;
+
+    const kindMap = {};
+    cur.forEach(c => { if (c.vehicle_label) kindMap[c.vehicle_label] = c.vehicle_kind; });
+    const byVehicle = countBy(cur, c => c.vehicle_label || 'Não informado');
+    const byTopic = countBy(cur, c => TOPICS[c.topic] || c.topic || 'Geral');
+    const byOffer = countBy(cur, c => c.offer_title || c.offer_id);
+
+    const cq = state.clickQ.trim().toLowerCase();
+    const filteredClicks = cur.filter(c => {
+      if (state.clickStore !== 'all' && c.store !== state.clickStore) return false;
+      if (cq && !(c.offer_title + ' ' + c.vehicle_label + ' ' + (TOPICS[c.topic] || '')).toLowerCase().includes(cq)) return false;
+      return true;
+    });
+
+    const cfg = state.config || {};
+    const missingTags = !cfg.ml_matt_word && !cfg.amazon_tag;
+
+    return `
+      ${missingTags ? `
+        <div class="card" style="border-color:rgba(245,158,11,.38);background:linear-gradient(90deg,rgba(245,158,11,.1),transparent 65%),var(--surface);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <div>
+            <b style="color:#fcd34d;font-size:13.5px">Suas tags de afiliado ainda não foram preenchidas</b>
+            <p class="muted" style="font-size:12.5px">Configure seu <code>matt_word</code> / <code>matt_tool</code> do Mercado Livre ou a tag da Amazon para começar a comissionar os cliques do app.</p>
+          </div>
+          <button class="btn btn-sm btn-primary" data-tab="config">Configurar agora</button>
+        </div>` : ''}
+
+      <div class="row" style="justify-content:space-between;margin-bottom:14px">
+        <div class="row">
+          <span class="pill ${cfg.ml_matt_word ? 'ml' : ''}">${cfg.ml_matt_word ? 'ML: ' + esc(cfg.ml_matt_word) : 'ML sem tag'}</span>
+          <span class="pill ${cfg.amazon_tag ? 'amz' : ''}">${cfg.amazon_tag ? 'Amazon: ' + esc(cfg.amazon_tag) : 'Amazon sem tag'}</span>
+          <span class="pill">Cache: ${cfg.cache_hours === 0 ? '5 min (rápido)' : (cfg.cache_hours || 6) + 'h'}</span>
+        </div>
+        <div class="seg" role="group" aria-label="Período">
+          ${[[1, 'Hoje'], [7, '7d'], [14, '14d'], [30, '30d'], [0, 'Tudo']].map(([d, l]) => `<button class="${state.days === d ? 'on' : ''}" data-days="${d}">${l}</button>`).join('')}
+        </div>
+      </div>
+
+      <section class="kpis">
+        <div class="kpi accent">
+          <div class="kpi-top"><span>Cliques no período</span>${ic('trend')}</div>
+          <b class="num">${cur.length}</b>
+          <small>${delta !== null ? `<span class="pill ${delta >= 0 ? 'good' : 'bad'}">${delta >= 0 ? '+' : ''}${delta}%</span> vs período ant.` : `${mlCount} ML · ${amzCount} Amazon`}</small>
+        </div>
+        <div class="kpi">
+          <div class="kpi-top"><span>Cliques hoje</span>${ic('bolt')}</div>
+          <b class="num">${todayCount}</b>
+          <small><i class="dot" style="width:6px;height:6px"></i>Telemetria anônima ativa</small>
+        </div>
+        <div class="kpi">
+          <div class="kpi-top"><span>Ofertas ativas</span>${ic('tag')}</div>
+          <b class="num">${activeOffers.length}<span style="font-size:14px;color:var(--fg-3)">/${state.offers.length}</span></b>
+          <small>${directCount} com link direto meli.la</small>
+        </div>
+        <div class="kpi">
+          <div class="kpi-top"><span>Loja líder</span>${ic('bag')}</div>
+          <b class="num" style="font-size:22px">${leader}</b>
+          <small>${carCount} carros · ${motoCount} motos</small>
+        </div>
+      </section>
+
+      <section class="grid-2">
+        <div class="card">
+          <div class="card-h">
+            <h3>${ic('trend')}Evolução diária de cliques</h3>
+            <span class="pill">Últimos ${state.days === 1 ? 7 : (state.days || 14)} dias</span>
+          </div>
+          ${dailyChartSVG(state.clicks, state.days)}
+        </div>
+
+        <div class="card">
+          <div class="card-h"><h3>${ic('car')}Distribuição de audiência</h3></div>
+          <div class="split-wrap" style="margin-top:8px">
+            <div class="split-item">
+              <div class="split-labels"><span><b>Mercado Livre</b> (${mlCount})</span><span><b>Amazon</b> (${amzCount})</span></div>
+              <div class="split-bar">
+                <i style="width:${cur.length ? mlPct : 50}%;background:#ffe600"></i>
+                <i style="width:${cur.length ? 100 - mlPct : 50}%;background:#ff9900"></i>
+              </div>
+              <div class="split-labels" style="color:var(--fg-3);font-size:11.5px"><span>${cur.length ? mlPct + '%' : 'Sem dados'}</span><span>${cur.length ? (100 - mlPct) + '%' : ''}</span></div>
+            </div>
+            <div class="split-item">
+              <div class="split-labels"><span><b>Carros</b> (${carCount})</span><span><b>Motos</b> (${motoCount})</span></div>
+              <div class="split-bar">
+                <i style="width:${cur.length ? carPct : 50}%;background:#ff6500"></i>
+                <i style="width:${cur.length ? 100 - carPct : 50}%;background:#3b82f6"></i>
+              </div>
+              <div class="split-labels" style="color:var(--fg-3);font-size:11.5px"><span>${cur.length ? carPct + '%' : 'Sem dados'}</span><span>${cur.length ? (100 - carPct) + '%' : ''}</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="grid-3">
+        <div class="card">
+          <div class="card-h"><h3>Veículos que mais clicam</h3></div>
+          ${barListHTML(byVehicle, 'Sem cliques neste período.', k => `<span class="pill ${kindMap[k] === 'moto' ? 'blue' : ''}" style="font-size:10px;padding:1px 6px">${kindMap[k] === 'moto' ? 'Moto' : 'Carro'}</span>`)}
+        </div>
+        <div class="card">
+          <div class="card-h"><h3>Categorias mais buscadas</h3></div>
+          ${barListHTML(byTopic, 'Sem cliques neste período.')}
+        </div>
+        <div class="card">
+          <div class="card-h"><h3>Top Ofertas</h3></div>
+          ${barListHTML(byOffer, 'Sem cliques neste período.')}
+        </div>
+      </section>
+
+      <div class="card">
+        <div class="card-h">
+          <h3>Cliques recentes (${filteredClicks.length})</h3>
+          <div class="row">
+            <div class="search-wrap" style="min-width:180px;max-width:240px">${ic('search')}<input class="input" style="min-height:32px" id="clk-q" value="${esc(state.clickQ)}" placeholder="Filtrar veículo ou oferta…"></div>
+            <select class="input" id="clk-store" style="width:auto;min-height:32px">
+              <option value="all" ${state.clickStore === 'all' ? 'selected' : ''}>Todas lojas</option>
+              <option value="ml" ${state.clickStore === 'ml' ? 'selected' : ''}>Mercado Livre</option>
+              <option value="amazon" ${state.clickStore === 'amazon' ? 'selected' : ''}>Amazon</option>
+            </select>
+            ${filteredClicks.length ? `<button class="btn btn-sm" id="btn-export-csv">${ic('download')}CSV</button>` : ''}
+            ${state.clicks.length ? `<button class="btn btn-sm btn-danger" id="btn-clear-clicks">${ic('trash')}Limpar</button>` : ''}
+          </div>
+        </div>
+        ${filteredClicks.length ? `
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Data/Hora</th><th>Loja</th><th>Oferta</th><th>Veículo</th><th>Tipo</th><th>Categoria</th></tr></thead>
+              <tbody>
+                ${filteredClicks.slice(0, 40).map(c => `
+                  <tr>
+                    <td class="num" style="white-space:nowrap;color:var(--fg-3)">${esc(new Date(c.created_at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }))}</td>
+                    <td><span class="pill ${c.store === 'amazon' ? 'amz' : 'ml'}">${c.store === 'amazon' ? 'Amazon' : 'ML'}</span></td>
+                    <td><b>${esc(c.offer_title)}</b></td>
+                    <td>${esc(c.vehicle_label || '—')}</td>
+                    <td><span class="pill ${c.vehicle_kind === 'moto' ? 'blue' : ''}">${c.vehicle_kind === 'moto' ? 'Moto' : 'Carro'}</span></td>
+                    <td>${esc(TOPICS[c.topic] || c.topic || '—')}</td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>` : '<div class="empty">Nenhum clique encontrado. Assim que usuários clicarem nas ofertas do app, os dados aparecem aqui.</div>'}
+      </div>
+    `;
+  }
+
+  function renderOffers() {
+    const clickMap = clicksByOfferId();
+    const all = state.offers;
+    const cnt = {
+      all: all.length,
+      active: all.filter(o => o.active).length,
+      paused: all.filter(o => !o.active).length,
+      direct: all.filter(o => !!o.url).length,
+      car: all.filter(o => o.vehicle_type === 'car' || o.vehicle_type === 'both').length,
+      moto: all.filter(o => o.vehicle_type === 'moto' || o.vehicle_type === 'both').length,
+    };
+    const q = state.filterQ.trim().toLowerCase();
+    let list = all.filter(o => {
+      if (state.filterPreset === 'active' && !o.active) return false;
+      if (state.filterPreset === 'paused' && o.active) return false;
+      if (state.filterPreset === 'direct' && !o.url) return false;
+      if (state.filterPreset === 'car' && o.vehicle_type === 'moto') return false;
+      if (state.filterPreset === 'moto' && o.vehicle_type === 'car') return false;
+      if (state.filterTopic !== 'all' && o.topic !== state.filterTopic) return false;
+      if (state.filterStore !== 'all' && o.store !== state.filterStore) return false;
+      if (q && !(o.title + ' ' + o.brand + ' ' + o.subtitle + ' ' + (o.match_tags || []).join(' ') + ' ' + o.query).toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    list = list.slice().sort((a, b) => {
+      if (state.sortBy === 'clicks') return (clickMap[b.id] || 0) - (clickMap[a.id] || 0);
+      if (state.sortBy === 'recent') return String(b.updated_at || '').localeCompare(String(a.updated_at || ''));
+      if (state.sortBy === 'title') return String(a.title || '').localeCompare(String(b.title || ''));
+      return (a.priority ?? 100) - (b.priority ?? 100);
+    });
+
+    return `
+      <div class="stat-strip">
+        ${[
+          ['all', 'Todas', cnt.all],
+          ['active', 'Ativas', cnt.active],
+          ['paused', 'Pausadas', cnt.paused],
+          ['direct', 'Link direto meli.la', cnt.direct],
+          ['car', 'Carros', cnt.car],
+          ['moto', 'Motos', cnt.moto],
+        ].map(([k, lbl, n]) => `<button class="stat-chip ${state.filterPreset === k ? 'on' : ''}" data-preset="${k}">${lbl} <b>${n}</b></button>`).join('')}
+      </div>
+
+      <div class="card">
+        <div class="row" style="margin-bottom:14px">
+          <div class="search-wrap">${ic('search')}<input class="input" id="f-q" value="${esc(state.filterQ)}" placeholder="Buscar oferta, marca, viscosidade (atalho: /)…"></div>
+          <select class="input" id="f-topic" style="width:auto">
+            <option value="all">Todas categorias</option>
+            ${Object.entries(TOPICS).map(([k, v]) => `<option value="${k}" ${state.filterTopic === k ? 'selected' : ''}>${v}</option>`).join('')}
+          </select>
+          <select class="input" id="f-store" style="width:auto">
+            <option value="all">ML e Amazon</option>
+            <option value="ml" ${state.filterStore === 'ml' ? 'selected' : ''}>Mercado Livre</option>
+            <option value="amazon" ${state.filterStore === 'amazon' ? 'selected' : ''}>Amazon</option>
+          </select>
+          <select class="input" id="f-sort" style="width:auto">
+            <option value="priority" ${state.sortBy === 'priority' ? 'selected' : ''}>Ordem: Prioridade</option>
+            <option value="clicks" ${state.sortBy === 'clicks' ? 'selected' : ''}>Ordem: Mais clicadas</option>
+            <option value="recent" ${state.sortBy === 'recent' ? 'selected' : ''}>Ordem: Mais recentes</option>
+            <option value="title" ${state.sortBy === 'title' ? 'selected' : ''}>Ordem: A–Z</option>
+          </select>
+        </div>
+
+        ${list.length ? list.map(o => {
+          const url = buildPreviewUrl(o.store, o.query, o.url);
+          const clks = clickMap[o.id] || 0;
+          return `
+            <div class="offer-item ${o.active ? '' : 'paused'}">
+              <label class="toggle" title="${o.active ? 'Pausar oferta' : 'Ativar oferta'}">
+                <input type="checkbox" ${o.active ? 'checked' : ''} data-toggle-offer="${esc(o.id)}">
+                <span></span>
+              </label>
+              <div class="info">
+                <div class="row" style="gap:6px">
+                  <span class="pill ${o.store === 'amazon' ? 'amz' : 'ml'}">${o.store === 'amazon' ? 'Amazon' : 'Mercado Livre'}</span>
+                  <span class="pill">${esc(TOPICS[o.topic] || o.topic)}</span>
+                  <span class="pill ${o.vehicle_type === 'moto' ? 'blue' : ''}">${o.vehicle_type === 'moto' ? 'Motos' : o.vehicle_type === 'car' ? 'Carros' : 'Carros + Motos'}</span>
+                  ${o.url ? '<span class="pill good">Link direto</span>' : '<span class="pill">Busca automática</span>'}
+                  ${clks ? `<span class="pill accent num">${clks} ${clks === 1 ? 'clique' : 'cliques'}</span>` : ''}
+                  <span class="num" style="font-size:11px;color:var(--fg-3)">#${o.priority ?? 50}</span>
+                </div>
+                <h4>${esc(o.title)}</h4>
+                <p>${esc(o.subtitle || o.brand || '')}${o.price_hint ? ` · <b style="color:var(--fg)">${esc(o.price_hint)}</b>` : ''}</p>
+                <div class="chips">${(o.match_tags || []).map(t => `<span class="chip on">${esc(t)}</span>`).join('')}</div>
+              </div>
+              <div class="row" style="gap:6px">
+                <a class="btn btn-sm" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="Abrir link final">${ic('ext')}Testar</a>
+                <button class="btn btn-sm" data-dup-offer="${esc(o.id)}" title="Duplicar oferta">${ic('copy')}</button>
+                <button class="btn btn-sm" data-edit-offer="${esc(o.id)}" title="Editar">${ic('edit')}Editar</button>
+                <button class="btn btn-sm btn-danger" data-del-offer="${esc(o.id)}" title="Excluir">${ic('trash')}</button>
+              </div>
+            </div>`;
+        }).join('') : '<div class="empty">Nenhuma oferta encontrada com esses filtros.</div>'}
+      </div>
+    `;
+  }
+
+  function renderOfferModal(o) {
+    const isNew = !state.offers.some(x => x.id === o.id);
+    const tags = new Set(o.match_tags || []);
+    return `
+      <div class="modal-bg" id="modal-bg">
+        <div class="modal" role="dialog" aria-modal="true" aria-label="${isNew ? 'Nova oferta' : 'Editar oferta'}">
+          <div class="card-h">
+            <h3>${ic('tag')}${isNew ? 'Nova oferta' : 'Editar oferta'}</h3>
+            <button class="btn btn-sm btn-ghost" id="m-close">Esc · Fechar</button>
+          </div>
+          <form id="f-offer" class="form-2">
+            <div class="field full">
+              <label>Título exibido no app</label>
+              <input class="input" id="o-title" required value="${esc(o.title || '')}" placeholder="Ex.: Óleo 5W-30 100% Sintético Dexos1 (Kit 4L)">
+            </div>
+            <div class="field">
+              <label>Marca / Fabricante</label>
+              <input class="input" id="o-brand" value="${esc(o.brand || '')}" placeholder="Ex.: ACDelco / Mobil">
+            </div>
+            <div class="field">
+              <label>Preço ou faixa estimada</label>
+              <input class="input" id="o-price" value="${esc(o.price_hint || '')}" placeholder="Ex.: R$ 179 no kit 4L">
+            </div>
+            <div class="field full">
+              <label>Subtítulo / benefício</label>
+              <input class="input" id="o-sub" value="${esc(o.subtitle || '')}" placeholder="Ex.: Proteção contra pré-ignição (LSPI) em motores turbo e flex">
+            </div>
+            <div class="field">
+              <label>Categoria</label>
+              <select class="input" id="o-topic">
+                ${Object.entries(TOPICS).map(([k, v]) => `<option value="${k}" ${(o.topic || 'oil') === k ? 'selected' : ''}>${v}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field">
+              <label>Tipo de veículo</label>
+              <select class="input" id="o-vtype">
+                <option value="car" ${o.vehicle_type === 'car' ? 'selected' : ''}>Somente Carros</option>
+                <option value="moto" ${o.vehicle_type === 'moto' ? 'selected' : ''}>Somente Motos</option>
+                <option value="both" ${(!o.vehicle_type || o.vehicle_type === 'both') ? 'selected' : ''}>Carros e Motos</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Loja principal</label>
+              <select class="input" id="o-store">
+                <option value="ml" ${(o.store || 'ml') === 'ml' ? 'selected' : ''}>Mercado Livre</option>
+                <option value="amazon" ${o.store === 'amazon' ? 'selected' : ''}>Amazon Brasil</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Selo (badge)</label>
+              <input class="input" id="o-badge" value="${esc(o.badge || '')}" placeholder="Ex.: Mais vendido, Norma exata">
+            </div>
+            <div class="field full">
+              <label>Link direto de afiliado (ex.: https://meli.la/...) — opcional</label>
+              <input class="input mono" id="o-url" value="${esc(o.url || '')}" placeholder="Cole o link curto oficial gerado no painel do Mercado Livre">
+            </div>
+            <div class="field full">
+              <label>Termo de busca (usado se não houver link direto, e no botão comparar da outra loja)</label>
+              <input class="input" id="o-query" value="${esc(o.query || '')}" placeholder="Ex.: oleo 5w30 sintetico dexos1 kit 4 litros">
+            </div>
+            <div class="field full">
+              <label>Para quais especificações técnicas exibir? (clique nos chips)</label>
+              <div class="grid-2" style="gap:8px" id="o-tags-chips">
+                ${TAG_GROUPS.map(g => `
+                  <div class="tag-group">
+                    <small>${g.label}</small>
+                    <div class="chips">${g.tags.map(t => `<button type="button" class="chip ${tags.has(t) ? 'on' : ''}" data-tag="${t}">${t}</button>`).join('')}</div>
+                  </div>`).join('')}
+              </div>
+              <input class="input mono" id="o-tags" style="margin-top:8px" value="${esc((o.match_tags || []).join(', '))}" placeholder="oil:5W-30">
+            </div>
+            <div class="field">
+              <label>Prioridade (menor = aparece no topo)</label>
+              <input class="input mono" id="o-prio" type="number" value="${o.priority ?? 50}">
+            </div>
+            <div class="field">
+              <label>ID único</label>
+              <input class="input mono" id="o-id" required ${isNew ? '' : 'readonly'} value="${esc(o.id || ('oferta-' + Date.now().toString(36)))}">
+            </div>
+            <div class="field full">
+              <label>Prévia do link final</label>
+              <div class="code-box"><span id="o-preview">${esc(buildPreviewUrl(o.store || 'ml', o.query, o.url))}</span><button type="button" class="btn btn-sm" id="o-copy-prev">${ic('copy')}</button></div>
+            </div>
+            <div class="row full" style="justify-content:flex-end;margin-top:6px">
+              <button type="button" class="btn" id="m-cancel">Cancelar</button>
+              <button type="submit" class="btn btn-primary">${ic('check')}Salvar e publicar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderConfig() {
+    const c = state.config || {};
+    const mlPrev = buildPreviewUrl('ml', 'kit troca de oleo 5w30 dexos1', '', c);
+    const amzPrev = buildPreviewUrl('amazon', 'kit troca de oleo 5w30 dexos1', '', c);
+
+    // Simulador de vitrine com as ofertas reais do Supabase
+    const simV = SIM_VEHICLES.find(x => x.id === state.simVeh) || SIM_VEHICLES[0];
+    const simTagSet = new Set(simV.tags);
+    const simMatches = state.offers.filter(o => {
+      if (!o.active) return false;
+      if (o.vehicle_type !== 'both' && o.vehicle_type !== simV.type) return false;
+      if (state.simTopic !== 'all' && o.topic !== state.simTopic) return false;
+      if (!Array.isArray(o.match_tags) || !o.match_tags.length) return true;
+      return o.match_tags.some(t => simTagSet.has(t));
+    });
+
+    return `
+      <form id="f-config">
+        <div class="card">
+          <div class="card-h">
+            <h3>${ic('sliders')}Controle Global de Afiliados</h3>
+            ${c.updated_at ? `<span class="pill">Salvo em ${esc(new Date(c.updated_at).toLocaleString('pt-BR'))}</span>` : ''}
+          </div>
+          <div class="switch-card" style="margin-bottom:14px">
+            <div>
+              <b>Ofertas ligadas em todos os celulares</b>
+              <small>Interruptor global: se desligar, pausa as ofertas no app sem precisar gerar novo APK.</small>
+            </div>
+            <label class="toggle"><input type="checkbox" id="c-enabled" ${c.enabled !== false ? 'checked' : ''}><span></span></label>
+          </div>
+          <div class="field" style="max-width:340px;margin-bottom:0">
+            <label>Frequência de atualização no celular (cache offline)</label>
+            <select class="input" id="c-cache">
+              ${[[0, 'Rápido (a cada 5 minutos)'], [1, 'A cada 1 hora'], [6, 'A cada 6 horas (recomendado)'], [12, 'A cada 12 horas'], [24, 'A cada 24 horas']].map(([h, lbl]) => `<option value="${h}" ${(c.cache_hours ?? 6) == h ? 'selected' : ''}>${lbl}</option>`).join('')}
+            </select>
+            <small>Além disso, ao abrir a gaveta de ofertas o app já verifica novidades em segundo plano a cada 5 min.</small>
+          </div>
+        </div>
+
+        <section class="grid-2" style="margin-bottom:16px">
+          <div class="card" style="margin-bottom:0">
+            <div class="card-h"><h3>Mercado Livre Afiliados</h3><span class="pill ml">Principal</span></div>
+            <div class="switch-card" style="margin-bottom:12px">
+              <div><b>Exibir botão Mercado Livre</b></div>
+              <label class="toggle"><input type="checkbox" id="c-ml-on" ${c.ml_enabled !== false ? 'checked' : ''}><span></span></label>
+            </div>
+            <div class="form-2">
+              <div class="field"><label>Etiqueta (matt_word)</label><input class="input mono" id="c-ml-word" value="${esc(c.ml_matt_word || '')}" placeholder="ex.: rideapp"></div>
+              <div class="field"><label>Ferramenta (matt_tool)</label><input class="input mono" id="c-ml-tool" value="${esc(c.ml_matt_tool || '')}" placeholder="ex.: 12345678"></div>
+            </div>
+            <div class="field" style="margin-bottom:0">
+              <label>Prévia ao vivo do link rastreado</label>
+              <div class="code-box"><span id="c-ml-prev">${esc(mlPrev)}</span><button type="button" class="btn btn-sm" id="copy-ml-prev">${ic('copy')}</button></div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:0">
+            <div class="card-h"><h3>Amazon Associados Brasil</h3><span class="pill amz">Comparação</span></div>
+            <div class="switch-card" style="margin-bottom:12px">
+              <div><b>Exibir botão Amazon Brasil</b></div>
+              <label class="toggle"><input type="checkbox" id="c-amz-on" ${c.amazon_enabled !== false ? 'checked' : ''}><span></span></label>
+            </div>
+            <div class="field"><label>Tag de associado (termina com -20)</label><input class="input mono" id="c-amz-tag" value="${esc(c.amazon_tag || '')}" placeholder="ex.: rideapp-20"></div>
+            <div class="field" style="margin-bottom:0">
+              <label>Prévia ao vivo do link rastreado</label>
+              <div class="code-box"><span id="c-amz-prev">${esc(amzPrev)}</span><button type="button" class="btn btn-sm" id="copy-amz-prev">${ic('copy')}</button></div>
+            </div>
+          </div>
+        </section>
+
+        <div class="row" style="justify-content:flex-end;margin-bottom:20px">
+          <button type="submit" class="btn btn-primary" style="min-height:40px;padding:0 18px">${ic('check')}Salvar e publicar para todos</button>
+        </div>
+      </form>
+
+      <div class="card">
+        <div class="card-h">
+          <div>
+            <h3>${ic('car')}Simulador de Vitrine</h3>
+            <p class="muted" style="font-size:12px">Teste rapidamente quais ofertas curadas do seu catálogo aparecem para cada perfil de veículo.</p>
+          </div>
+          <div class="row">
+            <select class="input" id="sim-veh" style="width:auto">
+              ${SIM_VEHICLES.map(v => `<option value="${v.id}" ${state.simVeh === v.id ? 'selected' : ''}>${v.label}</option>`).join('')}
+            </select>
+            <select class="input" id="sim-topic" style="width:auto">
+              <option value="all" ${state.simTopic === 'all' ? 'selected' : ''}>Todas categorias</option>
+              ${Object.entries(TOPICS).map(([k, v]) => `<option value="${k}" ${state.simTopic === k ? 'selected' : ''}>${v}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        ${simMatches.length ? simMatches.map(o => {
+          const u = buildPreviewUrl(o.store, o.query, o.url);
+          return `<div class="offer-item" style="grid-template-columns:minmax(0,1fr) auto;margin-bottom:8px">
+            <div class="info">
+              <div class="row" style="gap:6px"><span class="pill ${o.store === 'amazon' ? 'amz' : 'ml'}">${o.store === 'amazon' ? 'Amazon' : 'ML'}</span><span class="pill">${esc(o.badge || TOPICS[o.topic])}</span></div>
+              <h4>${esc(o.title)}</h4>
+              <p>${esc(o.subtitle)}</p>
+            </div>
+            <a class="btn btn-sm btn-ml" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${ic('ext')}Abrir</a>
+          </div>`;
+        }).join('') : '<div class="empty">Nenhuma oferta curada para essa combinação (o app ainda exibirá os kits dinâmicos Nível 1 do veículo).</div>'}
+      </div>
+    `;
+  }
+
+  function renderAdmins() {
+    const me = (state.session.email || '').toLowerCase();
+    const projectRef = (state.conn.url.match(/https?:\/\/([a-z0-9-]+)\.supabase\.co/i) || [])[1] || '';
+    const authUrl = projectRef ? `https://supabase.com/dashboard/project/${projectRef}/auth/users` : 'https://supabase.com/dashboard';
+    return `
+      <section class="grid-2">
+        <div class="card">
+          <div class="card-h">
+            <h3>${ic('users')}Administradores Autorizados</h3>
+            <a class="btn btn-sm" href="${esc(authUrl)}" target="_blank" rel="noopener noreferrer">${ic('ext')}Criar senha no Supabase Auth</a>
+          </div>
+          <p class="muted" style="margin-bottom:14px;font-size:12.5px">Para adicionar um sócio: 1) crie o login dele no Supabase Auth acima; 2) autorize o mesmo e-mail abaixo.</p>
+          <form id="f-admin" class="row" style="margin-bottom:16px">
+            <input class="input" id="a-name" style="flex:1;min-width:130px" placeholder="Nome" required>
+            <input class="input" id="a-email" type="email" style="flex:2;min-width:200px" placeholder="E-mail do sócio" required>
+            <button class="btn btn-primary" type="submit">${ic('plus')}Autorizar</button>
+          </form>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Nome</th><th>E-mail</th><th>Desde</th><th></th></tr></thead>
+              <tbody>
+                ${state.admins.map(a => `
+                  <tr>
+                    <td><b>${esc(a.name || '—')}</b></td>
+                    <td class="num">${esc(a.email)}</td>
+                    <td class="num" style="color:var(--fg-3)">${esc(new Date(a.created_at).toLocaleDateString('pt-BR'))}</td>
+                    <td style="text-align:right">
+                      ${String(a.email).toLowerCase() === me ? '<span class="pill good">Você</span>' : `<button class="btn btn-sm btn-danger" data-del-admin="${esc(a.email)}">Remover</button>`}
+                    </td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><h3>${ic('shield')}Saúde & Segurança do Sistema</h3><span class="pill good">RLS Ativo</span></div>
+          <div class="bar-list">
+            <div class="switch-card"><div><b>Servidor Supabase</b><small class="num">${esc(state.conn.url)}</small></div><span class="pill good">Online</span></div>
+            <div class="switch-card"><div><b>Proteção de Escrita (RLS)</b><small>Schema privado <code>private.is_ride_admin()</code></small></div><span class="pill good">0 alertas</span></div>
+            <div class="switch-card"><div><b>Sincronização no App</b><small>Atualiza no boot e a cada 5 min ao abrir ofertas</small></div><span class="pill accent">Ativo</span></div>
+            <div class="switch-card"><div><b>Registros no Banco</b><small>${state.offers.length} ofertas · ${state.clicks.length} cliques · ${state.admins.length} ADMs</small></div><span class="pill">Plano Grátis</span></div>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  /* ---------- Wiring ---------- */
+  function wireLogin() {
+    const f = document.getElementById('f-login');
+    if (!f) return;
+    f.addEventListener('submit', async e => {
+      e.preventDefault();
+      const btn = document.getElementById('l-submit');
+      btn.disabled = true; btn.textContent = 'Entrando…';
+      try {
+        const url = DEFAULT_SUPABASE.url || document.getElementById('l-url').value;
+        const key = DEFAULT_SUPABASE.anonKey || document.getElementById('l-key').value;
+        await login(url, key, document.getElementById('l-email').value, document.getElementById('l-pass').value);
+      } catch (err) {
+        toast(err.message || 'Falha no login', 'err');
+        btn.disabled = false; btn.textContent = 'Entrar no Painel';
+      }
+    });
+  }
+
+  function exportClicksCSV(rows) {
+    const header = ['data_hora', 'loja', 'oferta', 'veiculo', 'tipo', 'categoria'];
+    const lines = [header.join(';')].concat(rows.map(c => [
+      new Date(c.created_at).toLocaleString('pt-BR'),
+      c.store === 'amazon' ? 'Amazon' : 'Mercado Livre',
+      '"' + String(c.offer_title || '').replace(/"/g, '""') + '"',
+      '"' + String(c.vehicle_label || '').replace(/"/g, '""') + '"',
+      c.vehicle_kind === 'moto' ? 'Moto' : 'Carro',
+      TOPICS[c.topic] || c.topic || '',
+    ].join(';')));
+    const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'ride-cliques-' + new Date().toISOString().slice(0, 10) + '.csv';
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800);
+    toast('CSV exportado!');
+  }
+
+  function wireApp() {
+    document.getElementById('btn-refresh')?.addEventListener('click', loadAll);
+    document.getElementById('btn-logout')?.addEventListener('click', () => logout(true));
+    document.getElementById('btn-top-new')?.addEventListener('click', () => {
+      state.tab = 'offers';
+      state.modalOffer = { id: 'oferta-' + Date.now().toString(36), active: true, topic: 'oil', vehicle_type: 'car', store: 'ml', match_tags: [], priority: 50 };
+      render();
+    });
+    document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => { state.tab = b.dataset.tab; render(); }));
+    document.querySelectorAll('[data-days]').forEach(b => b.addEventListener('click', () => { state.days = +b.dataset.days; render(); }));
+
+    // Chart hover tooltip
+    const chart = document.getElementById('daily-chart');
+    const tip = document.getElementById('chart-tip');
+    if (chart && tip) {
+      chart.querySelectorAll('.chart-hit').forEach(r => {
+        const show = () => {
+          tip.innerHTML = `<b>${r.dataset.lbl}</b> · ${r.dataset.v} ${+r.dataset.v === 1 ? 'clique' : 'cliques'}`;
+          tip.style.left = r.dataset.x + '%';
+          tip.style.top = Math.max(22, +r.dataset.y) + '%';
+          tip.hidden = false;
+        };
+        r.addEventListener('pointerenter', show);
+        r.addEventListener('click', show);
+      });
+      chart.addEventListener('pointerleave', () => { tip.hidden = true; });
+    }
+
+    // Dashboard clicks filter & export
+    document.getElementById('clk-q')?.addEventListener('input', e => { state.clickQ = e.target.value; render(); document.getElementById('clk-q')?.focus(); });
+    document.getElementById('clk-store')?.addEventListener('change', e => { state.clickStore = e.target.value; render(); });
+    document.getElementById('btn-export-csv')?.addEventListener('click', () => exportClicksCSV(clicksInWindow(state.days)));
+    document.getElementById('btn-clear-clicks')?.addEventListener('click', async () => {
+      if (!confirm('Apagar todo o histórico de cliques registrados?')) return;
+      try { await sbRest('offer_clicks?id=gt.0', { method: 'DELETE' }); toast('Histórico de cliques limpo'); await loadAll(); }
+      catch (e) { toast(e.message, 'err'); }
+    });
+
+    // Offers filters & actions
+    document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => { state.filterPreset = b.dataset.preset; render(); }));
+    document.getElementById('f-q')?.addEventListener('input', e => { state.filterQ = e.target.value; render(); document.getElementById('f-q')?.focus(); });
+    document.getElementById('f-topic')?.addEventListener('change', e => { state.filterTopic = e.target.value; render(); });
+    document.getElementById('f-store')?.addEventListener('change', e => { state.filterStore = e.target.value; render(); });
+    document.getElementById('f-sort')?.addEventListener('change', e => { state.sortBy = e.target.value; render(); });
+
+    document.querySelectorAll('[data-toggle-offer]').forEach(inp => inp.addEventListener('change', async () => {
+      const o = state.offers.find(x => x.id === inp.dataset.toggleOffer);
+      if (!o) return;
+      const nextActive = inp.checked;
+      o.active = nextActive; // otimista
+      render();
+      try {
+        await sbRest('offers?id=eq.' + encodeURIComponent(o.id), { method: 'PATCH', body: { active: nextActive, updated_at: new Date().toISOString() } });
+        toast(nextActive ? 'Oferta ativada' : 'Oferta pausada');
+      } catch (e) { o.active = !nextActive; toast(e.message, 'err'); render(); }
+    }));
+    document.querySelectorAll('[data-edit-offer]').forEach(b => b.addEventListener('click', () => {
+      const o = state.offers.find(x => x.id === b.dataset.editOffer);
+      if (o) { state.modalOffer = JSON.parse(JSON.stringify(o)); render(); }
+    }));
+    document.querySelectorAll('[data-dup-offer]').forEach(b => b.addEventListener('click', () => {
+      const o = state.offers.find(x => x.id === b.dataset.dupOffer);
+      if (!o) return;
+      const copy = JSON.parse(JSON.stringify(o));
+      copy.id = o.id + '-' + Date.now().toString(36).slice(-4);
+      copy.title = o.title + ' (Cópia)';
+      state.modalOffer = copy;
+      render();
+    }));
+    document.querySelectorAll('[data-del-offer]').forEach(b => b.addEventListener('click', async () => {
+      const o = state.offers.find(x => x.id === b.dataset.delOffer);
+      if (!o || !confirm('Excluir a oferta "' + o.title + '"?')) return;
+      try { await sbRest('offers?id=eq.' + encodeURIComponent(o.id), { method: 'DELETE' }); toast('Oferta excluída'); await loadAll(); }
+      catch (e) { toast(e.message, 'err'); }
+    }));
+
+    // Modal
+    const closeModal = () => { state.modalOffer = null; render(); };
+    document.getElementById('m-close')?.addEventListener('click', closeModal);
+    document.getElementById('m-cancel')?.addEventListener('click', closeModal);
+    document.getElementById('modal-bg')?.addEventListener('click', e => { if (e.target.id === 'modal-bg') closeModal(); });
+
+    const fOffer = document.getElementById('f-offer');
+    if (fOffer) {
+      const updPrev = () => {
+        const u = buildPreviewUrl(document.getElementById('o-store').value, document.getElementById('o-query').value, document.getElementById('o-url').value);
+        document.getElementById('o-preview').textContent = u;
+      };
+      ['o-store', 'o-query', 'o-url'].forEach(id => document.getElementById(id)?.addEventListener('input', updPrev));
+      document.getElementById('o-copy-prev')?.addEventListener('click', () => copyText(document.getElementById('o-preview').textContent, 'Link copiado!'));
+      document.querySelectorAll('#o-tags-chips [data-tag]').forEach(ch => ch.addEventListener('click', () => {
+        const inp = document.getElementById('o-tags');
+        const set = new Set(inp.value.split(',').map(x => x.trim()).filter(Boolean));
+        const t = ch.dataset.tag;
+        if (set.has(t)) { set.delete(t); ch.classList.remove('on'); } else { set.add(t); ch.classList.add('on'); }
+        inp.value = [...set].join(', ');
+      }));
+      fOffer.addEventListener('submit', async e => {
+        e.preventDefault();
+        const rec = {
+          id: document.getElementById('o-id').value.trim(),
+          active: state.modalOffer.active !== false,
+          title: document.getElementById('o-title').value.trim(),
+          brand: document.getElementById('o-brand').value.trim(),
+          subtitle: document.getElementById('o-sub').value.trim(),
+          price_hint: document.getElementById('o-price').value.trim(),
+          topic: document.getElementById('o-topic').value,
+          vehicle_type: document.getElementById('o-vtype').value,
+          store: document.getElementById('o-store').value,
+          badge: document.getElementById('o-badge').value.trim(),
+          url: document.getElementById('o-url').value.trim(),
+          query: document.getElementById('o-query').value.trim(),
+          match_tags: document.getElementById('o-tags').value.split(',').map(x => x.trim()).filter(Boolean),
+          priority: parseInt(document.getElementById('o-prio').value, 10) || 50,
+          updated_at: new Date().toISOString(),
+        };
+        try {
+          await sbRest('offers', { method: 'POST', headers: { 'Prefer': 'resolution=merge-duplicates' }, body: rec });
+          state.modalOffer = null;
+          toast('Oferta publicada!');
+          await loadAll();
+        } catch (err) { toast(err.message, 'err'); }
+      });
+    }
+
+    // Config & Simulador
+    const fCfg = document.getElementById('f-config');
+    if (fCfg) {
+      const updCfg = () => {
+        const tmp = { ml_matt_word: document.getElementById('c-ml-word').value.trim(), ml_matt_tool: document.getElementById('c-ml-tool').value.trim(), amazon_tag: document.getElementById('c-amz-tag').value.trim() };
+        document.getElementById('c-ml-prev').textContent = buildPreviewUrl('ml', 'kit troca de oleo 5w30 dexos1', '', tmp);
+        document.getElementById('c-amz-prev').textContent = buildPreviewUrl('amazon', 'kit troca de oleo 5w30 dexos1', '', tmp);
+      };
+      ['c-ml-word', 'c-ml-tool', 'c-amz-tag'].forEach(id => document.getElementById(id)?.addEventListener('input', updCfg));
+      document.getElementById('copy-ml-prev')?.addEventListener('click', () => copyText(document.getElementById('c-ml-prev').textContent, 'Link ML copiado!'));
+      document.getElementById('copy-amz-prev')?.addEventListener('click', () => copyText(document.getElementById('c-amz-prev').textContent, 'Link Amazon copiado!'));
+      fCfg.addEventListener('submit', async e => {
+        e.preventDefault();
+        const ch = parseInt(document.getElementById('c-cache').value, 10);
+        const body = {
+          id: 1,
+          enabled: document.getElementById('c-enabled').checked,
+          ml_enabled: document.getElementById('c-ml-on').checked,
+          ml_matt_word: document.getElementById('c-ml-word').value.trim(),
+          ml_matt_tool: document.getElementById('c-ml-tool').value.trim(),
+          amazon_enabled: document.getElementById('c-amz-on').checked,
+          amazon_tag: document.getElementById('c-amz-tag').value.trim(),
+          cache_hours: Number.isFinite(ch) && ch >= 0 ? ch : 6,
+          updated_at: new Date().toISOString(),
+        };
+        try {
+          await sbRest('affiliate_config', { method: 'POST', headers: { 'Prefer': 'resolution=merge-duplicates' }, body });
+          toast('Configurações salvas para todos os usuários!');
+          await loadAll();
+        } catch (err) { toast(err.message, 'err'); }
+      });
+    }
+    document.getElementById('sim-veh')?.addEventListener('change', e => { state.simVeh = e.target.value; render(); });
+    document.getElementById('sim-topic')?.addEventListener('change', e => { state.simTopic = e.target.value; render(); });
+
+    // Equipe ADM
+    document.getElementById('f-admin')?.addEventListener('submit', async e => {
+      e.preventDefault();
+      try {
+        await sbRest('admin_users', { method: 'POST', headers: { 'Prefer': 'resolution=merge-duplicates' }, body: { email: document.getElementById('a-email').value.trim().toLowerCase(), name: document.getElementById('a-name').value.trim() } });
+        toast('Administrador autorizado!');
+        await loadAll();
+      } catch (err) { toast(err.message, 'err'); }
+    });
+    document.querySelectorAll('[data-del-admin]').forEach(b => b.addEventListener('click', async () => {
+      const email = b.dataset.delAdmin;
+      if (!confirm('Remover acesso ADM de ' + email + '?')) return;
+      try { await sbRest('admin_users?email=eq.' + encodeURIComponent(email), { method: 'DELETE' }); toast('Acesso removido'); await loadAll(); }
+      catch (err) { toast(err.message, 'err'); }
+    }));
+  }
+
+  // Atalhos de teclado: Esc fecha modal, / foca busca
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && state.modalOffer) { state.modalOffer = null; render(); }
+    if (e.key === '/' && !state.modalOffer && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+      const inp = document.getElementById('f-q') || document.getElementById('clk-q');
+      if (inp) { e.preventDefault(); inp.focus(); }
+    }
+  });
+
+  if (state.session) loadAll(); else render();
+})();
+</script>
+</body>
+</html>

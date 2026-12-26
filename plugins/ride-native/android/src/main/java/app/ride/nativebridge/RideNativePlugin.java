@@ -89,6 +89,25 @@ public class RideNativePlugin extends Plugin {
         return Build.VERSION.SDK_INT >= 31 && getPermissionState("bluetooth") != PermissionState.GRANTED;
     }
 
+    /** Reads the text of a photo (service order) on the device with ML Kit (bundled model, works offline). */
+    @PluginMethod
+    public void scanText(final PluginCall call) {
+        String b64 = call.getString("image");
+        if (b64 == null || b64.isEmpty()) { call.reject("Imagem inválida"); return; }
+        try {
+            byte[] raw = android.util.Base64.decode(b64, android.util.Base64.DEFAULT);
+            android.graphics.Bitmap bmp = android.graphics.BitmapFactory.decodeByteArray(raw, 0, raw.length);
+            if (bmp == null) { call.reject("Imagem inválida"); return; }
+            final com.google.mlkit.vision.text.TextRecognizer rec = com.google.mlkit.vision.text.TextRecognition.getClient(
+                com.google.mlkit.vision.text.latin.TextRecognizerOptions.DEFAULT_OPTIONS);
+            rec.process(com.google.mlkit.vision.common.InputImage.fromBitmap(bmp, 0))
+                .addOnSuccessListener(t -> { JSObject o = new JSObject(); o.put("text", t.getText()); call.resolve(o); rec.close(); })
+                .addOnFailureListener(e -> { call.reject("Falha ao ler a imagem: " + e.getMessage()); rec.close(); });
+        } catch (Exception e) {
+            call.reject("Falha ao ler a imagem: " + e.getMessage());
+        }
+    }
+
     @PluginMethod
     public void listCarDevices(PluginCall call) {
         if (needsBtPermission()) { requestPermissionForAlias("bluetooth", call, "btPermCallback"); return; }

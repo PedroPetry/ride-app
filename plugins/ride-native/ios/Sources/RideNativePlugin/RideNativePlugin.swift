@@ -2,6 +2,7 @@ import Foundation
 import Capacitor
 import CoreLocation
 import UIKit
+import Vision
 import UserNotifications
 
 /// Bridge between the Ride web app and iOS: car radio (audio route), background trips, CarPlay screen, Google Maps.
@@ -13,6 +14,7 @@ public class RideNativePlugin: CAPPlugin, CAPBridgedPlugin, NotificationHandlerP
         CAPPluginMethod(name: "setProfiles", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "getState", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "listCarDevices", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "scanText", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "requestSetup", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "getSetup", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "startTrip", returnType: CAPPluginReturnPromise),
@@ -58,6 +60,24 @@ public class RideNativePlugin: CAPPlugin, CAPBridgedPlugin, NotificationHandlerP
         var r: [String: Any] = ["connected": store.connected, "platform": "ios"]
         if let t = store.visibleTrip { r["activeTrip"] = t } // a probe is not a trip until the speed proves it
         call.resolve(r)
+    }
+
+    /// Reads the text of a photo (service order) on the device with Apple's Vision framework. No network.
+    @objc func scanText(_ call: CAPPluginCall) {
+        guard let b64 = call.getString("image"), let data = Data(base64Encoded: b64),
+              let cg = UIImage(data: data)?.cgImage else { call.reject("Imagem inválida"); return }
+        let request = VNRecognizeTextRequest { req, err in
+            if let err = err { call.reject("Falha ao ler a imagem: \(err.localizedDescription)"); return }
+            let lines = (req.results as? [VNRecognizedTextObservation] ?? []).compactMap { $0.topCandidates(1).first?.string }
+            call.resolve(["text": lines.joined(separator: "\n")])
+        }
+        request.recognitionLevel = .accurate
+        request.recognitionLanguages = ["pt-BR"]
+        request.usesLanguageCorrection = true
+        DispatchQueue.global(qos: .userInitiated).async {
+            do { try VNImageRequestHandler(cgImage: cg, options: [:]).perform([request]) }
+            catch { call.reject("Falha ao ler a imagem: \(error.localizedDescription)") }
+        }
     }
 
     @objc func listCarDevices(_ call: CAPPluginCall) {

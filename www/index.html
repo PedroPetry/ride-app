@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Ride — Gestão Inteligente do Seu Veículo</title>
+<title>Ride</title>
 <meta name="description" content="Controle de gastos, consumo, manutenção e viagens do seu veículo. Funciona offline.">
 <meta name="theme-color" content="#0B0D11">
 <link rel="manifest" href="manifest.webmanifest">
@@ -650,7 +650,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
   background: linear-gradient(180deg, #FFFFFF, #F1F3F6); border: 1.5px solid #1E242D;
   box-shadow: 0 1px 0 rgba(255, 255, 255, .6) inset, 0 4px 12px -4px rgba(0, 0, 0, .28); flex: none;
 }
-.plate .band { display: flex; justify-content: space-between; align-items: center; background: linear-gradient(180deg, #2453B8, #1A3F95); color: #fff; font: 700 6.5px/1 var(--f-body); letter-spacing: .16em; padding: 3px 5px; }
+.plate .band { height: 8px; display: flex; justify-content: space-between; align-items: center; background: linear-gradient(180deg, #2453B8, #1A3F95); color: #fff; font: 700 6.5px/1 var(--f-body); letter-spacing: .16em; padding: 3px 5px; }
 .plate .band i { width: 10px; height: 7px; background: linear-gradient(#0B8A3E 0 33%, #F5C400 33% 66%, #1F48A8 66%); border-radius: 1px; }
 .plate b { font: 600 19px/1 var(--f-data); color: #111; letter-spacing: .04em; text-align: center; padding: 5px 4px 6px; }
 .plate.sm { width: 88px; }
@@ -1412,6 +1412,18 @@ button.li:hover::before, button.li:hover + .li::before { opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01s !important; animation-duration: .01s !important; animation-delay: 0s !important; }
 }
+
+.fipe-price { font-size: 34px; font-weight: 800; letter-spacing: -.03em; margin: 8px 0 2px; font-variant-numeric: tabular-nums; }
+.fipe-vars { display: grid; gap: 8px; margin-top: 12px; }
+.fipe-var { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--fg-2); }
+.fipe-spark { width: 100%; height: 56px; margin-top: 14px; display: block; }
+.fipe-spark-l { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--fg-3); margin-top: 4px; }
+.fipe-cands { display: grid; gap: 8px; max-height: 360px; overflow: auto; }
+.fipe-cands .btn { justify-content: flex-start; text-align: left; height: auto; padding: 10px 12px; white-space: normal; }
+.fipe-hero { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 14px 0 0; padding: 10px 12px; width: 100%; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r); color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
+.fipe-hero b { font-size: 20px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.fipe-hero .label { flex-basis: 100%; margin: 0; }
+.fipe-hero.empty { color: var(--fg-2); font-size: 13px; font-weight: 600; }
 </style>
 </head>
 <body>
@@ -1643,8 +1655,6 @@ function openOffersSheet(v, initialTopic, contextTitle) {
   const specs = getVehicleSpecs(v);
   const moto = isMoto(v) || (specs && specs.kind === 'moto');
   const ev = !!(specs && (specs.isElectric || v.fuel === 'eletrico' || !specs.oil));
-  const cfg = RideOffers.getConfig();
-  const hasTag = RideOffers.hasAffiliateTag(cfg);
   let activeTopic = initialTopic && initialTopic !== 'none' ? initialTopic : 'all';
 
   const topicChips = [
@@ -1679,7 +1689,7 @@ function openOffersSheet(v, initialTopic, contextTitle) {
             </div>
           </div>
         </article>`).join('')
-      : `<div class="empty">${icon('bag')}<b>Nenhuma oferta para esta categoria</b><p>Tente escolher outra categoria acima ou ative Mercado Livre / Amazon em Ajustes.</p></div>`;
+      : `<div class="empty">${icon('bag')}<b>Nenhuma oferta para esta categoria</b><p>Tente escolher outra categoria acima.</p></div>`;
 
     return {
       res,
@@ -1694,7 +1704,7 @@ function openOffersSheet(v, initialTopic, contextTitle) {
         <div class="offers-list">${itemsHTML}</div>
         <div class="offer-disclosure">
           ${icon('info')}
-          <span>Links de parceiros afiliados: o Ride pode receber uma comissão sem custo extra para você. Sempre confirme a compatibilidade com o ano/chassi do veículo antes da compra.${hasTag ? '' : ' <b>(Modo teste: configure suas tags em Ajustes → Ofertas e parceiros)</b>'}</span>
+          <span>Links de parceiros. Confira a compatibilidade com o seu veículo antes da compra.</span>
         </div>`,
     };
   };
@@ -1707,7 +1717,7 @@ function openOffersSheet(v, initialTopic, contextTitle) {
     title: contextTitle ? `Ofertas · ${contextTitle}` : `Ofertas para ${vName(v)}`,
     wide: true,
     body: `<div id="offers-root">${init.html}</div>`,
-    foot: `<button type="button" class="btn btn-ghost" data-act="offers-config" style="margin-right:auto">${icon('sliders')}Tags de afiliado</button><button type="button" class="btn btn-primary" data-close>Fechar</button>`,
+    foot: `<button type="button" class="btn btn-primary" data-close>Fechar</button>`,
     onMount: el => {
       const root = $('#offers-root', el);
       const wire = () => {
@@ -1724,75 +1734,19 @@ function openOffersSheet(v, initialTopic, contextTitle) {
           const store = b.dataset.store;
           const url = store === 'amazon' ? item.amzUrl : item.mlUrl;
           if (!url) return;
-          RideOffers.trackClick({ id: item.id, title: item.title, store, vehicle: vFull(v), url });
+          RideOffers.trackClick({ id: item.id, title: item.title, topic: item.topic || activeTopic, store, vehicle: vFull(v), kind: moto ? 'moto' : 'car' });
           openExternal(url);
         }));
       };
       wire();
-    },
-  });
-}
-function openAffiliateConfigSheet() {
-  if (typeof RideOffers === 'undefined') return;
-  const cfg = RideOffers.getConfig();
-  const sampleUrl = RideOffers.buildMlSearchUrl('kit troca de oleo 5w30 dexos1', cfg);
-  const clicks = RideOffers.getClickLog();
-  const clicksHTML = clicks.length
-    ? clicks.slice(0, 8).map(c => `<div class="offer-click-item"><b>${esc(c.store === 'amazon' ? 'Amazon' : 'Mercado Livre')} · ${esc(c.title)}</b><code>${esc(c.url)}</code></div>`).join('')
-    : '<p class="muted" style="font-size:12px">Nenhum clique registrado ainda. Abra uma oferta de um lembrete para testar o link gerado.</p>';
-
-  const body = `
-    <p class="muted" style="margin-bottom:12px">Configure aqui seus códigos de afiliado para testar os links rastreados no celular ou navegador antes de publicar.</p>
-    <div class="form-grid">
-      <p class="label full">Mercado Livre Afiliados</p>
-      <label class="field"><span>Etiqueta (matt_word)</span><input class="input num" id="af-mlw" maxlength="60" value="${esc(cfg.ml.matt_word || '')}" placeholder="ex.: rideapp"></label>
-      <label class="field"><span>Ferramenta (matt_tool)</span><input class="input num" id="af-mlt" maxlength="40" value="${esc(cfg.ml.matt_tool || '')}" placeholder="ex.: 12345678"></label>
-      <label class="field full" style="flex-direction:row;align-items:center;justify-content:space-between"><span>Exibir ofertas do Mercado Livre</span><span class="switch"><input type="checkbox" id="af-ml-on" ${cfg.ml.enabled ? 'checked' : ''}><span></span></span></label>
-      <p class="label full" style="margin-top:4px">Amazon Associados Brasil</p>
-      <label class="field full"><span>Tag de associado (-20)</span><input class="input num" id="af-amz" maxlength="50" value="${esc(cfg.amazon.tag || '')}" placeholder="ex.: rideapp-20"></label>
-      <label class="field full" style="flex-direction:row;align-items:center;justify-content:space-between"><span>Exibir ofertas da Amazon</span><span class="switch"><input type="checkbox" id="af-amz-on" ${cfg.amazon.enabled ? 'checked' : ''}><span></span></span></label>
-      <p class="label full" style="margin-top:4px">Catálogo remoto (Nível 2 · opcional)</p>
-      <label class="field full"><span>URL do offers.json</span><input class="input num" id="af-rem" maxlength="240" value="${esc(cfg.remoteCatalogUrl || '')}" placeholder="https://seusite.github.io/ride/offers.json"><small>Permite trocar ofertas e links curtos meli.la sem gerar novo APK.</small></label>
-      <div class="field full">
-        <span>Prévia do link gerado (Mercado Livre)</span>
-        <div class="offer-click-item"><code id="af-preview">${esc(sampleUrl)}</code></div>
-      </div>
-      <div class="field full">
-        <div class="row" style="justify-content:space-between"><span>Últimos cliques de teste (${clicks.length})</span>${clicks.length ? '<button type="button" class="btn btn-ghost btn-sm" id="af-clear-log">Limpar</button>' : ''}</div>
-        <div class="offer-click-log" id="af-log">${clicksHTML}</div>
-      </div>
-    </div>`;
-  const foot = `<button type="button" class="btn btn-ghost" id="af-sync" style="margin-right:auto">${icon('rotate')}Sincronizar JSON</button><button type="button" class="btn btn-ghost" data-close>Cancelar</button><button type="button" class="btn btn-primary" id="af-save">${icon('check')}Salvar</button>`;
-  openSheet({
-    title: 'Configurar afiliados',
-    wide: true,
-    body,
-    foot,
-    onMount: (el, close) => {
-      const updPreview = () => {
-        const tmp = { ml: { enabled: true, matt_word: $('#af-mlw', el).value.trim(), matt_tool: $('#af-mlt', el).value.trim() } };
-        $('#af-preview', el).textContent = RideOffers.buildMlSearchUrl('kit troca de oleo 5w30 dexos1', tmp);
-      };
-      $('#af-mlw', el).addEventListener('input', updPreview);
-      $('#af-mlt', el).addEventListener('input', updPreview);
-      const clr = $('#af-clear-log', el);
-      if (clr) clr.addEventListener('click', () => { RideOffers.clearClickLog(); $('#af-log', el).innerHTML = '<p class="muted" style="font-size:12px">Log limpo.</p>'; clr.remove(); });
-      $('#af-sync', el).addEventListener('click', async () => {
-        RideOffers.saveConfig({ remoteCatalogUrl: $('#af-rem', el).value.trim() });
-        const r = await RideOffers.syncRemote(true);
-        if (r.ok) toast(`Catálogo sincronizado (${r.count} itens)`, 'check');
-        else toast(r.reason === 'no-url' ? 'Informe a URL do offers.json primeiro' : 'Não foi possível baixar o catálogo remoto', 'alert');
-      });
-      $('#af-save', el).addEventListener('click', () => {
-        RideOffers.saveConfig({
-          ml: { enabled: $('#af-ml-on', el).checked, matt_word: $('#af-mlw', el).value.trim(), matt_tool: $('#af-mlt', el).value.trim() },
-          amazon: { enabled: $('#af-amz-on', el).checked, tag: $('#af-amz', el).value.trim() },
-          remoteCatalogUrl: $('#af-rem', el).value.trim(),
-        });
-        close();
-        toast('Configuração de afiliados salva', 'check');
-        rerender();
-      });
+      // Sincronização leve em segundo plano (a cada 5 min) para refletir mudanças recentes do Painel ADM sem travar a abertura
+      RideOffers.syncRemote({ maxAgeMs: 5 * 60 * 1000 }).then(r => {
+        if (!r || !r.changed || !document.body.contains(root)) return;
+        const refreshed = renderBody(activeTopic);
+        currentItems = refreshed.res.items;
+        root.innerHTML = refreshed.html;
+        wire();
+      }).catch(() => {});
     },
   });
 }
@@ -1982,6 +1936,7 @@ function defaultReminders(v) {
 }
 
 /* ---------- derived numbers ---------- */
+function lastExpMonth(data, vid) { return vehicleExpenses(data, vid).reduce((m, e) => { const k = monthKey(e.date); return k > m ? k : m; }, monthKey(todayISO())); }
 function vehicleExpenses(data, vid) { return data.expenses.filter(e => e.vehicleId === vid); }
 function consumptionSeries(data, vid) {
   const fills = vehicleExpenses(data, vid).filter(e => e.category === 'fuel' && e.fuel && e.odometer > 0).sort((a, b) => a.odometer - b.odometer || a.date.localeCompare(b.date));
@@ -1998,7 +1953,7 @@ function consumptionSeries(data, vid) {
 function avgConsumption(series) { const km = series.reduce((s, x) => s + x.km, 0), l = series.reduce((s, x) => s + x.liters, 0); return l ? km / l : 0; }
 function costPerKm(data, v, days = 90) {
   const from = addDays(todayISO(), -days);
-  const exps = vehicleExpenses(data, v.id).filter(e => e.date >= from);
+  const exps = vehicleExpenses(data, v.id).filter(e => e.date >= from && e.date <= todayISO());
   const spend = exps.reduce((s, e) => s + e.amount, 0);
   const pts = exps.filter(e => e.odometer > 0).map(e => e.odometer);
   data.trips.filter(t => t.vehicleId === v.id && t.start.slice(0, 10) >= from && t.odoStart).forEach(t => pts.push(t.odoStart));
@@ -2642,7 +2597,7 @@ const App = {
 const vName = v => v ? (v.nickname || `${v.brand} ${v.model}`.trim()) : '';
 const vFull = v => v ? `${v.brand} ${v.model}`.trim() + (v.year ? ` ${v.year}` : '') : '';
 const fmtPlate = p => { const s = String(p || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); return s.length === 7 ? s.slice(0, 3) + s.slice(3) : s; };
-const plateHTML = (p, sm) => p ? `<span class="plate${sm ? ' sm' : ''}" aria-label="Placa ${esc(p)}"><span class="band">BRASIL<i></i></span><b>${esc(fmtPlate(p))}</b></span>` : '';
+const plateHTML = (p, sm) => p ? `<span class="plate${sm ? ' sm' : ''}" aria-label="Placa ${esc(p)}"><span class="band" aria-hidden="true"></span><b>${esc(fmtPlate(p))}</b></span>` : '';
 const catIcon = (id, cls = 'ic') => { const c = CAT[id] || CAT.other; return `<span class="${cls}" style="--cc:var(${c.c})">${icon(c.icon)}</span>`; };
 
 /* ---------- theme ---------- */
@@ -2727,7 +2682,7 @@ function authHero() {
   return `<section class="auth-hero">
     <div class="brand">${logoSVG()}<span class="brand-name">Ride</span></div>
     <div class="auth-copy">
-      <h1>O controle total do seu veículo, <em>em um só lugar.</em></h1>
+      <h1>Seu veículo sob controle.</h1>
     </div>
     <div class="auth-art" aria-hidden="true">${authArtSVG()}<div class="auth-art-cards"><span><small>Gasto no mês</small><b>R$ 1.240,00</b></span><span><small>Próxima revisão</small><b>em 1.200 km</b></span></div></div>
   </section>`;
@@ -2736,12 +2691,11 @@ function renderAuth(mode = 'pick', accId) {
   const root = $('#app'); const accs = Accounts.list();
   if (mode === 'pick' && !accs.length) mode = 'create';
   let card = '';
-  const note = `<div class="offline-note">${icon('lock')}<span>Sua conta e seus dados ficam salvos só neste aparelho. Só o mapa e o nome das ruas usam a internet, e dá para desligar em Ajustes. Para levar tudo a outro aparelho, use o backup.</span></div>`;
+  const note = `<div class="offline-note">${icon('lock')}<span>Seus dados ficam salvos neste aparelho.</span></div>`;
   if (mode === 'pick') {
-    card = `<h2>Quem vai dirigir?</h2>
-      <div class="acc-list">${accs.map(a => `<button class="acc" data-act="auth-login" data-id="${a.id}"><span class="avatar" style="background:${a.color}">${esc(a.name.slice(0, 1).toUpperCase())}</span><span class="meta"><b>${esc(a.name)}</b><small>${a.demo ? 'Conta de exemplo' : a.name === a.user ? 'Neste aparelho' : '@' + esc(a.user)}</small></span>${a.hash ? icon('lock', 'faint') : icon('chevR', 'faint')}</button>`).join('')}</div>
+    card = `<h2>Entrar</h2>
+      <div class="acc-list">${accs.map(a => `<button class="acc" data-act="auth-login" data-id="${a.id}"><span class="avatar" style="background:${a.color}">${esc(a.name.slice(0, 1).toUpperCase())}</span><span class="meta"><b>${esc(a.name)}</b><small>${a.name === a.user ? 'Neste aparelho' : '@' + esc(a.user)}</small></span>${a.hash ? icon('lock', 'faint') : icon('chevR', 'faint')}</button>`).join('')}</div>
       <button class="btn btn-primary btn-block" data-act="auth-create">${icon('plus')}Criar nova conta</button>
-      ${accs.some(a => a.demo) ? '' : `<button class="btn btn-block" data-act="auth-demo">${icon('play')}Explorar com dados de exemplo</button>`}
       ${note}`;
   } else if (mode === 'login') {
     const a = Accounts.get(accId);
@@ -2750,19 +2704,18 @@ function renderAuth(mode = 'pick', accId) {
       <form id="f-login" class="auth-card" style="gap:14px" autocomplete="on">
         <input type="text" name="username" value="${esc(a.user)}" autocomplete="username" hidden>
         <label class="field"><span>Senha</span><input class="input" id="login-pass" type="password" autocomplete="current-password" required></label>
-        <label class="check"><span class="switch"><input type="checkbox" id="login-keep" checked><span></span></span>Manter conectado neste aparelho</label>
+        <label class="check"><span class="switch"><input type="checkbox" id="login-keep" checked><span></span></span>Manter conectado</label>
         <p class="err" id="login-err"></p>
         <button class="btn btn-primary btn-block" type="submit">Entrar</button>
       </form>`;
   } else {
     card = `${accs.length ? `<button class="btn btn-ghost btn-sm" data-act="auth-pick" style="justify-self:start">${icon('chevL')}Voltar</button>` : ''}
-      <div><h2>${accs.length ? 'Nova conta' : 'Crie sua conta'}</h2><p class="muted" style="margin-top:4px">Só escolha um nome de usuário. Sem senha, sem e-mail, sem internet.</p></div>
+      <div><h2>${accs.length ? 'Nova conta' : 'Crie sua conta'}</h2><p class="muted" style="margin-top:4px">Escolha um nome para começar.</p></div>
       <form id="f-create" class="auth-card" style="gap:14px" autocomplete="on">
         <label class="field"><span>Nome de usuário</span><input class="input" id="c-user" autocomplete="username" required maxlength="30" placeholder="Ex.: lucas" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
         <p class="err" id="c-err"></p>
         <button class="btn btn-primary btn-block" type="submit">Criar conta e entrar</button>
       </form>
-      ${accs.some(a => a.demo) ? '' : `<div class="divider">ou</div><button class="btn btn-block" data-act="auth-demo">${icon('play')}Explorar com dados de exemplo</button>`}
       ${note}`;
   }
   root.innerHTML = `<div class="auth">${authHero()}<section class="auth-panel"><div class="auth-card">${card}</div></section></div>`;
@@ -2930,6 +2883,7 @@ function renderView() {
   view.classList.remove('enter');
   view.innerHTML = banner + pages[App.route]();
   if (animate) { void view.offsetWidth; view.classList.add('enter'); }
+  if (App.route === 'painel') Fipe.auto();
   if (!Store.ok) showStorageWarning();
   const after = { painel: afterPainel, garagem: afterGaragem, gastos: null, viagens: afterViagens, lembretes: null, ajustes: afterAjustes }[App.route];
   if (after) after();
@@ -2988,7 +2942,7 @@ function spark(vals, color = 'var(--c1)') {
   return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${line}L${last[0]} ${H}L3 ${H}Z" fill="${color}" opacity=".12"/><path d="${line}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/><circle cx="${last[0]}" cy="${last[1]}" r="3" fill="${color}" stroke="var(--surface)" stroke-width="1.5"/></svg>`;
 }
 function emptyGarage(msg) {
-  return `<div class="card"><div class="empty">${icon('car')}<b>${msg || 'Sua garagem está vazia'}</b><p>Escolha o modelo, envie uma foto do seu veículo e comece a registrar gastos, viagens e manutenções.</p><button class="btn btn-primary" data-act="add-vehicle">${icon('plus')}Adicionar meu veículo</button></div></div>`;
+  return `<div class="card"><div class="empty">${icon('car')}<b>${msg || 'Sua garagem está vazia'}</b><p>Adicione seu veículo para acompanhar gastos, viagens e manutenções.</p><button class="btn btn-primary" data-act="add-vehicle">${icon('plus')}Adicionar veículo</button></div></div>`;
 }
 
 /* ---------- PAINEL ---------- */
@@ -3012,7 +2966,7 @@ function pagePainel() {
   const from = months[0].key + '-01';
   const byCat = {}; exps.filter(e => e.date >= from).forEach(e => byCat[e.category] = (byCat[e.category] || 0) + e.amount);
   const catList = Object.entries(byCat).sort((a, b) => b[1] - a[1]); const catTotal = catList.reduce((s, x) => s + x[1], 0); const catMax = catList.length ? catList[0][1] : 1;
-  const recent = exps.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+  const recent = exps.filter(e => monthKey(e.date) <= monthKey(todayISO())).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
   return `
   <section class="hero">
     <div class="hero-stage">${heroPhoto(v)}</div>
@@ -3022,6 +2976,7 @@ function pagePainel() {
         ${plateHTML(v.plate)}
       </div>
       <div class="odo-wrap"><span class="label">Odômetro</span>${odoHTML(v.odometer, 'hero-odo')}<span class="unit">KM · ATUALIZADO ${tracking ? 'AGORA PELO GPS' : 'PELO GPS E PELOS REGISTROS'}</span></div>
+      ${Fipe.heroHTML(v)}
       <div class="hero-chips">
         ${tracking ? `<span class="pill good">${icon('route')}Viagem em andamento · <span id="hero-trip">${num(Tracker.trip.distance, 1)} km</span></span>` : lastTrip ? `<span class="pill neutral">${icon('route')}Última viagem: ${num(lastTrip.distance, 1)} km · ${fmtDay(lastTrip.start.slice(0, 10)).toLowerCase()}</span>` : `<span class="pill neutral">${icon('pin')}Nenhuma viagem medida</span>`}
         ${heroLinkPill(v)}
@@ -3045,7 +3000,7 @@ function pagePainel() {
       <div class="chart-wrap" id="mchart">${monthlyChart(months)}</div>
     </div>
     <div class="card span-4">
-      <div class="card-h"><h3><span class="card-ic">${icon('coin')}</span>Para onde vai o dinheiro</h3></div>
+      <div class="card-h"><h3><span class="card-ic">${icon('coin')}</span>Por categoria</h3></div>
       ${catList.length ? `<div class="cat-bars">${catList.map(([id, val]) => { const c = CAT[id] || CAT.other; return `<div class="cat-row"><span class="ic" style="--cc:var(${c.c})">${icon(c.icon)}</span><div><div class="t"><span>${esc(c.short || c.name)}</span><span>${Math.round(val / catTotal * 100)}%</span></div><div class="track"><div class="fill" style="width:${(val / catMax * 100).toFixed(1)}%;background:var(${c.c})"></div></div></div><span class="amt">${money0(val)}</span></div>`; }).join('')}</div><p class="legend-note">Total de ${money(catTotal)} desde ${months[0].label}.</p>` : `<div class="empty">${icon('receipt')}<p>Sem gastos nos últimos 6 meses.</p></div>`}
     </div>
     <div class="card span-6">
@@ -3115,6 +3070,7 @@ function expRowHTML(e, noDate) {
   const bits = [c.short || c.name];
   if (e.category === 'fuel' && e.fuel && e.fuel.liters) bits.push(`${num(e.fuel.liters, 1)} L × ${money(e.fuel.price)}`);
   if (e.category === 'maint' && e.maint && e.note) bits.push(e.maint);
+  if (e.inst) bits.push(`Parcela ${e.inst.n}/${e.inst.of}`);
   if (e.odometer) bits.push(`${kmFmt(e.odometer)} km`);
   return `<button class="li" data-act="edit-expense" data-id="${e.id}">${catIcon(e.category)}<span class="meta"><b>${esc(expTitle(e))}</b><small>${esc(bits.join(' · '))}</small></span><span class="amt">${money(e.amount)}${noDate ? '' : `<small>${esc(fmtDay(e.date))}</small>`}</span></button>`;
 }
@@ -3143,8 +3099,8 @@ function pageGastos() {
   const present = new Set(all.map(e => e.category));
   return `
   <div class="toolbar">
-    <div class="month-nav"><button class="icon-btn" data-act="month" data-d="-1" aria-label="Mês anterior">${icon('chevL')}</button><b>${MONTHS[mo - 1]} ${y}</b><button class="icon-btn" data-act="month" data-d="1" aria-label="Próximo mês" ${mk >= monthKey(todayISO()) ? 'disabled style="opacity:.3"' : ''}>${icon('chevR')}</button></div>
-    <button class="btn btn-primary d-only" data-act="add-expense">${icon('plus')}Novo gasto</button>
+    <div class="month-nav"><button class="icon-btn" data-act="month" data-d="-1" aria-label="Mês anterior">${icon('chevL')}</button><b>${MONTHS[mo - 1]} ${y}</b><button class="icon-btn" data-act="month" data-d="1" aria-label="Próximo mês" ${mk >= lastExpMonth(d, v.id) ? 'disabled style="opacity:.3"' : ''}>${icon('chevR')}</button></div>
+    <div class="row" style="gap:8px"><button class="btn" data-act="os-scan">${icon('camera')}Escanear ordem</button><button class="btn btn-primary d-only" data-act="add-expense">${icon('plus')}Novo gasto</button></div>
   </div>
   <div class="chips-scroll" role="group" aria-label="Filtrar por categoria">
     <button class="chip" data-act="exp-cat" data-c="all" aria-pressed="${App.ui.expCat === 'all'}">Todos</button>
@@ -3157,7 +3113,7 @@ function pageGastos() {
   </div>
   <div class="card">
     ${list.length ? Object.entries(groups).map(([day, items]) => `<div class="day-h"><span class="label">${esc(fmtDay(day))}</span><span class="label num">${money(items.reduce((s, e) => s + e.amount, 0))}</span></div><div class="list">${items.map(e => expRowHTML(e, true)).join('')}</div>`).join('')
-      : `<div class="empty">${icon('receipt')}<b>Nada registrado em ${MONTHS[mo - 1]}</b><p>Abastecimentos, revisões, seguro, pedágio: tudo entra aqui.</p><button class="btn btn-primary" data-act="add-expense">${icon('plus')}Novo gasto</button></div>`}
+      : `<div class="empty">${icon('receipt')}<b>Nenhum gasto em ${MONTHS[mo - 1]}</b><p>Registre abastecimentos, revisões e despesas.</p><button class="btn btn-primary" data-act="add-expense">${icon('plus')}Novo gasto</button></div>`}
   </div>`;
 }
 
@@ -3174,9 +3130,14 @@ function openExpenseSheet(exp) {
   const body = `
     <div class="cat-pick" role="group" aria-label="Categoria">${CATS.map(c => `<button type="button" style="--cc:var(${c.c})" data-cat="${c.id}" aria-pressed="${e.category === c.id}"><span class="ic" style="--cc:var(${c.c})">${icon(c.icon)}</span>${esc(c.short || c.name)}</button>`).join('')}</div>
     <div class="form-grid">
-      <label class="field"><span>Valor</span><span class="input-affix"><b>R$</b><input id="x-amount" class="input num" inputmode="decimal" placeholder="0,00" value="${e.amount ? e.amount.toFixed(2).replace('.', ',') : ''}"></span></label>
-      <label class="field"><span>Data</span><input id="x-date" type="date" class="input" value="${e.date}" max="${todayISO()}"></label>
+      <label class="field"><span id="x-amt-lbl">Valor</span><span class="input-affix"><b>R$</b><input id="x-amount" class="input num" inputmode="decimal" placeholder="0,00" value="${e.amount ? e.amount.toFixed(2).replace('.', ',') : ''}"></span></label>
+      <label class="field"><span id="x-date-lbl">Data</span><input id="x-date" type="date" class="input" value="${e.date}" max="${todayISO()}"></label>
     </div>
+    ${exp ? (exp.inst ? `<div class="note">${icon('info')}<span>Parcela <b>${exp.inst.n} de ${exp.inst.of}</b> de um gasto parcelado. Editar muda só esta parcela.</span></div>` : '') : `<div class="form-grid" id="x-inst-box">
+      <label class="check full"><span class="switch"><input type="checkbox" id="x-inst"><span></span></span><span><b>Parcelado</b><small>Divide o valor total e lança uma parcela por mês.</small></span></label>
+      <label class="field" id="x-inst-n-f" hidden><span>Número de parcelas</span><span class="input-affix suffix"><input id="x-inst-n" class="input num" inputmode="numeric" value="12" maxlength="2"><i>x</i></span></label>
+      <p class="calc-hint full" id="x-inst-hint" hidden></p>
+    </div>`}
     <div id="x-fuel" class="form-grid" ${e.category === 'fuel' ? '' : 'hidden'}>
       <div class="field full"><span>Combustível</span><div class="seg" role="group" style="flex-wrap:wrap">${Object.entries(FUEL_TYPES).map(([k, n]) => `<button type="button" data-ft="${k}" aria-pressed="${e.fuel.type === k}">${n.replace('Recarga elétrica', 'Elétrico')}</button>`).join('')}</div></div>
       <label class="field"><span id="x-l-lbl">${e.fuel.type === 'eletrico' ? 'kWh' : 'Litros'}</span><input id="x-liters" class="input num" inputmode="decimal" placeholder="0,0" value="${nf(e.fuel.liters)}"></label>
@@ -3197,7 +3158,7 @@ function openExpenseSheet(exp) {
       <label class="field full"><span>Observação</span><input id="x-note" class="input" maxlength="80" value="${esc(e.note)}" placeholder="Ex.: Posto da esquina, troca das pastilhas…"></label>
     </div>
     <p class="err" id="x-err"></p>`;
-  const foot = `${exp ? `<button class="btn btn-danger" data-x="del" style="margin-right:auto">${icon('trash')}Excluir</button>` : ''}<button class="btn btn-ghost" data-close>Cancelar</button><button class="btn btn-primary" data-x="save">${icon('check')}Salvar</button>`;
+  const foot = `${exp ? `<button class="btn btn-danger" data-x="del" style="margin-right:auto">${icon('trash')}Excluir${exp.inst ? ' esta' : ''}</button>${exp.inst ? `<button class="btn btn-ghost btn-danger" data-x="delall">Excluir todas</button>` : ''}` : ''}<button class="btn btn-ghost" data-close>Cancelar</button><button class="btn btn-primary" data-x="save">${icon('check')}Salvar</button>`;
   openSheet({ title: exp ? 'Editar gasto' : 'Novo gasto', body, foot, onMount: (el, close) => {
     let last = '';
     const A = $('#x-amount', el), Lt = $('#x-liters', el), P = $('#x-price', el);
@@ -3228,6 +3189,28 @@ function openExpenseSheet(exp) {
       e.fuel.type = b.dataset.ft; $$('[data-ft]', el).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
       $('#x-l-lbl', el).textContent = e.fuel.type === 'eletrico' ? 'kWh' : 'Litros';
     }));
+    const instOn = $('#x-inst', el), instN = $('#x-inst-n', el), instH = $('#x-inst-hint', el);
+    const instCalc = () => {
+      const n = Math.min(60, Math.max(2, parseInt(instN.value) || 0)), tot = parseNum(A.value), d0 = $('#x-date', el).value || todayISO();
+      if (!(tot > 0) || n < 2) { instH.hidden = true; return; }
+      const each = Math.floor(tot / n * 100) / 100;
+      instH.hidden = false; instH.innerHTML = `${n}x de <b>${money(each)}</b> · de ${MONTHS[+monthKey(d0).slice(5) - 1].slice(0, 3)}/${monthKey(d0).slice(2, 4)} até ${MONTHS[+monthKey(addMonths(d0, n - 1)).slice(5) - 1].slice(0, 3)}/${monthKey(addMonths(d0, n - 1)).slice(2, 4)}`;
+    };
+    if (instOn) {
+      instOn.addEventListener('change', () => {
+        const on = instOn.checked;
+        $('#x-inst-n-f', el).hidden = !on; $('#x-amt-lbl', el).textContent = on ? 'Valor total' : 'Valor'; $('#x-date-lbl', el).textContent = on ? 'Data da 1ª parcela' : 'Data';
+        if (on) $('#x-date', el).removeAttribute('max'); else { $('#x-date', el).max = todayISO(); }
+        instCalc(); if (!on) instH.hidden = true;
+      });
+      [A, instN, $('#x-date', el)].forEach(x => x.addEventListener('input', () => { if (instOn.checked) instCalc(); }));
+    }
+    const delAll = el.querySelector('[data-x="delall"]');
+    if (delAll) delAll.addEventListener('click', async () => {
+      const grp = d.expenses.filter(x => x.inst && x.inst.g === exp.inst.g);
+      if (!(await confirmBox('Excluir todas as parcelas?', `As ${grp.length} parcelas de ${expTitle(exp)} serão removidas.`, 'Excluir todas', true))) return;
+      d.expenses = d.expenses.filter(x => !(x.inst && x.inst.g === exp.inst.g)); App.save(); close(); toast('Parcelas excluídas', 'trash'); rerender();
+    });
     const delB = el.querySelector('[data-x="del"]');
     if (delB) delB.addEventListener('click', async () => {
       if (!(await confirmBox('Excluir gasto?', `${expTitle(exp)} de ${money(exp.amount)} será removido.`, 'Excluir', true))) return;
@@ -3242,9 +3225,19 @@ function openExpenseSheet(exp) {
       const rec = { id: e.id || uid(), vehicleId: vid, date, category: e.category, amount: Math.round(amount * 100) / 100, odometer: odo > 0 ? Math.round(odo) : 0, note: $('#x-note', el).value.trim() };
       if (e.category === 'fuel') rec.fuel = { liters: parseNum(Lt.value) || 0, price: parseNum(P.value) || 0, type: e.fuel.type, full: $('#x-full', el).checked };
       if (e.category === 'maint') rec.maint = $('#x-mtype', el).value;
-      if (e.id) d.expenses = d.expenses.map(x => x.id === e.id ? rec : x); else d.expenses.push(rec);
+      const nInst = !e.id && instOn && instOn.checked ? Math.min(60, Math.max(2, parseInt(instN.value) || 0)) : 0;
+      if (instOn && instOn.checked && nInst < 2) { err.textContent = 'Informe de 2 a 60 parcelas.'; instN.focus(); return; }
+      let firstRec = rec;
+      if (nInst) {
+        const g = uid(), each = Math.floor(amount / nInst * 100) / 100, rest = Math.round((amount - each * nInst) * 100) / 100;
+        for (let i = 0; i < nInst; i++) {
+          const r = Object.assign({}, rec, { id: i ? uid() : rec.id, date: addMonths(date, i), amount: Math.round((each + (i === 0 ? rest : 0)) * 100) / 100, inst: { g, n: i + 1, of: nInst } });
+          if (i) { r.odometer = 0; if (r.fuel) r.fuel = Object.assign({}, r.fuel, { liters: 0 }); }
+          d.expenses.push(r); if (!i) firstRec = r;
+        }
+      } else if (e.id) d.expenses = d.expenses.map(x => x.id === e.id ? Object.assign(rec, x.inst ? { inst: x.inst } : {}) : x); else d.expenses.push(rec);
       const veh = d.vehicles.find(x => x.id === vid);
-      let msg = e.id ? 'Gasto atualizado' : 'Gasto registrado';
+      let msg = e.id ? 'Gasto atualizado' : nInst ? `${nInst} parcelas lançadas, uma por mês` : 'Gasto registrado';
       if (veh && rec.odometer > (veh.odometer || 0)) { veh.odometer = rec.odometer; msg += ' · odômetro atualizado'; }
       if (!e.id && e.category === 'maint' && $('#x-mrem', el) && $('#x-mrem', el).checked) {
         const ikm = parseNum(($('#x-mkm', el).value || '').replace(/\./g, '')) || 0, imo = parseInt($('#x-mmo', el).value) || 0;
@@ -3256,10 +3249,311 @@ function openExpenseSheet(exp) {
         msg += ' · lembrete criado';
       }
       if (monthKey(date) !== App.ui.expMonth && App.route === 'gastos') App.ui.expMonth = monthKey(date);
+      void firstRec;
       App.save(); close(); toast(msg); rerender();
     });
   } });
 }
+
+/* ---------- Leitor de ordem de serviço (foto -> itens -> gastos) ---------- */
+const OS = {
+  st: null,
+  norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); },
+  money(s) { const n = parseFloat(String(s).replace(/R\$\s*/i, '').replace(/\./g, '').replace(',', '.')); return isFinite(n) ? n : 0; },
+  maintType(desc) {
+    const t = this.norm(desc);
+    if (/oleo|lubrific/.test(t) && !/cambio|diferencial/.test(t) || /filtro de oleo/.test(t)) return 'Troca de óleo e filtro';
+    if (/pneu|calibr/.test(t)) return 'Pneus';
+    if (/freio|pastilha|lona|disco|fluido de freio/.test(t)) return 'Freios';
+    if (/alinh|balanc|cambagem/.test(t)) return 'Alinhamento e balanceamento';
+    if (/bateria/.test(t)) return 'Bateria';
+    if (/filtro de ar|filtro ar|cabine|polen|ar.?condicionado|higieniz/.test(t)) return /ar.?condicionado|higieniz/.test(t) ? 'Ar-condicionado' : 'Filtro de ar / cabine';
+    if (/correia|tensor|kit de distribuicao/.test(t)) return 'Correia dentada';
+    if (/amortecedor|suspens|bucha|pivo|bandeja|terminal|barra estab|mola/.test(t)) return 'Suspensão';
+    if (/revisao/.test(t)) return 'Revisão programada';
+    return 'Outro serviço';
+  },
+  /** Texto da ordem -> { shop, date, odometer, plate, total, items[] } */
+  parse(text) {
+    const lines = String(text || '').split(/\r?\n/).map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
+    const out = { shop: '', date: '', odometer: 0, plate: '', total: 0, items: [] };
+    const MON = /\d{1,3}(?:\.\d{3})*,\d{2}|\d+,\d{2}/g;
+    const SKIP = /^(sub ?total|total|desconto|acrescimo|troco|pagamento|forma de pag|vencimento|cnpj|cpf|ie\b|telefone|tel\b|fone|cel\b|endereco|rua |av\b|avenida|cep|cliente|nome|veiculo|modelo|marca|placa|km|quilometragem|data|ordem de servico|os\b|n[ou]\b|numero|obs|observa|assinatura|garantia|descricao|item\b|qtd|quant|valor unit|codigo|cod\b)/;
+    let section = '', m;
+    for (const ln of lines) { // cabeçalho
+      if (!out.date && (m = ln.match(/(\d{2})[\/.-](\d{2})[\/.-](\d{4}|\d{2})\b/))) { const y = m[3].length === 2 ? '20' + m[3] : m[3]; const mo = +m[2], d = +m[1]; if (mo >= 1 && mo <= 12 && d >= 1 && d <= 31) out.date = `${y}-${m[2]}-${m[1]}`; }
+      if (!out.odometer && (m = ln.match(/(?:km|quilometragem|od[oô]metro)\D{0,8}(\d{1,3}(?:\.\d{3})+|\d{3,7})\b/i))) out.odometer = parseInt(m[1].replace(/\./g, ''), 10);
+      if (!out.plate && (m = ln.toUpperCase().match(/\b([A-Z]{3})-?(\d[A-Z0-9]\d{2})\b/))) out.plate = m[1] + m[2];
+    }
+    out.shop = (lines.find(l => /[a-zA-ZÀ-ú]{3,}/.test(l) && !/\d{2}[\/.-]\d{2}/.test(l) && !/ordem|servi[cç]o\b|os\b/i.test(l) && l.length < 50) || '').replace(/[^\wÀ-ú .&'-]/g, '').trim();
+    for (const ln of lines) {
+      const t = this.norm(ln);
+      if (/^(pecas|produtos|materiais)\b/.test(t) && !ln.match(MON)) { section = 'part'; continue; }
+      if (/^(servicos|mao de obra)\b/.test(t) && !ln.match(MON)) { section = 'labor'; continue; }
+      const amts = ln.match(MON);
+      if (!amts) continue;
+      const val = this.money(amts[amts.length - 1]);
+      if (/\btotal\b/.test(t) && !/sub ?total/.test(t) && !/total (de )?(pecas|servicos|mao)/.test(t)) { out.total = Math.max(out.total, val); continue; }
+      if (/^(total|sub ?total|desconto|acrescimo|troco|pagamento|forma de pag|vencimento|entrada|saldo)/.test(t) || /total (de )?(pecas|servicos|mao de obra)/.test(t)) continue;
+      if (SKIP.test(t) && !/^(item)\b/.test(t)) continue;
+      if (!(val > 0)) continue;
+      let desc = ln.slice(0, ln.indexOf(amts[0])).replace(/R\$\s*$/i, '');
+      let qty = 1;
+      const qm = desc.match(/(?:^|\s)(\d{1,3})\s*(?:x|un|und|pc|pç)?\s*$/i);
+      if (qm) { qty = parseInt(qm[1], 10) || 1; desc = desc.slice(0, qm.index); }
+      desc = desc.replace(/^\s*\d{1,4}[\s.)-]+(?=[A-Za-zÀ-ú])/, '').replace(/[\s:.\-–|]+$/, '').trim();
+      if (desc.length < 3 || !/[A-Za-zÀ-ú]{3}/.test(desc)) continue;
+      const labor = section === 'labor' || /m[aã]o.de.obra|\bm\.?o\.?\b|servi[cç]o|troca|revis|alinh|balanc|instala|regulag|diagn/i.test(desc) && section !== 'part';
+      out.items.push({ desc: desc.charAt(0).toUpperCase() + desc.slice(1), qty, amount: Math.round(val * 100) / 100, kind: labor ? 'labor' : 'part', on: true });
+    }
+    out.items.forEach(i => { i.cat = i.kind === 'part' ? 'parts' : 'maint'; i.maint = this.maintType(i.desc); });
+    return out;
+  },
+  async device(dataUrl) { // leitor de texto do próprio celular (Android: ML Kit, iPhone: Vision)
+    const P = RN(); if (!P || !P.scanText) return null;
+    const r = await P.scanText({ image: dataUrl.split(',')[1] });
+    return (r && r.text) || '';
+  },
+  open() {
+    const v = App.veh(); if (!v) { toast('Adicione um veículo primeiro', 'car'); go('garagem'); return; }
+    this.st = { vid: v.id, img: '', res: null, mode: 'items', busy: false, err: '', via: '' };
+    openSheet({ title: 'Escanear ordem de serviço', wide: true, body: '<div id="os-body"></div>', onMount: () => this.paint(), onClose: () => { this.st = null; } });
+  },
+  paint() {
+    const b = $('#os-body'); if (!b || !this.st) return; const s = this.st, r = s.res;
+    const err = s.err ? `<div class="note warn">${icon('alert')}<span>${esc(s.err)}</span></div>` : '';
+    if (s.busy) { b.innerHTML = `${s.img ? `<img src="${s.img}" alt="Foto da ordem de serviço" style="max-height:180px;border-radius:12px;display:block;margin:0 auto 12px">` : ''}<div class="empty"><span class="led on"></span><p>${esc(s.busy)}</p></div>`; return; }
+    if (!r) {
+      b.innerHTML = `${err}<p class="muted" style="margin-bottom:12px">Fotografe a ordem de serviço bem iluminada e revise os itens antes de lançar.</p>
+        <div class="row" style="gap:10px;flex-wrap:wrap"><label class="btn btn-primary" style="cursor:pointer">${icon('camera')}Tirar foto<input type="file" accept="image/*" capture="environment" id="os-cam" hidden></label>
+        <label class="btn" style="cursor:pointer">${icon('image')}Escolher da galeria<input type="file" accept="image/*" id="os-gal" hidden></label></div>
+        <details style="margin-top:14px"><summary class="muted" style="cursor:pointer">Colar texto da ordem</summary><textarea class="input" id="os-txt" rows="5" style="width:100%;margin-top:8px" placeholder="Cole aqui o texto da ordem"></textarea><button type="button" class="btn btn-sm" data-os="text" style="margin-top:8px">Ler texto</button></details>`;
+      const on = e => { const f = e.target.files && e.target.files[0]; if (f) this.fromFile(f); };
+      $('#os-cam', b).addEventListener('change', on); $('#os-gal', b).addEventListener('change', on);
+      $('[data-os="text"]', b).addEventListener('click', () => { const t = $('#os-txt', b).value; if (!t.trim()) return; s.res = this.parse(t); s.via = 'texto'; this.paint(); });
+      return;
+    }
+    const cats = CATS.filter(c => ['maint', 'parts', 'tax', 'wash', 'other'].includes(c.id));
+    const sum = r.items.filter(i => i.on).reduce((a, i) => a + i.amount, 0);
+    const diff = r.total > 0 && Math.abs(r.total - sum) > 0.01 ? `<div class="note warn">${icon('alert')}<span>Total da ordem: <b>${money(r.total)}</b> · itens marcados: <b>${money(sum)}</b>.</span></div>` : '';
+    const empty = !r.items.length ? `<div class="note warn">${icon('alert')}<span>Nenhum item identificado automaticamente. Adicione os itens abaixo.</span></div>` : '';
+    b.innerHTML = `${err}${empty}${diff}
+      ${s.img ? `<img src="${s.img}" alt="Foto da ordem de serviço" style="max-height:120px;border-radius:10px;display:block;margin:0 auto 12px">` : ''}
+      <div class="form-grid"><label class="field"><span>Data</span><input class="input" type="date" id="os-date" value="${esc(r.date || todayISO())}" max="${todayISO()}"></label>
+      <label class="field"><span>Km do painel</span><input class="input num" id="os-odo" inputmode="numeric" value="${r.odometer || ''}" placeholder="Opcional"></label>
+      <label class="field full"><span>Oficina</span><input class="input" id="os-shop" maxlength="60" value="${esc(r.shop)}" placeholder="Nome da oficina"></label></div>
+      <div class="list" id="os-items" style="margin-top:12px">${r.items.map((i, k) => `<div class="os-item" data-k="${k}" style="display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)">
+        <input type="checkbox" data-f="on" ${i.on ? 'checked' : ''} aria-label="Lançar este item">
+        <input class="input" data-f="desc" value="${esc(i.desc)}" maxlength="80" style="min-width:0">
+        <span class="input-affix" style="width:120px"><b>R$</b><input class="input num" data-f="amount" inputmode="decimal" value="${i.amount.toFixed(2).replace('.', ',')}"></span>
+        <span></span><select class="input" data-f="cat" style="min-width:0">${cats.map(c => `<option value="${c.id}" ${i.cat === c.id ? 'selected' : ''}>${esc(c.short || c.name)}</option>`).join('')}</select><button type="button" class="btn btn-sm" data-os="del" aria-label="Remover item">${icon('trash')}</button></div>`).join('')}</div>
+      <button type="button" class="btn btn-sm" data-os="add" style="margin-top:8px">${icon('plus')}Adicionar item</button>
+      <div class="seg" role="group" style="width:100%;margin-top:14px"><button type="button" data-os="mode" data-m="items" aria-pressed="${s.mode === 'items'}">Um gasto por item</button><button type="button" data-os="mode" data-m="one" aria-pressed="${s.mode === 'one'}">Um gasto só</button></div>
+      <div class="row" style="justify-content:space-between;margin-top:14px"><b>Total a lançar</b><b id="os-sum" style="font-size:18px">${money(sum)}</b></div>
+      <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:14px"><button type="button" class="btn" data-os="restart">Outra foto</button><button type="button" class="btn btn-primary" data-os="save" style="margin-left:auto">${icon('check')}Lançar gastos</button></div>`;
+    const read = () => $$('.os-item', b).forEach(row => { const i = r.items[+row.dataset.k]; if (!i) return; i.on = $('[data-f=on]', row).checked; i.desc = $('[data-f=desc]', row).value.trim(); i.amount = Math.max(0, this.money($('[data-f=amount]', row).value) || 0); i.cat = $('[data-f=cat]', row).value; });
+    const upd = () => { read(); const t = r.items.filter(i => i.on).reduce((a, i) => a + i.amount, 0); const e = $('#os-sum', b); if (e) e.textContent = money(t); };
+    b.addEventListener('input', upd); b.addEventListener('change', upd);
+    b.addEventListener('click', ev => {
+      const t = ev.target.closest('[data-os]'); if (!t) return; const a = t.dataset.os; read();
+      if (a === 'del') { r.items.splice(+t.closest('.os-item').dataset.k, 1); this.paint(); }
+      else if (a === 'add') { r.items.push({ desc: '', qty: 1, amount: 0, kind: 'part', cat: 'maint', maint: 'Outro serviço', on: true }); this.paint(); }
+      else if (a === 'mode') { s.mode = t.dataset.m; this.paint(); }
+      else if (a === 'restart') { s.res = null; s.img = ''; s.err = ''; this.paint(); }
+      else if (a === 'save') this.save(b);
+    });
+  },
+  async fromFile(file) {
+    const s = this.st; if (!s) return; s.err = '';
+    try { s.busy = 'Preparando imagem…'; this.paint(); const mx = Photos.MAX; Photos.MAX = 1800; try { s.img = await Photos.fromFile(file); } finally { Photos.MAX = mx; } }
+    catch (e) { s.busy = false; s.err = e.message || 'Não foi possível abrir a foto.'; this.paint(); return; }
+    this.run(s.img);
+  },
+  async run(img) {
+    const s = this.st; if (!s) return; s.err = '';
+    try {
+      s.busy = 'Lendo ordem de serviço…'; this.paint();
+      let text = null; try { text = await this.device(img); } catch (e) { text = null; }
+      if (text !== null) { s.res = this.parse(text); s.via = 'aparelho'; }
+      else { s.res = { shop: '', date: '', odometer: 0, plate: '', total: 0, items: [] }; s.err = 'Leitura automática indisponível neste navegador. Preencha os itens abaixo ou cole o texto.'; }
+    } catch (e) { s.err = e.message || 'Não foi possível ler a ordem.'; if (!s.res) s.res = null; }
+    s.busy = false; this.paint();
+  },
+  save(b) {
+    const s = this.st, r = s.res, d = App.data, v = d.vehicles.find(x => x.id === s.vid); if (!v) return;
+    const items = r.items.filter(i => i.on && i.amount > 0 && i.desc);
+    const err = (m) => { s.err = m; this.paint(); };
+    if (!items.length) return err('Marque ao menos um item com valor.');
+    const date = $('#os-date', b).value || todayISO(), odo = Math.round(parseNum($('#os-odo', b).value.replace(/\./g, '')) || 0), shop = ($('#os-shop', b).value || '').trim();
+    const rec = (o) => Object.assign({ id: uid(), vehicleId: v.id, date, odometer: 0, os: true }, o);
+    const tag = shop ? ` · ${shop}` : '';
+    if (s.mode === 'one') {
+      const tot = Math.round(items.reduce((a, i) => a + i.amount, 0) * 100) / 100;
+      const first = items.find(i => i.cat === 'maint') || items[0];
+      d.expenses.push(rec({ category: 'maint', amount: tot, odometer: odo, maint: first.cat === 'maint' ? first.maint : 'Outro serviço', note: ('Ordem de serviço' + tag + ': ' + items.map(i => i.desc).join(', ')).slice(0, 240) }));
+    } else {
+      items.forEach((i, k) => { const o = rec({ category: i.cat, amount: i.amount, odometer: k === 0 ? odo : 0, note: (i.desc + tag).slice(0, 240) }); if (i.cat === 'maint') o.maint = i.maint || this.maintType(i.desc); d.expenses.push(o); });
+    }
+    let msg = s.mode === 'one' ? 'Ordem de serviço lançada' : `${items.length} gastos lançados`;
+    if (odo > (v.odometer || 0)) { v.odometer = odo; msg += ' · odômetro atualizado'; }
+    App.ui.expMonth = monthKey(date); App.save(); closeSheet(); toast(msg); if (App.route !== 'gastos') go('gastos'); else rerender();
+  },
+};
+
+/* ---------- Valor FIPE: consulta pelo nome, modelo e ano (precisa de internet) ---------- */
+const Fipe = {
+  BASE: 'https://fipe.parallelum.com.br/api/v2',
+  st: { busy: false, err: '', cands: null, vid: null },
+  MONTHS: ['janeiro', 'fevereiro', 'marco', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'],
+  norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9.]+/g, ' ').trim(); },
+  type(v) { return isMoto(v) ? 'motorcycles' : 'cars'; },
+  async get(path) {
+    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 15000);
+    try { const r = await fetch(this.BASE + path, { signal: ctl.signal, headers: { Accept: 'application/json' } }); if (!r.ok) throw new Error('http ' + r.status); return await r.json(); }
+    finally { clearTimeout(tm); }
+  },
+  price(s) { const n = parseFloat(String(s == null ? '' : s).replace(/[^\d,]/g, '').replace(',', '.')); return isFinite(n) ? n : 0; },
+  /* "dezembro de 2026" -> 2026*12+11 (chave para ordenar e comparar meses) */
+  refKey(s) {
+    const m = this.norm(s).match(/(janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)\D+(\d{4})/);
+    return m ? parseInt(m[2], 10) * 12 + this.MONTHS.indexOf(m[1]) : 0;
+  },
+  refLabel(k) { const n = this.MONTHS[k % 12]; return n.charAt(0).toUpperCase() + n.slice(1, 3) + '/' + String(Math.floor(k / 12)).slice(2); },
+  pickBrand(list, name) {
+    const alias = { vw: 'volkswagen', gm: 'chevrolet', chevy: 'chevrolet', mercedes: 'mercedes benz' };
+    let n = this.norm(name); n = alias[n] || n; if (!n) return null;
+    const nb = b => this.norm(b.name);
+    return list.find(b => nb(b) === n) || list.find(b => nb(b).split(' ').includes(n)) || list.find(b => nb(b).includes(n)) || list.find(b => nb(b).length > 2 && n.includes(nb(b))) || null;
+  },
+  /* modelos da FIPE que trazem todas as palavras do modelo; os que também batem com a versão vêm primeiro */
+  cands(models, v) {
+    const mt = this.norm(v.model).split(' ').filter(Boolean), vt = this.norm(v.version).split(' ').filter(t => t.length > 1), out = [];
+    for (const m of models) {
+      const toks = this.norm(m.name).split(' ');
+      if (!mt.every(t => toks.some(x => x === t || x.startsWith(t)))) continue;
+      out.push({ m, sc: vt.filter(t => toks.includes(t)).length });
+    }
+    return out.sort((a, b) => b.sc - a.sc || a.m.name.length - b.m.name.length);
+  },
+  pickYear(years, v) {
+    const y = String(v.year), m = years.filter(a => String(a.code).startsWith(y + '-') || String(a.name || '').startsWith(y));
+    if (m.length <= 1) return m[0] || null;
+    const want = { flex: ['flex', 'gasolina', 'alcool'], gasolina: ['gasolina'], diesel: ['diesel'], eletrico: ['eletrico'], hibrido: ['hibrido', 'gasolina'] }[v.fuel] || [];
+    for (const w of want) { const hit = m.find(a => this.norm(a.name).includes(w)); if (hit) return hit; }
+    return m[0];
+  },
+  tried: {}, failed: {},
+  /* ao abrir o app: consulta sozinha (1x por veículo por abertura; no máx. a cada 6 h) */
+  auto() {
+    try {
+      const v = App.veh && App.veh(); if (!v || !App.data || this.st.busy || this.tried[v.id]) return;
+      if (navigator.onLine === false || !v.brand || !v.model || !v.year) return;
+      const at = v.fipe && v.fipe.at ? Date.parse(v.fipe.at) : 0;
+      if (at && Date.now() - at < 6 * 3600e3 && v.fipe.reads && v.fipe.reads.length) return;
+      this.tried[v.id] = 1; this.lookup(v, true);
+    } catch (e) { /* silencioso */ }
+  },
+  async lookup(v, silent) {
+    const st = this.st; st.busy = true; st.err = ''; st.cands = null; st.vid = v.id; if (!silent) this.paint(v);
+    try {
+      const t = this.type(v);
+      let f = v.fipe && v.fipe.model ? v.fipe : null;
+      if (!f) {
+        const brand = this.pickBrand(await this.get(`/${t}/brands`), v.brand);
+        if (!brand) throw new Error('A FIPE não tem a marca "' + v.brand + '". Confira o nome em Dados.');
+        const c = this.cands(await this.get(`/${t}/brands/${brand.code}/models`), v);
+        if (!c.length) throw new Error('Não achei "' + v.model + '" da ' + brand.name + ' na FIPE. Confira o modelo em Dados.');
+        if (c.length > 1 && !silent) { st.cands = { brand: brand.code, list: c.slice(0, 40).map(x => x.m) }; return; }
+        f = { brand: brand.code, model: c[0].m.code, name: c[0].m.name };
+      }
+      await this.finish(v, f);
+    } catch (e) {
+      st.err = e && e.name === 'AbortError' ? 'A FIPE demorou para responder. Tente de novo.'
+        : e instanceof TypeError || /^http/.test(e && e.message) ? 'Não deu para consultar a FIPE agora. Confira a internet e tente de novo.' : (e && e.message) || 'Erro ao consultar a FIPE.';
+    } finally {
+      st.busy = false;
+      if (silent) { this.failed[v.id] = !!st.err; setTimeout(() => { delete this.tried[v.id]; }, 60000); st.err = ''; if (App.route === 'painel') rerender(); } else this.paint(v);
+    }
+  },
+  async finish(v, f) {
+    const t = this.type(v), base = `/${t}/brands/${f.brand}/models/${f.model}/years`;
+    const years = await this.get(base), y = this.pickYear(years, v);
+    if (!y) throw new Error('A FIPE não tem o ano ' + v.year + ' para esse modelo (anos: ' + years.slice(0, 8).map(a => a.name).join(', ') + ').');
+    const d = await this.get(`${base}/${y.code}`), now = this.price(d.price), key = this.refKey(d.referenceMonth);
+    if (!now) throw new Error('A FIPE não trouxe o preço desse veículo.');
+    const reads = ((v.fipe && v.fipe.reads) || []).filter(r => r.k !== key);
+    reads.push({ k: key, price: now, at: new Date().toISOString() });
+    try { // histórico de meses anteriores (se o serviço entregar)
+      const h = await this.get(`${base}/${y.code}/history`);
+      for (const it of (h.priceHistory || h.history || [])) {
+        const k = this.refKey([it.month, it.referenceMonth, it.reference].filter(Boolean).join(' ')), p = this.price(it.price);
+        if (k && p && !reads.some(r => r.k === k)) reads.push({ k, price: p, at: null });
+      }
+    } catch (e) { /* sem histórico: só as consultas salvas */ }
+    reads.sort((a, b) => a.k - b.k);
+    v.fipe = { brand: f.brand, model: f.model, name: d.model || f.name, year: y.code, codeFipe: d.codeFipe || '', fuel: d.fuel || '', buy: (v.fipe && v.fipe.buy) || 0, at: new Date().toISOString(), reads: reads.slice(-36) };
+    App.save(); this.st.cands = null;
+  },
+  heroHTML(v) {
+    const r = v.fipe && v.fipe.reads; 
+    if (!r || !r.length) {
+      const loading = this.st.busy && this.st.vid === v.id || (!this.failed[v.id] && !this.tried[v.id] && navigator.onLine !== false);
+      return `<div class="fipe-hero empty"><span class="label">Valor FIPE</span><span>${loading ? 'Consultando…' : 'Indisponível agora. Tentaremos de novo ao abrir o app.'}</span></div>`;
+    }
+    const last = r[r.length - 1], ref = r.find(x => x.k === last.k - 12) || (r.length > 1 ? r[r.length - 2] : (v.fipe.buy ? { price: v.fipe.buy } : null));
+    let chip = '';
+    if (ref && ref.price) { const d = last.price - ref.price, p = d / ref.price * 100, c = Math.abs(d) < 1 ? 'neutral' : d > 0 ? 'good' : 'bad'; chip = `<span class="pill ${c}">${d > 0 ? '▲ Valorizou' : d < 0 ? '▼ Desvalorizou' : 'Sem variação'} ${money0(Math.abs(d))} (${d > 0 ? '+' : '−'}${num(Math.abs(p), 1)}%)</span>`; }
+    else chip = '<span class="faint" style="font-size:12px">Variação aparece na próxima consulta</span>';
+    return `<button type="button" class="fipe-hero" data-act="fipe-open" data-id="${v.id}"><span class="label">Valor FIPE · ${this.refLabel(last.k)}</span><b>${money0(last.price)}</b>${chip}</button>`;
+  },
+  paint(v) { if (App.route === 'garagem' && App.ui.tab === 'fipe' && App.ui.edit === v.id) { const b = $('#tab-body'); if (b) b.innerHTML = this.tabHTML(v); } },
+  /* ---- tela ---- */
+  varRow(label, then, now) {
+    if (!then || !now) return '';
+    const d = now - then, p = d / then * 100, cls = Math.abs(d) < 1 ? 'neutral' : d > 0 ? 'good' : 'bad';
+    const txt = Math.abs(d) < 1 ? 'Sem variação' : `${d > 0 ? '▲ Valorizou' : '▼ Desvalorizou'} ${money0(Math.abs(d))} (${d > 0 ? '+' : '−'}${num(Math.abs(p), 1)}%)`;
+    return `<div class="fipe-var"><span>${label}</span><span class="pill ${cls}">${txt}</span></div>`;
+  },
+  spark(reads) {
+    if (reads.length < 2) return '';
+    const W = 300, H = 56, ps = reads.map(r => r.price), lo = Math.min(...ps), hi = Math.max(...ps), span = hi - lo || 1;
+    const pts = reads.map((r, i) => `${(i / (reads.length - 1) * (W - 8) + 4).toFixed(1)},${(H - 6 - (r.price - lo) / span * (H - 12)).toFixed(1)}`);
+    return `<svg class="fipe-spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Variação do valor FIPE"><polyline points="${pts.join(' ')}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
+      <div class="fipe-spark-l"><span>${this.refLabel(reads[0].k)} · ${money0(reads[0].price)}</span><span>${this.refLabel(reads[reads.length - 1].k)} · ${money0(reads[reads.length - 1].price)}</span></div>`;
+  },
+  tabHTML(v) {
+    const st = this.st, mine = st.vid === v.id, busy = mine && st.busy, f = v.fipe && v.fipe.reads && v.fipe.reads.length ? v.fipe : null;
+    const err = mine && st.err ? `<div class="note warn">${icon('info')}<span>${esc(st.err)}</span></div>` : '';
+    const who = `<small class="faint">${esc(v.brand)} ${esc(v.model)}${v.version ? ' · ' + esc(v.version) : ''} · ${esc(v.year)}</small>`;
+    if (mine && st.cands) {
+      return `<div class="spec-card"><div class="spec-card-h"><h4>${icon('search')}Qual é a versão?</h4></div>
+        <p class="faint" style="margin:6px 0 10px">A FIPE tem várias versões de ${esc(v.model)}. Toque na sua:</p>
+        <div class="fipe-cands">${st.cands.list.map(m => `<button type="button" class="btn" data-act="fipe-pick" data-b="${esc(st.cands.brand)}" data-m="${esc(m.code)}" data-n="${esc(m.name)}">${esc(m.name)}</button>`).join('')}</div></div>`;
+    }
+    if (!f) {
+      return `${err}<div class="spec-card"><div class="spec-card-h"><h4>${icon('trend')}Valor FIPE</h4></div>
+        <p style="margin:6px 0 4px">Consulta o valor do seu veículo na tabela FIPE pelo nome, modelo e ano.</p>${who}
+        <div style="margin-top:12px"><button type="button" class="btn btn-primary" data-act="fipe-lookup" ${busy ? 'disabled' : ''}>${icon('search')}${busy ? 'Consultando…' : 'Consultar FIPE'}</button></div>
+        <p class="faint" style="margin-top:10px;font-size:12px">Precisa de internet. A marca, o modelo e o ano vêm da aba Dados.</p></div>`;
+    }
+    const r = f.reads, last = r[r.length - 1], prev = r.length > 1 ? r[r.length - 2] : null, y1 = r.find(x => x.k === last.k - 12) || r.find(x => x.k === last.k - 13);
+    const vars = [prev ? this.varRow('Mês anterior (' + this.refLabel(prev.k) + ')', prev.price, last.price) : '', y1 ? this.varRow('Em 12 meses', y1.price, last.price) : '', f.buy ? this.varRow('Desde a compra (' + money0(f.buy) + ')', f.buy, last.price) : ''].join('');
+    return `${err}<div class="spec-card">
+      <div class="spec-card-h"><h4>${icon('trend')}Valor FIPE</h4><span class="pill neutral">${last.k ? this.refLabel(last.k) : 'Atual'}</span></div>
+      <div class="fipe-price">${money(last.price)}</div>
+      <small class="faint">${esc(f.name)}${f.fuel ? ' · ' + esc(f.fuel) : ''}${f.codeFipe ? ' · código ' + esc(f.codeFipe) : ''}</small>
+      ${vars ? `<div class="fipe-vars">${vars}</div>` : '<p class="faint" style="margin-top:10px;font-size:12px">Consulte de novo nos próximos meses para ver quanto valorizou ou desvalorizou.</p>'}
+      ${this.spark(r)}
+      <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px">
+        <button type="button" class="btn btn-primary btn-sm" data-act="fipe-lookup" ${busy ? 'disabled' : ''}>${busy ? 'Consultando…' : 'Atualizar'}</button>
+        <button type="button" class="btn btn-sm" data-act="fipe-reset">Trocar versão</button></div>
+    </div>
+    <div class="spec-card"><div class="spec-card-h"><h4>${icon('card')}Quanto você pagou</h4></div>
+      <p class="faint" style="margin:6px 0 10px;font-size:12.5px">Opcional. Serve para mostrar quanto o veículo valorizou ou desvalorizou desde a compra.</p>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><input class="input num" id="fipe-buy" style="flex:1;min-width:150px" inputmode="decimal" value="${f.buy ? num(f.buy, 0) : ''}" placeholder="Valor pago, em R$"><button type="button" class="btn" data-act="fipe-buy">${icon('check')}Salvar</button></div></div>
+    <p class="faint" style="font-size:11.5px;margin-top:4px">Valores da tabela FIPE (referência, não é preço de venda). Fonte: API pública Parallelum.</p>`;
+  }
+};
 
 /* ---------- GARAGEM ---------- */
 function pageGaragem() {
@@ -3277,7 +3571,7 @@ function pageGaragem() {
     <button class="add-card" data-act="add-vehicle">${icon('plus')}<span>Adicionar carro ou moto</span><small class="faint">Escolha na tabela FIPE e envie sua foto</small></button>
   </div>`;
 }
-const EDITOR_TABS = [['specs', 'Ficha Técnica', 'doc'], ['data', 'Dados', 'card'], ['bt', 'Conexão', 'bt']];
+const EDITOR_TABS = [['specs', 'Ficha Técnica', 'doc'], ['fipe', 'Valor FIPE', 'trend'], ['data', 'Dados', 'card'], ['bt', 'Conexão', 'bt']];
 /** Big photo of the vehicle in the Painel: the user's picture, or an invitation to add one. */
 function heroPhoto(v) {
   const moto = isMoto(v);
@@ -3288,7 +3582,7 @@ function heroPhoto(v) {
 function photoPanelHTML(v) {
   const has = Photos.has(v.id), moto = isMoto(v);
   return `<div class="photo-panel${has ? '' : ' empty'}">
-    <div class="photo-stage">${carArt(v)}${has ? '' : `<p class="photo-hint">Adicione uma foto ${moto ? 'da sua moto' : 'do seu carro'}</p>`}</div>
+    <div class="photo-stage">${carArt(v)}${has ? '' : `<p class="photo-hint">Adicione uma foto ${moto ? 'da sua moto' : 'do seu veículo'}</p>`}</div>
     <div class="photo-bar"><span class="glass-tag">${esc(vFull(v))}</span>
       <div class="row" style="gap:8px;flex-wrap:wrap;justify-content:flex-end">
         <button class="btn ${has ? '' : 'btn-primary'} btn-sm" data-act="photo-pick" data-id="${v.id}">${icon('camera')}${has ? 'Trocar foto' : 'Adicionar foto'}</button>
@@ -3328,11 +3622,12 @@ function tabBody(v) {
       <label class="field"><span>Placa</span><input class="input num" id="v-plate" maxlength="8" value="${esc(v.plate)}" placeholder="ABC1D23" style="text-transform:uppercase"></label>
       <label class="field"><span>Combustível</span><select class="input" id="v-fuel">${Object.entries(VEH_FUEL).map(([k, n]) => `<option value="${k}" ${v.fuel === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
       <label class="field"><span>Tanque</span><span class="input-affix suffix"><input class="input num" id="v-tank" inputmode="decimal" value="${esc(String(v.tank).replace('.', ','))}"><i>${v.fuel === 'eletrico' ? 'kWh' : 'L'}</i></span></label>
-      <label class="field full"><span>Odômetro</span><span class="input-affix suffix"><input class="input num" id="v-odo" inputmode="decimal" value="${num(v.odometer, 1)}"><i>km</i></span><small>Corrija aqui se o odômetro do painel do veículo estiver diferente.</small></label>
+      <label class="field full"><span>Odômetro</span><span class="input-affix suffix"><input class="input num" id="v-odo" inputmode="decimal" value="${num(v.odometer, 1)}"><i>km</i></span></label>
       <div class="row full" style="justify-content:space-between;flex-wrap:wrap"><button type="button" class="btn btn-danger" data-act="veh-delete" data-id="${v.id}">${icon('trash')}Remover da garagem</button><button class="btn btn-primary" type="submit">${icon('check')}Salvar dados</button></div>
     </form>`;
   }
   if (t === 'bt') return btTabHTML(v);
+  if (t === 'fipe') return Fipe.tabHTML(v);
   return '';
 }
 function specsTabHTML(v) {
@@ -3351,7 +3646,7 @@ function specsTabHTML(v) {
           <div class="spec-metric accent"><span class="label">Revisão elétrica</span><b>${kmFmt(evKm)}<small>km</small></b></div>
           <div class="spec-metric"><span class="label">Óleo do redutor</span><b>${kmFmt(redKm)}<small>km</small></b></div>
         </div>
-        <p class="muted" style="font-size:12.5px">${esc(s.notes || 'Este veículo não utiliza óleo de motor nem velas de ignição. Foque na inspeção da bateria, fluido de freio e calibragem.')}</p>
+        <p class="muted" style="font-size:12.5px">${esc(s.notes || 'Sem óleo de motor. Acompanhe bateria, fluido de freio e calibragem.')}</p>
       </div>`
     : `<div class="spec-card">
         <div class="spec-card-h"><h4>${icon('drop')}Óleo do Motor</h4><div class="row" style="gap:6px"><span class="pill neutral">${kmFmt(s.oil.intervalKm || (moto ? 4000 : 10000))} km · ${s.oil.intervalMonths || (moto ? 6 : 12)} meses</span>${offBtn('oil', 'Óleo e filtros')}</div></div>
@@ -3405,7 +3700,7 @@ function specsTabHTML(v) {
       </div>
     </div>
     ${offOn ? `<div class="offer-banner" style="margin-bottom:0"><div class="meta"><b>${icon('bag')}Peças certas para o seu ${esc(vName(v))}</b><small>Veja óleo, filtros, pneus e fluidos compatíveis no Mercado Livre e Amazon.</small></div><button type="button" class="btn btn-sm btn-ml" data-act="offers-open" data-id="${v.id}" data-topic="all">${icon('bag')}Ver ofertas</button></div>` : ''}
-    <p class="spec-disclaimer">Valores de referência para a versão mais comum deste modelo. Sempre confirme no manual do proprietário do seu veículo.</p>
+    <p class="spec-disclaimer">Referência técnica. Confirme sempre no manual do veículo.</p>
   </div>`;
 }
 function openSpecsSheet(v) {
@@ -3500,8 +3795,8 @@ function btTabHTML(v) {
   const kindTxt = v.bt ? ({ radio: 'Rádio / central multimídia', obd: 'Adaptador OBD-II', other: 'Dispositivo Bluetooth' }[v.bt.kind || 'radio']) : '';
   const sw = (k, on, label, sub) => `<label class="check opt-row"><span class="switch"><input type="checkbox" data-auto="${k}" data-id="${v.id}" ${on ? 'checked' : ''}><span></span></span><span><b>${label}</b><small>${sub}</small></span></label>`;
   const env = native
-    ? `<div class="note ok">${icon('check')}<span><b>Detecção automática ativa.</b> O Ride percebe quando o celular conecta ao rádio, mesmo com o app fechado.</span></div>`
-    : `<div class="note">${icon('info')}<span><b>Aqui o navegador não avisa quando o celular conecta ao rádio.</b> No app Ride para Android e iPhone isso é automático. Para testar agora, use <b>Simular conexão</b> na aba Viagens.</span></div>`;
+    ? `<div class="note ok">${icon('check')}<span><b>Detecção automática ativa.</b> O Ride identifica a conexão com o rádio mesmo em segundo plano.</span></div>`
+    : `<div class="note">${icon('info')}<span>A detecção automática funciona com Bluetooth ativo no aplicativo.</span></div>`;
   const links = v.bt ? (() => {
     const on = rideLinkFor(v, 'on'), off = rideLinkFor(v, 'off'), won = webLinkFor(v, 'on'), woff = webLinkFor(v, 'off');
     return `<details class="disclosure"><summary>${icon('phone')}Atalho do iPhone ou rotina do Android</summary>
@@ -3546,7 +3841,7 @@ async function openRegisterRadio(v) {
         list.sort((a, b) => (b.connected ? 2 : 0) + (b.isCar ? 1 : 0) - (a.connected ? 2 : 0) - (a.isCar ? 1 : 0));
         box.innerHTML = list.length ? list.map(devLi).join('') : `<div class="empty">${icon('bt')}<p>Nenhum Bluetooth encontrado. ${/iPhone|iPad/.test(navigator.userAgent) ? 'No iPhone, conecte ao rádio e toque em tocar uma música; depois abra esta tela de novo.' : 'Pareie o celular com o rádio nas configurações do Android.'}</p></div>`;
       } else {
-        setTimeout(() => { list = SIM_DEVICES.map(d => Object.assign({}, d, { sim: true, isCar: d.id !== 'sim-jbl', kind: d.id === 'sim-obd' ? 'obd' : 'radio' })); box.innerHTML = `<div class="note">${icon('info')}<span><b>Simulação.</b> Este navegador não lista os Bluetooth do celular. A lista abaixo é fictícia, para você ver o fluxo. No app instalado aparecem os seus dispositivos.</span></div>` + list.map(devLi).join(''); }, 900);
+        box.innerHTML = `<div class="empty">${icon('bt')}<p>Nenhum dispositivo listado neste navegador. Digite o nome do Bluetooth do rádio abaixo.</p></div>`;
       }
       box.addEventListener('click', e => { const b = e.target.closest('[data-di]'); if (b) done(list[+b.dataset.di]); });
       const nm = $('#rr-name', sh);
@@ -3562,7 +3857,7 @@ async function openRegisterRadio(v) {
 function linkCardHTML(v) {
   const C = CarLink, T = Tracker, cfg = autoCfg(v), conn = C.isConnected(v), mine = T.trip && T.trip.vehicleId === v.id;
   let led = '', title, text, acts = '';
-  const simBtn = !C.canDetect() && v.bt ? `<button class="btn btn-sm btn-ghost" data-act="link-sim" data-id="${v.id}">${icon('bt')}${conn ? 'Simular desconexão' : 'Simular conexão'}</button>` : '';
+  const simBtn = '';
   if (!v.bt) {
     title = 'Modo manual'; text = `Toque em <b>Iniciar viagem</b> quando sair. Cadastre o rádio do ${esc(vName(v))} para a viagem começar sozinha.`;
     acts = `<button class="btn btn-sm" data-act="open-editor" data-id="${v.id}" data-tab="bt">${icon('bt')}Cadastrar rádio</button>`;
@@ -3610,8 +3905,8 @@ function openAddVehicle(isFirst = false) {
   const st = { kind: 'car', step: 'brand', brand: '', model: '', year: null, lib: null, body: 'all', q: '', photo: null };
   const normQ = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const addPhotoHTML = () => st.photo
-    ? `<div class="photo-panel add"><div class="photo-stage"><img class="car-photo" src="${st.photo}" alt="Foto do veículo escolhida"></div><div class="photo-bar"><span class="photo-hint-inline">Foto ${st.kind === 'moto' ? 'da sua moto' : 'do seu carro'}</span><div class="row" style="gap:8px"><button type="button" class="btn btn-sm" data-aph="pick">${icon('camera')}Trocar</button><button type="button" class="btn btn-sm" data-aph="remove">${icon('trash')}Remover</button></div></div></div>`
-    : `<div class="photo-panel add empty"><div class="photo-stage"><span class="car-ph">${icon(st.kind === 'moto' ? 'moto' : 'car')}</span></div><div class="photo-bar"><span class="photo-hint-inline">Foto ${st.kind === 'moto' ? 'da sua moto' : 'do seu carro'} <small>(opcional)</small></span><button type="button" class="btn btn-sm" data-aph="pick">${icon('camera')}Tirar ou escolher foto</button></div></div>`;
+    ? `<div class="photo-panel add"><div class="photo-stage"><img class="car-photo" src="${st.photo}" alt="Foto do veículo escolhida"></div><div class="photo-bar"><span class="photo-hint-inline">Foto ${st.kind === 'moto' ? 'da sua moto' : 'do seu veículo'}</span><div class="row" style="gap:8px"><button type="button" class="btn btn-sm" data-aph="pick">${icon('camera')}Trocar</button><button type="button" class="btn btn-sm" data-aph="remove">${icon('trash')}Remover</button></div></div></div>`
+    : `<div class="photo-panel add empty"><div class="photo-stage"><span class="car-ph">${icon(st.kind === 'moto' ? 'moto' : 'car')}</span></div><div class="photo-bar"><span class="photo-hint-inline">Foto ${st.kind === 'moto' ? 'da sua moto' : 'do seu veículo'} <small>(opcional)</small></span><button type="button" class="btn btn-sm" data-aph="pick">${icon('camera')}Tirar ou escolher foto</button></div></div>`;
   const stepsBar = () => {
     if (st.lib && st.lib.id === 'custom') return '';
     const order = ['brand', 'model', 'year', 'engine', 'det'];
@@ -3767,10 +4062,20 @@ function openAddVehicle(isFirst = false) {
               <label class="field"><span>Marca</span><input class="input" id="a-brand" maxlength="25" value="${esc(st.brand)}" required></label><label class="field"><span>Modelo</span><input class="input" id="a-model" maxlength="35" value="${esc(st.model)}" required></label>
               <label class="field full"><span>Motorização / cilindrada</span><input class="input" id="a-ver" maxlength="50" placeholder="${moto ? 'Ex.: 600 cc 4 cil.' : 'Ex.: 1.6 16V Flex'}"></label>
               <div class="field full"><span>${moto ? 'Estilo' : 'Carroceria'}</span><div class="seg" role="group" style="flex-wrap:wrap">${bodyOpts.map(k => `<button type="button" data-cb="${k}" aria-pressed="${l.body === k}">${BODY_NAMES[k]}</button>`).join('')}</div></div>` : ''}
-            <label class="field"><span>Apelido <small>(opcional)</small></span><input class="input" id="a-nick" maxlength="30" placeholder="${moto ? 'Ex.: Moto do dia a dia' : 'Ex.: Carro do dia a dia'}"></label>
+            <label class="field"><span>Apelido <small>(opcional)</small></span><input class="input" id="a-nick" maxlength="30" placeholder="${moto ? 'Ex.: Moto do dia a dia' : 'Ex.: Veículo do dia a dia'}"></label>
             <label class="field"><span>Ano</span><input class="input num" id="a-year" inputmode="numeric" maxlength="4" value="${defYear}"></label>
             <label class="field"><span>Placa <small>(opcional)</small></span><input class="input num" id="a-plate" maxlength="8" placeholder="ABC1D23" style="text-transform:uppercase"></label>
             <label class="field"><span>Odômetro atual</span><span class="input-affix suffix"><input class="input num" id="a-odo" inputmode="numeric" placeholder="Ex.: 15.400" required><i>km</i></span></label>
+            <div class="note full" id="a-odo-help" style="flex-direction:column;gap:8px">
+              <b style="display:flex;gap:8px;align-items:center;color:var(--fg)">${icon('info')}O que é o odômetro digital?</b>
+              <div>
+                <p class="muted">É o contador de km do Ride. Você informa uma vez o número que aparece no painel do veículo e o Ride passa a somar sozinho os km das viagens medidas pelo GPS e dos registros que você faz (abastecimento, manutenção).</p>
+                <p class="muted"><b>Para que serve:</b> avisar a hora da troca de óleo e das revisões, calcular o consumo (km/L) e o custo por km. Ele não mexe no odômetro real do veículo; se ficar diferente do painel, corrija quando quiser em Editar veículo.</p>
+              </div></div>
+            <div class="field full" id="a-bt-box"><span>Bluetooth do rádio <small>(opcional)</small></span>
+              <span class="copy-row"><input class="input" id="a-bt" maxlength="60" placeholder="Ex.: MyLink, Uconnect, CAR MULTIMEDIA" autocomplete="off"><button type="button" class="btn" data-btfind>${icon('bt')}Procurar</button></span>
+              <div class="list" id="a-bt-list" hidden></div>
+              <small class="muted">Com o rádio cadastrado, a viagem pode começar sozinha quando o celular conectar. Dá para fazer isso depois, na aba Conexão.</small></div>
             <p class="err full" id="a-err"></p>
             <div class="row full" style="justify-content:space-between;flex-wrap:wrap">
               ${l.id !== 'custom' ? `<button type="button" class="btn btn-ghost btn-sm" data-jump="engine">${icon('chevL')}Trocar motorização</button>` : '<span></span>'}
@@ -3778,6 +4083,20 @@ function openAddVehicle(isFirst = false) {
             </div>
           </form>`;
         $('#f-addv', box).addEventListener('submit', e => { e.preventDefault(); finish(); });
+        const btIn = $('#a-bt', box), btList = $('#a-bt-list', box); let btDevs = [];
+        btIn.addEventListener('input', () => { st.btDev = null; });
+        $('[data-btfind]', box).addEventListener('click', async () => {
+          const P = RN(); btList.hidden = false; btList.innerHTML = `<div class="empty"><span class="led on"></span><p>Procurando…</p></div>`;
+          if (P && P.listCarDevices) {
+            try { const r = await P.listCarDevices(); btDevs = (r && r.devices) || []; } catch (e) { btDevs = []; }
+            btDevs.sort((a, b) => (b.connected ? 2 : 0) + (b.isCar ? 1 : 0) - (a.connected ? 2 : 0) - (a.isCar ? 1 : 0));
+            btList.innerHTML = btDevs.length ? btDevs.map((d, i) => `<button type="button" class="li" data-bd="${i}"><span class="ic" style="--cc:var(--info)">${icon('bt')}</span><span class="meta"><b>${esc(d.name)}</b><small>${d.connected ? 'Conectado agora' : d.isCar ? 'Áudio do veículo' : 'Bluetooth'}</small></span></button>`).join('') : `<div class="note">${icon('info')}<span>Nenhum Bluetooth encontrado. Pareie o celular com o rádio e tente de novo, ou digite o nome acima.</span></div>`;
+          } else {
+            btDevs = SIM_DEVICES.map(d => Object.assign({}, d, { sim: true, kind: d.id === 'sim-obd' ? 'obd' : 'radio' }));
+            btList.innerHTML = `<div class="note">${icon('info')}<span><b>Simulação.</b> Este navegador não lista os Bluetooth do celular. No app Ride para Android e iPhone a lista é real. Digite o nome do rádio ou escolha um de exemplo.</span></div>` + btDevs.map((d, i) => `<button type="button" class="li" data-bd="${i}"><span class="ic" style="--cc:var(--info)">${icon('bt')}</span><span class="meta"><b>${esc(d.name)}</b><small>Exemplo</small></span></button>`).join('');
+          }
+        });
+        btList.addEventListener('click', e => { const b = e.target.closest('[data-bd]'); if (!b) return; st.btDev = btDevs[+b.dataset.bd]; btIn.value = st.btDev.name; btList.hidden = true; });
       }
     };
     const finish = () => {
@@ -3800,6 +4119,8 @@ function openAddVehicle(isFirst = false) {
       if (st.photo && !Photos.set(v.id, st.photo)) toast('Veículo adicionado, mas sem espaço para guardar a foto', 'alert');
       const d = App.data; d.vehicles.push(v); if (!d.activeVehicleId || d.vehicles.length === 1) d.activeVehicleId = v.id;
       d.reminders.push(...defaultReminders(v));
+      const btName = ($('#a-bt', box).value || '').trim();
+      if (btName.length >= 2) { linkDevice(v, st.btDev && st.btDev.name === btName ? st.btDev : { name: btName, kind: 'radio' }); try { NativeBridge.setup(); } catch (e) { /* ok */ } }
       App.save(); close(); toast(`${vName(v)} entrou na garagem com ficha técnica preenchida!`, isMoto(v) ? 'moto' : 'car');
       App.ui.edit = v.id; App.ui.tab = 'specs'; go('garagem');
     };
@@ -3882,12 +4203,12 @@ function tripActionsHTML() {
   const cm = `<button class="btn btn-ghost" data-act="car-mode" aria-label="Modo veículo">${icon('screen')}<span class="d-inline">Modo veículo</span></button>`;
   if (T.state === 'tracking') return `<button class="btn" data-act="trip-pause">${icon('pause')}Pausar</button><button class="btn btn-primary" data-act="trip-stop">${icon('stop')}Encerrar viagem</button>${cm}`;
   if (T.state === 'paused') return `<button class="btn" data-act="trip-resume">${icon('play')}Continuar</button><button class="btn btn-primary" data-act="trip-stop">${icon('stop')}Encerrar viagem</button>${cm}`;
-  return `${gpsUsable() ? `<button class="btn btn-primary" data-act="trip-start">${icon('play')}Iniciar viagem</button>` : ''}<button class="btn ${gpsUsable() ? 'btn-ghost' : 'btn-primary'}" data-act="trip-sim">${icon('route')}Simular viagem</button><button class="btn btn-nav" data-act="maps">${icon('nav')}Ir com o Google Maps</button>${cm}`;
+  return `${gpsUsable() ? `<button class="btn btn-primary" data-act="trip-start">${icon('play')}Iniciar viagem</button>` : ''}<button class="btn btn-nav" data-act="maps">${icon('nav')}Ir com o Google Maps</button>${cm}`;
 }
 function gpsNote() {
-  if (Geo.blocked() || !Geo.kind()) return `<div class="note">${icon('info')}<span><b>Nesta visualização o navegador não libera o GPS.</b> Instale o Ride no celular (Ajustes › Instalar o Ride) para medir viagens de verdade. Enquanto isso, use <b>Simular viagem</b> para ver o odômetro subindo.</span></div>`;
-  if (['bg', 'native'].includes(Geo.kind())) return `<div class="note">${icon('check')}<span>O Ride continua medindo mesmo com a tela bloqueada. Toque em <b>Encerrar viagem</b> quando chegar.</span></div>`;
-  return `<div class="note">${icon('info')}<span><b>Deixe o Ride aberto durante a viagem.</b> Navegadores pausam o GPS quando o app vai para segundo plano. O Ride mantém a tela ligada enquanto mede. Na versão nativa para Android e iOS, a medição continua com a tela bloqueada.</span></div>`;
+  if (Geo.blocked() || !Geo.kind()) return `<div class="note">${icon('info')}<span>Ative a permissão de localização no aparelho para registrar viagens.</span></div>`;
+  if (['bg', 'native'].includes(Geo.kind())) return `<div class="note">${icon('check')}<span>O registro continua com a tela bloqueada.</span></div>`;
+  return `<div class="note">${icon('info')}<span>Mantenha o Ride aberto durante o percurso.</span></div>`;
 }
 function pageViagens() {
   const d = App.data, v = App.veh();
@@ -4064,9 +4385,9 @@ function pageLembretes() {
   return `
   <div class="page-head"><div><h2>Lembretes do ${esc(vName(v))}</h2><p>Calculados pelo odômetro (${kmFmt(v.odometer)} km) e pela data de hoje.</p></div><div class="acts"><button class="btn btn-primary" data-act="rem-add">${icon('plus')}Novo lembrete</button></div></div>
   <div class="sum-strip">
-    <div class="kpi"><span class="label">Atrasados</span><span class="v">${cnt('bad')}</span><span class="foot"><span class="pill bad">${icon('alert')}Resolver logo</span></span></div>
+    <div class="kpi"><span class="label">Atrasados</span><span class="v">${cnt('bad')}</span><span class="foot"><span class="pill bad">${icon('alert')}Vencidos</span></span></div>
     <div class="kpi"><span class="label">Em breve</span><span class="v">${cnt('warn')}</span><span class="foot"><span class="pill warn">${icon('alert')}Até 1.000 km ou 30 dias</span></span></div>
-    <div class="kpi"><span class="label">Em dia</span><span class="v">${cnt('good')}</span><span class="foot"><span class="pill good">${icon('check')}Tudo certo</span></span></div>
+    <div class="kpi"><span class="label">Em dia</span><span class="v">${cnt('good')}</span><span class="foot"><span class="pill good">${icon('check')}Dentro do prazo</span></span></div>
   </div>
   ${dueOfferBannerHTML(v, rems)}
   <div class="card">${rems.length ? rems.map(x => remHTML(x.r, x.s, false)).join('') : `<div class="empty">${icon('bell')}<b>Nenhum lembrete</b><p>Crie lembretes de troca de óleo, revisão, pneus, seguro e licenciamento.</p></div>`}</div>`;
@@ -4135,70 +4456,58 @@ function pageAjustes() {
     <div class="card">
       <div class="card-h"><h3><span class="card-ic">${icon('palette')}</span>Aparência</h3></div>
       <div class="seg" role="group" aria-label="Tema" style="width:100%">${[['auto', 'Automático', 'auto'], ['light', 'Diurno', 'sun'], ['dark', 'Noturno', 'moon']].map(([k, n, ic]) => `<button style="flex:1;justify-content:center" data-act="theme" data-m="${k}" aria-pressed="${mode === k}">${icon(ic)}${n}</button>`).join('')}</div>
-      <p class="muted" style="font-size:13px;margin-top:10px">No automático, o Ride segue o modo claro ou escuro do seu aparelho.</p>
     </div>
     <div class="card">
-      <div class="card-h"><h3><span class="card-ic">${icon('user')}</span>Conta</h3>${a.demo ? '<span class="pill accent">Exemplo</span>' : '<span class="pill neutral">Offline</span>'}</div>
-      <div class="row" style="margin-bottom:6px"><span class="avatar lg" style="background:${a.color}">${esc(a.name.slice(0, 1).toUpperCase())}</span><div style="min-width:0"><b style="font-size:17px">${esc(a.name)}</b><p class="muted">${a.name === a.user ? 'Criada' : '@' + esc(a.user) + ' · criada'} em ${fmtDate(a.createdAt.slice(0, 10))}</p></div></div>
-      <div class="set-row"><div class="meta"><b>Nome de usuário</b><small>Como você aparece no Ride</small></div><button class="btn btn-sm" data-act="acc-rename">${icon('edit')}Alterar</button></div>
-      ${a.hash ? `<div class="set-row"><div class="meta"><b>Senha</b><small>Esta conta foi criada com senha. Você pode tirá-la.</small></div><button class="btn btn-sm" data-act="acc-pass">${icon('lock')}Remover</button></div>` : ''}
-      <div class="set-row"><div class="meta"><b>Sair</b><small>Volta para a tela de contas</small></div><button class="btn btn-sm" data-act="logout">${icon('logout')}Sair</button></div>
+      <div class="card-h"><h3><span class="card-ic">${icon('user')}</span>Conta</h3></div>
+      <div class="row" style="margin-bottom:6px"><span class="avatar lg" style="background:${a.color}">${esc(a.name.slice(0, 1).toUpperCase())}</span><div style="min-width:0"><b style="font-size:17px">${esc(a.name)}</b><p class="muted">${a.name === a.user ? 'Desde' : '@' + esc(a.user) + ' · desde'} ${fmtDate(a.createdAt.slice(0, 10))}</p></div></div>
+      <div class="set-row"><div class="meta"><b>Nome de usuário</b></div><button class="btn btn-sm" data-act="acc-rename">${icon('edit')}Alterar</button></div>
+      ${a.hash ? `<div class="set-row"><div class="meta"><b>Senha</b></div><button class="btn btn-sm" data-act="acc-pass">${icon('lock')}Remover</button></div>` : ''}
+      <div class="set-row"><div class="meta"><b>Sair da conta</b></div><button class="btn btn-sm" data-act="logout">${icon('logout')}Sair</button></div>
     </div>
     <div class="card">
-      <div class="card-h"><h3><span class="card-ic">${icon('device')}</span>Seus dados</h3><span class="pill ${isIdb ? 'good' : 'neutral'}">${isIdb ? 'IndexedDB offline' : 'Modo básico'}</span></div>
-      <div class="offline-note">${icon('device')}<span>Tudo fica salvo no banco offline deste aparelho (${fmtBytes(st.totalBytes)} usados${detailBits.length ? ' · ' + detailBits.join(', ') : ''}${quotaTxt}). Nada vai para a internet. Faça um backup para guardar ou levar para outro aparelho.</span></div>
-      <div class="set-row"><div class="meta"><b>Exportar backup</b><small>Arquivo .json com conta, veículos e gastos</small></div><button class="btn btn-sm" data-act="export">${icon('download')}Exportar</button></div>
-      <div class="set-row"><div class="meta"><b>Importar backup</b><small>Restaura um arquivo exportado pelo Ride</small></div><label class="btn btn-sm" style="position:relative;overflow:hidden">${icon('upload')}Importar<input type="file" id="import-file" accept="application/json,.json" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label></div>
-      <div class="set-row"><div class="meta"><b>Apagar conta</b><small>Remove a conta e todos os dados deste aparelho</small></div><button class="btn btn-sm btn-danger" data-act="acc-delete">${icon('trash')}Apagar</button></div>
+      <div class="card-h"><h3><span class="card-ic">${icon('device')}</span>Seus dados</h3></div>
+      <div class="offline-note">${icon('device')}<span>Armazenamento local: ${fmtBytes(st.totalBytes)} usados${detailBits.length ? ' · ' + detailBits.join(', ') : ''}.</span></div>
+      <div class="set-row"><div class="meta"><b>Exportar backup</b><small>Salva conta, veículos e gastos</small></div><button class="btn btn-sm" data-act="export">${icon('download')}Exportar</button></div>
+      <div class="set-row"><div class="meta"><b>Importar backup</b><small>Restaurar arquivo salvo</small></div><label class="btn btn-sm" style="position:relative;overflow:hidden">${icon('upload')}Importar<input type="file" id="import-file" accept="application/json,.json" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label></div>
+      <div class="set-row"><div class="meta"><b>Apagar conta</b><small>Remove dados deste aparelho</small></div><button class="btn btn-sm btn-danger" data-act="acc-delete">${icon('trash')}Apagar</button></div>
     </div>
     <div class="card">
       <div class="card-h"><h3><span class="card-ic">${icon('pin')}</span>GPS e odômetro</h3></div>
-      <div class="set-row"><div class="meta"><b>Somar viagens ao odômetro</b><small>A distância medida pelo GPS entra no odômetro do veículo em uso</small></div><span class="switch"><input type="checkbox" id="set-auto" ${d.settings.autoOdo ? 'checked' : ''} aria-label="Somar viagens ao odômetro"><span></span></span></div>
-      <div class="set-row"><div class="meta"><b>Precisão mínima</b><small>Pontos menos precisos são ignorados para não inflar os km</small></div><select class="input" id="set-acc" style="width:auto;min-height:36px">${[[20, 'Alta (20 m)'], [35, 'Normal (35 m)'], [60, 'Tolerante (60 m)']].map(([k, n]) => `<option value="${k}" ${d.settings.minAcc === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+      <div class="set-row"><div class="meta"><b>Somar viagens ao odômetro</b><small>Atualiza o odômetro com a distância do GPS</small></div><span class="switch"><input type="checkbox" id="set-auto" ${d.settings.autoOdo ? 'checked' : ''} aria-label="Somar viagens ao odômetro"><span></span></span></div>
+      <div class="set-row"><div class="meta"><b>Precisão mínima</b></div><select class="input" id="set-acc" style="width:auto;min-height:36px">${[[20, 'Alta (20 m)'], [35, 'Normal (35 m)'], [60, 'Tolerante (60 m)']].map(([k, n]) => `<option value="${k}" ${d.settings.minAcc === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
       <div class="set-row"><div class="meta"><b>Situação do GPS</b><small>${esc(gpsStatus()[1])}</small></div></div>
     </div>
     <div class="card">
-      <div class="card-h"><h3><span class="card-ic">${icon('route')}</span>Viagem automática</h3>${RN() ? '' : '<span class="pill neutral">Só no app instalado</span>'}</div>
-      <div class="set-row"><div class="meta"><b>Detectar viagem em movimento</b><small>Se você esquecer de iniciar, o Ride percebe que está em movimento, grava e pergunta se era o seu veículo</small></div><span class="switch"><input type="checkbox" id="set-adet" ${d.settings.autoDetect ? 'checked' : ''} aria-label="Detectar viagem em movimento"><span></span></span></div>
-      <div class="set-row"><div class="meta"><b>Velocidade que dispara</b><small>Abaixo disso não conta (bicicleta, a pé)</small></div><select class="input" id="set-athr" style="width:auto;min-height:36px">${[20, 30, 40, 50, 60].map(k => `<option value="${k}" ${(d.settings.autoThr || 30) === k ? 'selected' : ''}>${k} km/h</option>`).join('')}</select></div>
-      <div class="set-row"><div class="meta"><b>Por quanto tempo seguido</b><small>Evita disparar em uma arrancada rápida</small></div><select class="input" id="set-adur" style="width:auto;min-height:36px">${[10, 15, 30, 60].map(k => `<option value="${k}" ${(d.settings.autoDur || 15) === k ? 'selected' : ''}>${k} segundos</option>`).join('')}</select></div>
-      <div class="set-row"><div class="meta"><b>Viagem sem resposta fica</b><small>Aparece em Viagens como "para confirmar" e depois some</small></div><select class="input" id="set-adays" style="width:auto;min-height:36px">${[3, 7, 14].map(k => `<option value="${k}" ${(d.settings.pendingDays || 7) === k ? 'selected' : ''}>${k} dias</option>`).join('')}</select></div>
-      <div class="note" style="margin-top:12px">${icon('info')}<span>Nada entra no odômetro sozinho. Você recebe um aviso silencioso quando a gravação começa e uma pergunta quando você para por 5 minutos. Se estiver de carona, responda <b>Não fui eu</b>.</span></div>
-      <div class="set-row"><div class="meta"><b>Ver como funciona</b><small>Cria uma viagem de teste para você confirmar</small></div><button class="btn btn-sm" data-act="auto-sim">${icon('play')}Simular</button></div>
+      <div class="card-h"><h3><span class="card-ic">${icon('route')}</span>Viagem automática</h3></div>
+      <div class="set-row"><div class="meta"><b>Detectar viagem em movimento</b><small>Grava o trajeto e pede confirmação ao parar</small></div><span class="switch"><input type="checkbox" id="set-adet" ${d.settings.autoDetect ? 'checked' : ''} aria-label="Detectar viagem em movimento"><span></span></span></div>
+      <div class="set-row"><div class="meta"><b>Velocidade mínima</b></div><select class="input" id="set-athr" style="width:auto;min-height:36px">${[20, 30, 40, 50, 60].map(k => `<option value="${k}" ${(d.settings.autoThr || 30) === k ? 'selected' : ''}>${k} km/h</option>`).join('')}</select></div>
+      <div class="set-row"><div class="meta"><b>Tempo contínuo</b></div><select class="input" id="set-adur" style="width:auto;min-height:36px">${[10, 15, 30, 60].map(k => `<option value="${k}" ${(d.settings.autoDur || 15) === k ? 'selected' : ''}>${k} segundos</option>`).join('')}</select></div>
+      <div class="set-row"><div class="meta"><b>Manter pendentes por</b></div><select class="input" id="set-adays" style="width:auto;min-height:36px">${[3, 7, 14].map(k => `<option value="${k}" ${(d.settings.pendingDays || 7) === k ? 'selected' : ''}>${k} dias</option>`).join('')}</select></div>
+      <div class="note" style="margin-top:12px">${icon('info')}<span>Nada entra no odômetro sem sua confirmação.</span></div>
     </div>
     <div class="card">
       <div class="card-h"><h3><span class="card-ic">${icon('nav')}</span>Viagens e navegação</h3></div>
-      ${[['askNote', 'Perguntar o destino ao encerrar', 'Anote para onde foi e o motivo (trabalho, pessoal…)', true], ['map', 'Mostrar o mapa no percurso', 'Baixa o mapa da internet (OpenStreetMap). Sem internet, só o traçado aparece', true], ['geocode', 'Mostrar o nome das ruas', 'Saída e chegada de cada viagem. Usa a internet (OpenStreetMap)', true], ['navOnStart', 'Abrir o Google Maps ao começar pelo rádio', 'Quando a viagem começa sozinha, o Google Maps abre para você escolher a rota', false], ['carModeAuto', 'Abrir o modo veículo ao começar', 'Tela grande com velocidade e distância, para o celular no suporte', false]].map(([k, n, sub, def]) => `<div class="set-row"><div class="meta"><b>${n}</b><small>${sub}</small></div><span class="switch"><input type="checkbox" data-set="${k}" ${(d.settings[k] ?? def) ? 'checked' : ''} aria-label="${n}"><span></span></span></div>`).join('')}
-      <div class="set-row"><div class="meta"><b>Lugares salvos</b><small>${places().filter(p => p.q || p.lat != null).length} com endereço</small></div><button class="btn btn-sm" data-act="maps">${icon('nav')}Abrir</button></div>
+      ${[['askNote', 'Perguntar destino ao encerrar', 'Registrar destino e motivo da viagem', true], ['map', 'Mostrar mapa no percurso', 'Requer conexão com a internet', true], ['geocode', 'Mostrar nome das ruas', 'Identifica saída e chegada', true], ['navOnStart', 'Abrir Google Maps ao conectar', 'Abre a navegação ao iniciar pelo rádio', false], ['carModeAuto', 'Modo veículo automático', 'Tela ampliada de velocidade e distância', false]].map(([k, n, sub, def]) => `<div class="set-row"><div class="meta"><b>${n}</b><small>${sub}</small></div><span class="switch"><input type="checkbox" data-set="${k}" ${(d.settings[k] ?? def) ? 'checked' : ''} aria-label="${n}"><span></span></span></div>`).join('')}
+      <div class="set-row"><div class="meta"><b>Lugares salvos</b><small>${places().filter(p => p.q || p.lat != null).length} salvos</small></div><button class="btn btn-sm" data-act="maps">${icon('nav')}Abrir</button></div>
     </div>
-    <div class="card">
-      <div class="card-h"><h3><span class="card-ic">${icon('bag')}</span>Ofertas e parceiros</h3>${typeof RideOffers !== 'undefined' && RideOffers.hasAffiliateTag() ? '<span class="pill good">Afiliado ativo</span>' : '<span class="pill neutral">Modo teste</span>'}</div>
-      <div class="set-row"><div class="meta"><b>Mostrar ofertas nos lembretes e ficha</b><small>Sugere óleo, filtros, pneus e fluidos compatíveis com o seu veículo</small></div><span class="switch"><input type="checkbox" id="set-offers" ${offersEnabled() ? 'checked' : ''} aria-label="Mostrar ofertas"><span></span></span></div>
-      <div class="set-row"><div class="meta"><b>Tags de afiliado (ML / Amazon)</b><small>Configure matt_word, matt_tool, tag da Amazon e veja os cliques de teste</small></div><button class="btn btn-sm" data-act="offers-config">${icon('sliders')}Configurar</button></div>
-      ${App.veh() ? `<div class="set-row"><div class="meta"><b>Testar vitrine de ofertas</b><small>Abre as ofertas geradas para ${esc(vName(App.veh()))}</small></div><button class="btn btn-sm btn-ml" data-act="offers-open" data-id="${App.veh().id}" data-topic="all">${icon('bag')}Abrir</button></div>` : ''}
-    </div>
-    <div class="card" style="grid-column:1/-1">
-      <div class="card-h"><h3><span class="card-ic">${icon('download')}</span>Instalar o Ride</h3>${standalone ? '<span class="pill good">' + icon('check') + 'Instalado</span>' : ''}</div>
-      <div class="set-grid" style="gap:20px">
-        <div><p class="label" style="margin-bottom:8px">iPhone e iPad</p><ol class="steps"><li>Abra o endereço do Ride no <b>Safari</b>.</li><li>Toque em <b>Compartilhar</b> e depois em <b>Adicionar à Tela de Início</b>.</li><li>Abra o Ride pelo ícone. Ele funciona offline e pede acesso à localização na primeira viagem.</li></ol></div>
-        <div><p class="label" style="margin-bottom:8px">Android e computador</p><ol class="steps"><li>Abra o endereço do Ride no <b>Chrome</b> ou no <b>Edge</b>.</li><li>Toque em <b>Instalar app</b> no menu (ou no botão abaixo).</li><li>No Android e no computador, o Bluetooth do veículo funciona direto no app instalado.</li></ol>
-          ${_installEvt ? `<button class="btn btn-primary" data-act="install" style="margin-top:12px">${icon('download')}Instalar agora</button>` : ''}</div>
-      </div>
-    </div>
+    ${typeof RideOffers !== 'undefined' && RideOffers.getConfig().globalEnabled ? `<div class="card">
+      <div class="card-h"><h3><span class="card-ic">${icon('bag')}</span>Sugestões de produtos</h3></div>
+      <div class="set-row"><div class="meta"><b>Mostrar ofertas nos lembretes e ficha</b><small>Peças e fluidos compatíveis com o veículo</small></div><span class="switch"><input type="checkbox" id="set-offers" ${offersEnabled() ? 'checked' : ''} aria-label="Mostrar ofertas"><span></span></span></div>
+    </div>` : ''}
   </div>
-  <p class="foot-note">Ride 1.3 · funciona offline · seus dados ficam neste aparelho</p>`;
+  <p class="foot-note">Ride 1.12.1</p>`;
 }
 function afterAjustes() {
   const d = App.data;
   const sa = $('#set-auto'); if (sa) sa.addEventListener('change', () => { d.settings.autoOdo = sa.checked; App.save(); toast('Preferência salva'); });
   const sad = $('#set-adet'); if (sad) sad.addEventListener('change', () => {
     d.settings.autoDetect = sad.checked; App.save(); NativeBridge.syncSoon();
-    if (sad.checked) { if (RN()) NativeBridge.setup({ auto: true }); else toast('Funciona no app instalado (Android e iPhone). Use Simular para ver como é.', 'info'); }
+    if (sad.checked) { if (RN()) NativeBridge.setup({ auto: true }); else toast('Disponível no aplicativo instalado', 'info'); }
     else toast('Detecção desligada');
   });
   [['#set-athr', 'autoThr'], ['#set-adur', 'autoDur'], ['#set-adays', 'pendingDays']].forEach(([q, k]) => { const el = $(q); if (el) el.addEventListener('change', () => { d.settings[k] = +el.value; App.save(); NativeBridge.syncSoon(); toast('Preferência salva'); }); });
   const sc = $('#set-acc'); if (sc) sc.addEventListener('change', () => { d.settings.minAcc = +sc.value; App.save(); toast('Precisão do GPS ajustada', 'pin'); });
-  const so = $('#set-offers'); if (so && typeof RideOffers !== 'undefined') so.addEventListener('change', () => { RideOffers.saveConfig({ enabled: so.checked }); toast(so.checked ? 'Ofertas ativadas' : 'Ofertas ocultadas', 'bag'); rerender(); });
+  const so = $('#set-offers'); if (so && typeof RideOffers !== 'undefined') so.addEventListener('change', () => { RideOffers.setUserEnabled(so.checked); toast(so.checked ? 'Sugestões ativadas' : 'Sugestões ocultadas', 'bag'); rerender(); });
   const fi = $('#import-file'); if (fi) fi.addEventListener('change', () => { const f = fi.files[0]; if (f) importBackup(f); fi.value = ''; });
 }
 async function exportBackup() {
@@ -4206,20 +4515,12 @@ async function exportBackup() {
   const payload = { app: 'Ride', format: 2, exportedAt: new Date().toISOString(), account: App.acc, data: App.data, photos };
   const json = JSON.stringify(payload, null, 1), name = `ride-backup-${todayISO()}.json`;
   try {
-    if (window.claude && window.claude.use) {
-      const dl = await window.claude.use('downloads');
-      if (dl) { await dl.save({ filename: name, data: json }); toast('Backup salvo'); return; }
-    }
-  } catch (e) { if (e && e.code === 'declined') return; }
-  try {
-    if (!window.claude) {
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' })); a.download = name;
-      document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); toast('Backup salvo'); return;
-    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' })); a.download = name;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); toast('Backup salvo'); return;
   } catch (e) {}
-  openSheet({ title: 'Copie seu backup', body: `<p class="muted">Este ambiente não permite baixar arquivos. Copie o texto abaixo e guarde num arquivo .json.</p><textarea class="input num" id="bk-txt" rows="8" readonly>${esc(json)}</textarea>`,
+  openSheet({ title: 'Copiar backup', body: `<p class="muted">Copie o conteúdo abaixo para salvar manualmente.</p><textarea class="input num" id="bk-txt" rows="8" readonly>${esc(json)}</textarea>`,
     foot: `<button class="btn btn-primary" id="bk-copy">${icon('check')}Copiar</button>`, onMount: el => {
-      $('#bk-copy', el).addEventListener('click', () => { const t = $('#bk-txt', el); navigator.clipboard.writeText(t.value).then(() => toast('Backup copiado')).catch(() => { t.select(); toast('Texto selecionado: copie com Ctrl+C', 'info'); }); });
+      $('#bk-copy', el).addEventListener('click', () => { const t = $('#bk-txt', el); navigator.clipboard.writeText(t.value).then(() => toast('Backup copiado')).catch(() => { t.select(); toast('Texto selecionado', 'info'); }); });
     } });
 }
 function importBackup(file) {
@@ -4775,7 +5076,7 @@ function renderCarMode() {
   const btn = (a, ic, n, cls = '') => `<button class="cm-btn ${cls}" data-cm="${a}">${icon(ic)}<span>${n}</span></button>`;
   const acts = T.state === 'tracking' ? btn('pause', 'pause', 'Pausar') + btn('stop', 'stop', 'Encerrar', 'primary')
     : T.state === 'paused' ? btn('resume', 'play', 'Continuar') + btn('stop', 'stop', 'Encerrar', 'primary')
-    : btn('start', 'play', gpsUsable() ? 'Iniciar viagem' : 'Simular viagem', 'primary');
+    : btn('start', 'play', 'Iniciar viagem', 'primary');
   const pend = CarLink.stopAt && t && t.vehicleId === v.id;
   const h = `
     <div class="cm-top"><span class="cm-veh">${conn ? '<span class="led on"></span>' : icon('car')}<b>${esc(vName(v))}</b>${conn ? `<small>${esc(v.bt.name)}</small>` : ''}</span><span class="cm-gps"><span class="led ${st[0]}"></span>${esc(st[1])}</span><button class="icon-btn" data-cm="close" aria-label="Sair do modo veículo">${icon('close')}</button></div>
@@ -4802,7 +5103,6 @@ const ACTIONS = {
   'auth-login': el => { const a = Accounts.get(el.dataset.id); if (!a) return; if (!a.hash) enterApp(a, true); else renderAuth('login', a.id); },
   'auth-create': () => renderAuth('create'),
   'auth-pick': () => renderAuth('pick'),
-  'auth-demo': () => openDemo(),
   nav: el => { closeSheet(true); go(el.dataset.r); },
   theme: el => setTheme(el.dataset.m),
   'theme-toggle': () => setTheme(isDarkTheme() ? 'light' : 'dark'),
@@ -4813,9 +5113,14 @@ const ACTIONS = {
   'open-editor': el => { App.ui.edit = el.dataset.id; App.ui.tab = el.dataset.tab || 'specs'; closeSheet(true); if (App.route === 'garagem') rerender(); else go('garagem'); },
   'specs-edit': el => { const v = App.data.vehicles.find(x => x.id === el.dataset.id) || editVeh(); if (v) openSpecsSheet(v); },
   'offers-open': el => { const v = (el.dataset.id && App.data && App.data.vehicles.find(x => x.id === el.dataset.id)) || editVeh() || App.veh(); if (v) openOffersSheet(v, el.dataset.topic || 'all', el.dataset.ctx || ''); },
-  'offers-config': () => openAffiliateConfigSheet(),
   'garage-back': () => { App.ui.edit = null; rerender(); },
   'add-vehicle': () => openAddVehicle(),
+  'os-scan': () => OS.open(),
+  'fipe-open': el => { App.ui.edit = el.dataset.id; App.ui.tab = 'fipe'; go('garagem'); },
+  'fipe-lookup': () => { const v = editVeh(); if (v) Fipe.lookup(v); },
+  'fipe-pick': el => { const v = editVeh(); if (!v) return; Fipe.st.busy = true; Fipe.st.cands = null; Fipe.paint(v); Fipe.finish(v, { brand: el.dataset.b, model: el.dataset.m, name: el.dataset.n }).catch(e => { Fipe.st.err = (e && e.message) || 'Erro ao consultar a FIPE.'; }).finally(() => { Fipe.st.busy = false; Fipe.paint(v); }); },
+  'fipe-reset': () => { const v = editVeh(); if (!v) return; v.fipe = { buy: (v.fipe && v.fipe.buy) || 0, reads: [] }; Fipe.st.err = ''; App.save(); Fipe.lookup(v); },
+  'fipe-buy': () => { const v = editVeh(); if (!v || !v.fipe) return; v.fipe.buy = Math.max(0, Math.round(parseNum($('#fipe-buy').value) || 0)); App.save(); toast(v.fipe.buy ? 'Valor de compra salvo' : 'Valor de compra removido'); Fipe.paint(v); },
   'editor-tab': el => { App.ui.tab = el.dataset.t; $$('.tabs [role=tab]').forEach(b => b.setAttribute('aria-selected', String(b === el))); const v = editVeh(); $('#tab-body').innerHTML = tabBody(v); const f = $('#f-veh'); if (f) f.addEventListener('submit', e => { e.preventDefault(); saveVehData(v); }); },
   'photo-pick': async el => {
     const id = el.dataset.id; if (!id || !App.data.vehicles.some(x => x.id === id)) return;
@@ -4863,15 +5168,13 @@ const ACTIONS = {
     try { await navigator.clipboard.writeText(txt); toast(okMsg, 'check'); }
     catch (e) { const inp = el.parentElement.querySelector('input'); if (inp) { inp.focus(); inp.select(); } toast('Texto selecionado. Copie com o menu do celular', 'info'); }
   },
-  'trip-start': async () => { const v = App.veh(); if (v && await Tracker.start(v)) toast('Viagem iniciada · boa estrada', 'route'); },
-  'trip-sim': async () => { const v = App.veh(); if (v && await Tracker.start(v, { sim: true })) toast('Simulação iniciada', 'route'); },
+  'trip-start': async () => { const v = App.veh(); if (v && await Tracker.start(v)) toast('Viagem iniciada', 'route'); },
   'trip-pause': () => Tracker.pause(),
   maps: () => openNavSheet(),
   'maps-again': () => { const t = Tracker.trip; if (t && t.dest) openNav(t.dest); else openNavSheet(); },
   'trip-maps': el => { const t = App.data.trips.find(x => x.id === el.dataset.id); if (t && t.dest) goWithNav(App.data.vehicles.find(x => x.id === t.vehicleId) || App.veh(), t.dest, t.purpose); },
   'auto-open': el => Auto.openSheet(el.dataset.id),
   'auto-live': el => Auto.answerLive(el.dataset.v),
-  'auto-sim': () => Auto.simulate(),
   'trip-note': el => openTripNote(App.data.trips.find(x => x.id === el.dataset.id)),
   'car-mode': () => openCarMode(),
   'trip-resume': () => Tracker.resume(),
@@ -4900,7 +5203,7 @@ const ACTIONS = {
         $('#of-ok', el).addEventListener('click', () => { const n = parseNum($('#of-v', el).value); if (!(n >= 0)) { $('#of-err', el).textContent = 'Digite um número válido.'; return; } v.odometer = n; App.save(); close(); toast('Odômetro corrigido', 'gauge'); rerender(); });
       } });
   },
-  month: el => { const [y, m] = App.ui.expMonth.split('-').map(Number); const d = new Date(y, m - 1 + (+el.dataset.d), 1); const k = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}`; if (k > monthKey(todayISO())) return; App.ui.expMonth = k; rerender(); },
+  month: el => { const [y, m] = App.ui.expMonth.split('-').map(Number); const d = new Date(y, m - 1 + (+el.dataset.d), 1); const k = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}`; const ev = App.veh(); if (k > (ev ? lastExpMonth(App.data, ev.id) : monthKey(todayISO()))) return; App.ui.expMonth = k; rerender(); },
   'exp-cat': el => { App.ui.expCat = el.dataset.c; rerender(); },
   'rem-add': () => openReminderSheet(null),
   'rem-edit': el => openReminderSheet(App.data.reminders.find(r => r.id === el.dataset.id)),
@@ -4997,9 +5300,6 @@ async function boot() {
   // build the app underneath while the intro plays
   const s = Store.get(K.session); const acc = s && Accounts.get(s.id);
   if (acc) enterApp(acc, true); else renderAuth('pick');
-  if (dbInfo && dbInfo.migrated && (dbInfo.migrated.keys || dbInfo.migrated.photos)) {
-    setTimeout(() => toast('Dados migrados para o banco offline IndexedDB', 'check'), 900);
-  }
   if (typeof RideOffers !== 'undefined') RideOffers.syncRemote();
   setTimeout(finish, 3700);
   if ('storage' in navigator && navigator.storage.persist) navigator.storage.persist().catch(() => {});

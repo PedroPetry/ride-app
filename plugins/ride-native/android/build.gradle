@@ -28,4 +28,5 @@ dependencies {
     implementation "androidx.lifecycle:lifecycle-common:2.8.7"
     implementation "androidx.car.app:app:1.4.0"
     implementation "com.google.android.gms:play-services-location:21.3.0"
+    implementation "com.google.mlkit:text-recognition:16.0.1"
 }

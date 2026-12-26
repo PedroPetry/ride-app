@@ -31,7 +31,7 @@ if (fs.existsSync(path.join(iosApp, 'Info.plist'))) {
   // Viagem automática: o Ride pergunta ao iOS se o iPhone está num veículo (Movimento e Fitness) antes de gravar
   p.NSMotionUsageDescription = 'O Ride usa o movimento do iPhone para perceber quando você está num veículo e perguntar se quer gravar a viagem.';
   // Foto do carro (seletor de imagem do iOS: câmera e fototeca)
-  p.NSCameraUsageDescription = 'O Ride usa a câmera para você tirar a foto do seu carro.';
+  p.NSCameraUsageDescription = 'O Ride usa a câmera para fotografar o seu veículo e as ordens de serviço.';
   p.NSPhotoLibraryUsageDescription = 'O Ride usa suas fotos para você escolher a foto do seu carro.';
   p.UIBackgroundModes = union(p.UIBackgroundModes, ['location']);
   const types = Array.isArray(p.CFBundleURLTypes) ? p.CFBundleURLTypes : [];
