@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ride</title>
 <meta name="description" content="Controle de gastos, consumo, manutenção e viagens do seu veículo. Funciona offline.">
-<meta name="theme-color" content="#0B0D11">
+<meta name="theme-color" content="#070709">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="icons/logo.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -14,166 +14,166 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Ride">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@600;700;800&display=swap">
 <style>
 /* =====================================================================
-   RIDE — Precision Automotive SaaS Design System
-   Alabaster & Slate (Light) · Obsidian & Titanium (Dark) · Signal Copper
-   Typography: Plus Jakarta Sans + JetBrains Mono
+   RIDE — Atelier Noir Design System (Porsche Design / Swiss Industrial)
+   Alabaster & Ink (Light) · Atelier Noir (Dark) · Signal Orange
+   Typography: Syne + Plus Jakarta Sans + JetBrains Mono
    Responsive: ≥1200 full sidebar · 900–1199 icon rail · <900 mobile HUD
    ===================================================================== */
 :root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); color-scheme: light; }
 [hidden] { display: none !important; }
 img { max-width: 100%; }
 @media (display-mode: standalone) {
-  body::before { content: ""; position: fixed; z-index: 150; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); background: #0B0D11; pointer-events: none; }
+  body::before { content: ""; position: fixed; z-index: 150; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); background: #070709; pointer-events: none; }
 }
 
 /* ---------- Design Tokens ---------- */
 :root {
-  --f-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --f-display: "Syne", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --f-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --f-data: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --r-xl: 24px; --r-lg: 18px; --r: 14px; --r-sm: 10px; --r-xs: 8px;
+  --r-xl: 24px; --r-lg: 20px; --r: 16px; --r-sm: 12px; --r-xs: 8px;
   --side-w: 272px;
   --ease: cubic-bezier(.22, 1, .36, 1);
   --ease-out: cubic-bezier(.16, 1, .3, 1);
   --spring: cubic-bezier(.34, 1.38, .64, 1);
   --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .45 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 
-  /* Light Palette — Warm Alabaster & Precision Slate */
-  --bg: #F4F5F7;
-  --panel: #FAFBFD;
+  /* Light Palette — Atelier Alabaster & Precision Ink */
+  --bg: #F5F4F0;
+  --panel: #FAF9F6;
   --surface: #FFFFFF;
-  --surface-2: #F1F3F6;
-  --surface-3: #E6E9EF;
-  --line: #E4E7EC;
-  --line-2: #D0D5DD;
-  --fg: #0F172A;
-  --fg-2: #475467;
-  --fg-3: #838E9E;
-  --accent: #E85D04;
-  --accent-2: #F97316;
+  --surface-2: #F2F1EC;
+  --surface-3: #E7E5DE;
+  --line: rgba(12, 12, 14, .08);
+  --line-2: rgba(12, 12, 14, .16);
+  --fg: #0D0D10;
+  --fg-2: #52525B;
+  --fg-3: #85858F;
+  --accent: #FF5500;
+  --accent-2: #FF7224;
   --accent-fg: #FFFFFF;
-  --accent-ink: #C2410C;
-  --accent-soft: rgba(232, 93, 4, .10);
+  --accent-ink: #C94400;
+  --accent-soft: rgba(255, 85, 0, .11);
   --good: #0E9F6E; --good-soft: rgba(14, 159, 110, .11);
   --warn: #C27803; --warn-soft: rgba(194, 120, 3, .12);
   --bad: #DC2626;  --bad-soft: rgba(220, 38, 38, .10);
   --info: #2563EB; --info-soft: rgba(37, 99, 235, .10);
-  --studio-a: #FFFFFF; --studio-b: #E9EDF2;
-  --grid: #EDF0F4; --axis: #D0D5DD; --bar-muted: #DCE1E8;
+  --studio-a: #FFFFFF; --studio-b: #ECEAE3;
+  --grid: #EBE9E2; --axis: #D4D1C8; --bar-muted: #DEDBD2;
   --c1: #2563EB; --c2: #EA580C; --c3: #0D9488; --c4: #CA8A04; --c5: #DB2777; --c6: #16A34A; --c7: #4F46E5; --c8: #DC2626; --c9: #64748B;
   --hl: rgba(255, 255, 255, .95);
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, .04);
-  --shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 6px 20px -10px rgba(15, 23, 42, .10);
-  --shadow-lg: 0 4px 10px -2px rgba(15, 23, 42, .05), 0 22px 44px -18px rgba(15, 23, 42, .16);
-  --shadow-pop: 0 28px 70px -20px rgba(15, 23, 42, .28), 0 0 0 1px rgba(15, 23, 42, .05);
-  --glass: rgba(255, 255, 255, .82);
-  --scrim: rgba(15, 23, 42, .40);
+  --shadow-sm: 0 1px 2px rgba(12, 12, 14, .04);
+  --shadow: 0 1px 2px rgba(12, 12, 14, .04), 0 6px 20px -10px rgba(12, 12, 14, .10);
+  --shadow-lg: 0 4px 10px -2px rgba(12, 12, 14, .05), 0 22px 44px -18px rgba(12, 12, 14, .16);
+  --shadow-pop: 0 28px 70px -20px rgba(12, 12, 14, .26), 0 0 0 1px rgba(12, 12, 14, .05);
+  --glass: rgba(255, 255, 255, .88);
+  --scrim: rgba(12, 12, 14, .42);
   --noise-o: .022;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0B0D11;
-    --panel: #0E1116;
-    --surface: #13171E;
-    --surface-2: #1A2029;
-    --surface-3: #232B36;
-    --line: #212731;
-    --line-2: #2D3542;
-    --fg: #F1F5F9;
-    --fg-2: #9AA5B4;
-    --fg-3: #647080;
-    --accent: #FF7A2E;
-    --accent-2: #FF9854;
-    --accent-fg: #180A02;
-    --accent-ink: #FFA463;
-    --accent-soft: rgba(255, 122, 46, .14);
+  :root:not([data-mode="light"]):not([data-theme="light"]) {
+    --bg: #070709;
+    --panel: #0B0B0E;
+    --surface: #0F1014;
+    --surface-2: #16171D;
+    --surface-3: #1F2129;
+    --line: rgba(255, 255, 255, .07);
+    --line-2: rgba(255, 255, 255, .14);
+    --fg: #FAFAFA;
+    --fg-2: #9C9EA8;
+    --fg-3: #62646E;
+    --accent: #FF5900;
+    --accent-2: #FF7828;
+    --accent-fg: #FFFFFF;
+    --accent-ink: #FF7828;
+    --accent-soft: rgba(255, 89, 0, .13);
     --good: #34D399; --good-soft: rgba(52, 211, 153, .13);
     --warn: #FBBF24; --warn-soft: rgba(251, 191, 36, .13);
     --bad: #F87171;  --bad-soft: rgba(248, 113, 113, .14);
     --info: #60A5FA; --info-soft: rgba(96, 165, 250, .14);
-    --studio-a: #1B222C; --studio-b: #0C0F14;
-    --grid: #1B212A; --axis: #2D3643; --bar-muted: #262E3A;
+    --studio-a: #181A22; --studio-b: #08080B;
+    --grid: #191B22; --axis: #2A2D37; --bar-muted: #242731;
     --c1: #60A5FA; --c2: #FB923C; --c3: #2DD4BF; --c4: #FACC15; --c5: #F472B6; --c6: #4ADE80; --c7: #818CF8; --c8: #F87171; --c9: #94A3B8;
-    --hl: rgba(255, 255, 255, .045);
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, .45);
-    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 28px -12px rgba(0, 0, 0, .72);
-    --shadow-lg: 0 4px 12px rgba(0, 0, 0, .45), 0 28px 54px -22px rgba(0, 0, 0, .85);
-    --shadow-pop: 0 32px 84px -20px rgba(0, 0, 0, .88), 0 0 0 1px rgba(255, 255, 255, .06);
-    --glass: rgba(17, 21, 28, .78);
-    --scrim: rgba(3, 5, 9, .68);
-    --noise-o: .038;
+    --hl: rgba(255, 255, 255, .05);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, .5);
+    --shadow: 0 1px 2px rgba(0, 0, 0, .45), 0 12px 30px -12px rgba(0, 0, 0, .78);
+    --shadow-lg: 0 4px 12px rgba(0, 0, 0, .5), 0 28px 56px -22px rgba(0, 0, 0, .88);
+    --shadow-pop: 0 32px 84px -20px rgba(0, 0, 0, .92), 0 0 0 1px rgba(255, 255, 255, .07);
+    --glass: rgba(11, 11, 14, .88);
+    --scrim: rgba(3, 3, 5, .72);
+    --noise-o: .034;
     color-scheme: dark;
   }
 }
 
 :root[data-theme="dark"], :root[data-mode="dark"] {
-  --bg: #0B0D11;
-  --panel: #0E1116;
-  --surface: #13171E;
-  --surface-2: #1A2029;
-  --surface-3: #232B36;
-  --line: #212731;
-  --line-2: #2D3542;
-  --fg: #F1F5F9;
-  --fg-2: #9AA5B4;
-  --fg-3: #647080;
-  --accent: #FF7A2E;
-  --accent-2: #FF9854;
-  --accent-fg: #180A02;
-  --accent-ink: #FFA463;
-  --accent-soft: rgba(255, 122, 46, .14);
+  --bg: #070709;
+  --panel: #0B0B0E;
+  --surface: #0F1014;
+  --surface-2: #16171D;
+  --surface-3: #1F2129;
+  --line: rgba(255, 255, 255, .07);
+  --line-2: rgba(255, 255, 255, .14);
+  --fg: #FAFAFA;
+  --fg-2: #9C9EA8;
+  --fg-3: #62646E;
+  --accent: #FF5900;
+  --accent-2: #FF7828;
+  --accent-fg: #FFFFFF;
+  --accent-ink: #FF7828;
+  --accent-soft: rgba(255, 89, 0, .13);
   --good: #34D399; --good-soft: rgba(52, 211, 153, .13);
   --warn: #FBBF24; --warn-soft: rgba(251, 191, 36, .13);
   --bad: #F87171;  --bad-soft: rgba(248, 113, 113, .14);
   --info: #60A5FA; --info-soft: rgba(96, 165, 250, .14);
-  --studio-a: #1B222C; --studio-b: #0C0F14;
-  --grid: #1B212A; --axis: #2D3643; --bar-muted: #262E3A;
+  --studio-a: #181A22; --studio-b: #08080B;
+  --grid: #191B22; --axis: #2A2D37; --bar-muted: #242731;
   --c1: #60A5FA; --c2: #FB923C; --c3: #2DD4BF; --c4: #FACC15; --c5: #F472B6; --c6: #4ADE80; --c7: #818CF8; --c8: #F87171; --c9: #94A3B8;
-  --hl: rgba(255, 255, 255, .045);
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .45);
-  --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 28px -12px rgba(0, 0, 0, .72);
-  --shadow-lg: 0 4px 12px rgba(0, 0, 0, .45), 0 28px 54px -22px rgba(0, 0, 0, .85);
-  --shadow-pop: 0 32px 84px -20px rgba(0, 0, 0, .88), 0 0 0 1px rgba(255, 255, 255, .06);
-  --glass: rgba(17, 21, 28, .78);
-  --scrim: rgba(3, 5, 9, .68);
-  --noise-o: .038;
+  --hl: rgba(255, 255, 255, .05);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .5);
+  --shadow: 0 1px 2px rgba(0, 0, 0, .45), 0 12px 30px -12px rgba(0, 0, 0, .78);
+  --shadow-lg: 0 4px 12px rgba(0, 0, 0, .5), 0 28px 56px -22px rgba(0, 0, 0, .88);
+  --shadow-pop: 0 32px 84px -20px rgba(0, 0, 0, .92), 0 0 0 1px rgba(255, 255, 255, .07);
+  --glass: rgba(11, 11, 14, .88);
+  --scrim: rgba(3, 3, 5, .72);
+  --noise-o: .034;
   color-scheme: dark;
 }
 
 :root[data-mode="light"] {
-  --bg: #F4F5F7;
-  --panel: #FAFBFD;
+  --bg: #F5F4F0;
+  --panel: #FAF9F6;
   --surface: #FFFFFF;
-  --surface-2: #F1F3F6;
-  --surface-3: #E6E9EF;
-  --line: #E4E7EC;
-  --line-2: #D0D5DD;
-  --fg: #0F172A;
-  --fg-2: #475467;
-  --fg-3: #838E9E;
-  --accent: #E85D04;
-  --accent-2: #F97316;
+  --surface-2: #F2F1EC;
+  --surface-3: #E7E5DE;
+  --line: rgba(12, 12, 14, .08);
+  --line-2: rgba(12, 12, 14, .16);
+  --fg: #0D0D10;
+  --fg-2: #52525B;
+  --fg-3: #85858F;
+  --accent: #FF5500;
+  --accent-2: #FF7224;
   --accent-fg: #FFFFFF;
-  --accent-ink: #C2410C;
-  --accent-soft: rgba(232, 93, 4, .10);
+  --accent-ink: #C94400;
+  --accent-soft: rgba(255, 85, 0, .11);
   --good: #0E9F6E; --good-soft: rgba(14, 159, 110, .11);
   --warn: #C27803; --warn-soft: rgba(194, 120, 3, .12);
   --bad: #DC2626;  --bad-soft: rgba(220, 38, 38, .10);
   --info: #2563EB; --info-soft: rgba(37, 99, 235, .10);
-  --studio-a: #FFFFFF; --studio-b: #E9EDF2;
-  --grid: #EDF0F4; --axis: #D0D5DD; --bar-muted: #DCE1E8;
+  --studio-a: #FFFFFF; --studio-b: #ECEAE3;
+  --grid: #EBE9E2; --axis: #D4D1C8; --bar-muted: #DEDBD2;
   --c1: #2563EB; --c2: #EA580C; --c3: #0D9488; --c4: #CA8A04; --c5: #DB2777; --c6: #16A34A; --c7: #4F46E5; --c8: #DC2626; --c9: #64748B;
   --hl: rgba(255, 255, 255, .95);
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, .04);
-  --shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 6px 20px -10px rgba(15, 23, 42, .10);
-  --shadow-lg: 0 4px 10px -2px rgba(15, 23, 42, .05), 0 22px 44px -18px rgba(15, 23, 42, .16);
-  --shadow-pop: 0 28px 70px -20px rgba(15, 23, 42, .28), 0 0 0 1px rgba(15, 23, 42, .05);
-  --glass: rgba(255, 255, 255, .82);
-  --scrim: rgba(15, 23, 42, .40);
+  --shadow-sm: 0 1px 2px rgba(12, 12, 14, .04);
+  --shadow: 0 1px 2px rgba(12, 12, 14, .04), 0 6px 20px -10px rgba(12, 12, 14, .10);
+  --shadow-lg: 0 4px 10px -2px rgba(12, 12, 14, .05), 0 22px 44px -18px rgba(12, 12, 14, .16);
+  --shadow-pop: 0 28px 70px -20px rgba(12, 12, 14, .26), 0 0 0 1px rgba(12, 12, 14, .05);
+  --glass: rgba(255, 255, 255, .88);
+  --scrim: rgba(12, 12, 14, .42);
   --noise-o: .022;
   color-scheme: light;
 }
@@ -1387,9 +1387,9 @@ button.li:hover::before, button.li:hover + .li::before { opacity: 0; }
   padding: 3px 9px; border-radius: 999px;
 }
 .offer-store.ml { background: rgba(255, 214, 10, .18); color: #d49b00; border: 1px solid rgba(255, 214, 10, .35); }
-[data-theme="dark"] .offer-store.ml { color: #ffe159; }
+[data-theme="dark"] .offer-store.ml, [data-mode="dark"] .offer-store.ml { color: #ffe159; }
 .offer-store.amz { background: rgba(255, 153, 0, .14); color: #c77400; border: 1px solid rgba(255, 153, 0, .3); }
-[data-theme="dark"] .offer-store.amz { color: #ffb84d; }
+[data-theme="dark"] .offer-store.amz, [data-mode="dark"] .offer-store.amz { color: #ffb84d; }
 .offer-card h4 { font-size: 14px; font-weight: 700; letter-spacing: -.015em; line-height: 1.35; color: var(--fg); overflow-wrap: anywhere; }
 .offer-card p { font-size: 12.5px; color: var(--fg-2); line-height: 1.45; overflow-wrap: anywhere; }
 .offer-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding-top: 2px; }
@@ -1438,6 +1438,153 @@ button.li:hover::before, button.li:hover + .li::before { opacity: 0; }
 .fipe-hero b { font-size: 20px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .fipe-hero .label { flex-basis: 100%; margin: 0; }
 .fipe-hero.empty { color: var(--fg-2); font-size: 13px; font-weight: 600; }
+
+/* =====================================================================
+   ATELIER NOIR — Visual Signature (Porsche Design / Swiss Industrial)
+   ===================================================================== */
+body {
+  background-image:
+    radial-gradient(900px 420px at 100% 0%, rgba(255, 89, 0, .07), transparent 55%),
+    radial-gradient(600px 400px at 0% 100%, rgba(255, 255, 255, .03), transparent 55%);
+}
+.intro {
+  background: radial-gradient(55% 45% at 50% 42%, rgba(255, 89, 0, .12), transparent 72%),
+              radial-gradient(120% 90% at 50% 40%, #121217, #070709 72%);
+}
+.auth-hero {
+  --bg: #070709; --surface: #0F1014; --surface-2: #16171D;
+  --line: rgba(255, 255, 255, .08); --line-2: rgba(255, 255, 255, .15);
+  --fg: #FAFAFA; --fg-2: #9C9EA8; --fg-3: #62646E;
+  --accent: #FF5900; --accent-soft: rgba(255, 89, 0, .14);
+  background: radial-gradient(65% 50% at 88% 10%, rgba(255, 89, 0, .15), transparent 62%),
+              linear-gradient(155deg, #111218 0%, #070709 72%);
+}
+h1, .hero-info h2, .page-head h2, .auth-card h2 {
+  font-family: var(--f-display);
+  letter-spacing: -.03em;
+  font-weight: 700;
+}
+/* Hero Vitrine de Galeria com moldura dupla e espaço negativo refinado */
+.hero {
+  padding: 14px;
+  gap: 18px;
+  border-radius: 26px;
+  background: linear-gradient(160deg, var(--surface-2) 0%, var(--surface) 45%, var(--bg) 100%);
+  border: 1px solid var(--line-2);
+  box-shadow: var(--shadow-lg), inset 0 1px 0 var(--hl);
+}
+.hero-stage {
+  border-radius: 18px;
+  border: 1px solid var(--line-2);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06);
+}
+.hero-stage::after { display: none; }
+.hero-info {
+  padding: 14px 18px 14px 6px;
+  gap: 18px;
+}
+.hero-info .eyebrow {
+  font-family: var(--f-data); font-size: 10px; letter-spacing: .16em; color: var(--accent);
+}
+.hero-info h2 { font-size: 32px; line-height: 1.04; margin-top: 6px; }
+/* Odômetro estilo cronógrafo suíço */
+.odo-wrap {
+  padding: 14px 0;
+  border-top: 1px dashed var(--line-2);
+  border-bottom: 1px dashed var(--line-2);
+}
+.odo .odo-n {
+  font-size: 34px; font-weight: 500; letter-spacing: .04em;
+}
+.hero-acts .btn-primary {
+  background: var(--accent); color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 10px 24px -10px rgba(255, 89, 0, .65);
+}
+.hero-acts .btn:not(.btn-primary) {
+  background: transparent; border: 1px solid var(--line-2);
+}
+/* KPIs estilo Instrumentos de Relojoaria (ponto laranja cirúrgico no canto) */
+.kpis { gap: 12px; }
+.kpis .kpi {
+  border-radius: 20px;
+  padding: 18px 20px;
+  background: linear-gradient(180deg, var(--surface) 0%, var(--panel) 100%);
+  border: 1px solid var(--line);
+  box-shadow: inset 0 1px 0 var(--hl);
+}
+.kpis .kpi::after {
+  content: ""; position: absolute; right: 16px; top: 16px;
+  width: 6px; height: 6px; border-radius: 50%; background: var(--line-2);
+}
+.kpis .kpi:first-child {
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--line));
+  background: linear-gradient(180deg, rgba(255, 89, 0, .10) 0%, var(--surface) 72%);
+}
+.kpis .kpi:first-child::before { display: none; }
+.kpis .kpi:first-child::after {
+  background: var(--accent); box-shadow: 0 0 10px var(--accent);
+}
+.kpis .kpi .v {
+  font-size: 30px; font-weight: 500; letter-spacing: -.02em;
+}
+.kpis .kpi:first-child .v {
+  border-bottom: 2px solid var(--accent); padding-bottom: 4px; width: fit-content;
+}
+/* Cards, Garagem & Botões com assinatura Atelier Noir */
+.card {
+  border-radius: 22px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: inset 0 1px 0 var(--hl);
+}
+.card-h {
+  padding-bottom: 12px;
+  border-bottom: 1px dashed var(--line);
+}
+.card-ic {
+  border-radius: 50%;
+  background: var(--bg);
+  border: 1px solid var(--line-2);
+  box-shadow: none;
+}
+.veh-card {
+  border-radius: 22px;
+  border-color: var(--line);
+}
+.veh-card .art {
+  border-radius: 15px;
+  border: 1px solid var(--line);
+}
+.btn { border-radius: 999px; }
+.fipe-cands .btn { border-radius: 14px; }
+.sheet { border-radius: 24px; border-color: var(--line-2); }
+.offer-card { border-radius: 16px; }
+@media (max-width: 899px) {
+  .hero { padding: 10px; gap: 12px; border-radius: 22px; }
+  .hero-stage { aspect-ratio: 16 / 10; border-radius: 15px; }
+  .hero-info { padding: 4px 6px 8px; margin-top: 0; gap: 12px; }
+  .hero-info h2 { font-size: 24px; }
+  .odo .odo-n { font-size: 27px; }
+  .kpis .kpi { padding: 14px 15px; border-radius: 18px; }
+  .kpis .kpi .v { font-size: 22px; }
+  /* Floating Dock minimalista: fosco adaptativo + botão + com anel laranja brilhante */
+  .tabbar {
+    height: 62px; border-radius: 999px;
+    background: var(--glass);
+    border: 1px solid var(--line-2);
+    box-shadow: var(--shadow-pop), inset 0 1px 0 var(--hl);
+  }
+  .tab[aria-current="page"]::after {
+    top: auto; bottom: 5px; width: 16px; height: 2px; border-radius: 2px; background: var(--accent);
+  }
+  .tab-add {
+    width: 46px; height: 46px; border-radius: 50%;
+    background: #0B0B0E; color: #FFFFFF;
+    border: 2px solid var(--accent);
+    box-shadow: 0 0 18px rgba(255, 89, 0, .42);
+  }
+  .sheet { border-radius: 26px 26px 0 0; }
+}
 </style>
 </head>
 <body>
@@ -2651,9 +2798,9 @@ function getPrefs() { return Store.get(K.prefs, { theme: 'auto' }) || { theme: '
 function applyTheme(mode) {
   const r = document.documentElement;
   if (mode === 'light' || mode === 'dark') r.setAttribute('data-mode', mode); else r.removeAttribute('data-mode');
-  const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.setAttribute('content', isDarkTheme() ? '#0B0D11' : '#F4F5F7');
+  const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.setAttribute('content', isDarkTheme() ? '#070709' : '#F5F4F0');
   const SB = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.StatusBar;
-  if (SB) { const dk = isDarkTheme(); Promise.resolve().then(() => SB.setStyle({ style: dk ? 'DARK' : 'LIGHT' })).catch(() => {}); if (SB.setBackgroundColor) Promise.resolve().then(() => SB.setBackgroundColor({ color: dk ? '#0B0D11' : '#F4F5F7' })).catch(() => {}); }
+  if (SB) { const dk = isDarkTheme(); Promise.resolve().then(() => SB.setStyle({ style: dk ? 'DARK' : 'LIGHT' })).catch(() => {}); if (SB.setBackgroundColor) Promise.resolve().then(() => SB.setBackgroundColor({ color: dk ? '#070709' : '#F5F4F0' })).catch(() => {}); }
 }
 function isDarkTheme() {
   const r = document.documentElement, m = r.getAttribute('data-mode');
