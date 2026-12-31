@@ -132,9 +132,9 @@ final class AutoTrips: NSObject {
                     UNNotificationAction(identifier: "v:" + (v["id"] as? String ?? ""), title: "Sim, " + (v["name"] as? String ?? "este"), options: [])
                 }
                 actions.append(UNNotificationAction(identifier: "no", title: "Não fui eu", options: [.destructive]))
-                cats.append(UNNotificationCategory(identifier: "ride.auto." + fid, actions: actions, intentIdentifiers: [], options: []))
+                cats.insert(UNNotificationCategory(identifier: "ride.auto." + fid, actions: actions, intentIdentifiers: [], options: []))
             }
-            center.setNotificationCategories(Set(cats))
+            center.setNotificationCategories(cats)
         }
     }
 

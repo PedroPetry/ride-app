@@ -55,7 +55,8 @@ jobs:
             BUILD_TARGET=(-project ios/App/App.xcodeproj)
           fi
 
-          xcodebuild \
+          set -o pipefail
+          if ! xcodebuild \
             "${BUILD_TARGET[@]}" \
             -scheme App \
             -configuration Release \
@@ -70,7 +71,11 @@ jobs:
             ENABLE_BITCODE=NO \
             ONLY_ACTIVE_ARCH=NO \
             COMPILER_INDEX_STORE_ENABLE=NO \
-            build
+            build 2>&1 | tee xcodebuild.log; then
+            echo "===== RESUMO DE ERROS DO XCODE ====="
+            grep -E "(error:|fatal error:)" xcodebuild.log | tail -n 40 || true
+            exit 1
+          fi
 
       - name: Empacotar Ride.ipa
         run: |
