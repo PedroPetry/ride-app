@@ -1,0 +1,112 @@
+name: Build iOS IPA (AltStore / SideStore)
+
+on:
+  push:
+    branches: [ main, master ]
+    paths:
+      - 'www/**'
+      - 'plugins/**'
+      - 'scripts/**'
+      - 'package.json'
+      - 'capacitor.config.json'
+      - '.github/workflows/build-ios.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+
+    steps:
+      - name: Baixar código do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Instalar dependências
+        run: npm install
+
+      - name: Preparar projeto iOS (Capacitor + plugin nativo sem CarPlay)
+        env:
+          RIDE_CARPLAY: '0'
+        run: |
+          npm run setup:ios
+          if [ -f ios/App/Podfile ] && [ ! -d ios/App/Pods ]; then
+            cd ios/App && pod install
+          fi
+
+      - name: Aplicar ícone do Ride no iOS (opcional)
+        continue-on-error: true
+        run: |
+          mkdir -p assets
+          cp www/icons/icon-1024.png assets/icon-only.png
+          npx --yes @capacitor/assets generate --ios --iconBackgroundColor '#070709'
+
+      - name: Compilar aplicativo iOS sem assinatura (para AltStore / SideStore)
+        run: |
+          if [ -d ios/App/App.xcworkspace ]; then
+            BUILD_TARGET=(-workspace ios/App/App.xcworkspace)
+          else
+            BUILD_TARGET=(-project ios/App/App.xcodeproj)
+          fi
+
+          xcodebuild \
+            "${BUILD_TARGET[@]}" \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/ios \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            PROVISIONING_PROFILE_SPECIFIER="" \
+            ENABLE_BITCODE=NO \
+            ONLY_ACTIVE_ARCH=NO \
+            COMPILER_INDEX_STORE_ENABLE=NO \
+            build
+
+      - name: Empacotar Ride.ipa
+        run: |
+          APP_PATH="$(find build/ios/Build/Products/Release-iphoneos -maxdepth 2 -name '*.app' | head -n 1)"
+          if [ -z "$APP_PATH" ]; then
+            echo "Erro: arquivo .app não encontrado em build/ios/Build/Products/Release-iphoneos"
+            exit 1
+          fi
+          echo "Empacotando: $APP_PATH"
+          rm -rf Payload Ride.ipa
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          rm -rf Payload/*.app/_CodeSignature
+          zip -qry Ride.ipa Payload
+          ls -lh Ride.ipa
+
+      - name: Disponibilizar Ride.ipa nos Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ride-iOS-IPA
+          path: Ride.ipa
+          retention-days: 30
+
+      - name: Publicar Ride.ipa na Release (download direto no iPhone)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          NOTES=$(printf 'Build automática iOS (sem CarPlay) do commit `%s`.\n\n**Como instalar no iPhone (grátis, via AltStore ou SideStore):**\n1. Baixe **Ride.ipa** no iPhone (no Safari / app Arquivos).\n2. Abra o **AltStore** ou **SideStore**, toque em **My Apps -> +** e selecione **Ride.ipa**.\n3. Aguarde a assinatura com seu Apple ID e abra o Ride normalmente.' "${GITHUB_SHA::7}")
+
+          if gh release view latest-ios >/dev/null 2>&1; then
+            gh release upload latest-ios Ride.ipa --clobber
+            gh release edit latest-ios --notes "$NOTES"
+          else
+            gh release create latest-ios Ride.ipa \
+              --title "Ride iOS (Teste — AltStore / SideStore)" \
+              --notes "$NOTES" \
+              --prerelease
+          fi

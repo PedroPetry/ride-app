@@ -38,17 +38,20 @@ if (fs.existsSync(path.join(iosApp, 'Info.plist'))) {
   if (!types.some(t => (t.CFBundleURLSchemes || []).includes('ride'))) types.push({ CFBundleURLName: 'app.ride.carro', CFBundleURLSchemes: ['ride'] });
   p.CFBundleURLTypes = types;
   delete p.UIMainStoryboardFile; // the phone scene loads Main.storyboard itself
-  // CarPlay is a second scene of the same app, so multiple scenes must be on (Apple: UIApplicationSupportsMultipleScenes = YES).
+  // CarPlay is a second scene of the same app, so multiple scenes must be on only when CarPlay is enabled.
   // The delegate classes are @objc(...) named in the plugin, so no module prefix is needed.
+  const sceneConfigs = {
+    UIWindowSceneSessionRoleApplication: [{ UISceneClassName: 'UIWindowScene', UISceneConfigurationName: 'Phone', UISceneDelegateClassName: 'RidePhoneSceneDelegate' }],
+  };
+  if (carplay) {
+    sceneConfigs.CPTemplateApplicationSceneSessionRoleApplication = [{ UISceneClassName: 'CPTemplateApplicationScene', UISceneConfigurationName: 'CarPlay', UISceneDelegateClassName: 'RideCarPlaySceneDelegate' }];
+  }
   p.UIApplicationSceneManifest = {
-    UIApplicationSupportsMultipleScenes: true,
-    UISceneConfigurations: {
-      UIWindowSceneSessionRoleApplication: [{ UISceneClassName: 'UIWindowScene', UISceneConfigurationName: 'Phone', UISceneDelegateClassName: 'RidePhoneSceneDelegate' }],
-      CPTemplateApplicationSceneSessionRoleApplication: [{ UISceneClassName: 'CPTemplateApplicationScene', UISceneConfigurationName: 'CarPlay', UISceneDelegateClassName: 'RideCarPlaySceneDelegate' }],
-    },
+    UIApplicationSupportsMultipleScenes: carplay,
+    UISceneConfigurations: sceneConfigs,
   };
   fs.writeFileSync(infoPath, plist.build(p));
-  ok('Info.plist: localização, segundo plano, links ride:// e cena do CarPlay');
+  ok(`Info.plist: localização, segundo plano, links ride://${carplay ? ' e cena do CarPlay' : ' (sem CarPlay)'}`);
 
   // iOS relaunches the app in the background for location events without creating a window or the web view, so the
   // plugin's trip watcher is started from AppDelegate (RideBoot is looked up by name: no import, works with CocoaPods and SPM).
